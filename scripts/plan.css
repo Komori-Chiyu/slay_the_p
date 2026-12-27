@@ -1,0 +1,84 @@
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--night:#172038;--gold:#e9bc76;--cream:#fff4d7;--ink:#253749;--muted:#5d6978;--paper:#fffbf4;--serif:"Noto Serif CJK SC",serif}
+html,body{background:#fff;margin:0;font-family:"Noto Sans CJK SC",sans-serif;color:var(--ink);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{width:210mm;height:296.8mm;position:relative;overflow:hidden;break-after:page;background:var(--paper)}
+section:last-child{break-after:auto}
+h1,h2,h3,p,blockquote,ul,aside{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+.art{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.cover{background:#10152a;text-align:center;color:var(--cream)}
+.cover:before{content:"";position:absolute;top:26.8%;left:9mm;right:9mm;height:40%;background:#141d35 url(../../assets/tea-room.png) 77% 50%/cover no-repeat;border-block:1px solid #d5a965}
+.border{position:absolute;inset:7.5mm;border:1px solid #d9b071;outline:1px solid #cfaa6c75;outline-offset:-5px;pointer-events:none}
+.topline{margin-top:20mm;font-size:15px;letter-spacing:.2em;color:#ffe6b5}
+.topline i{font-style:normal;color:#e7b975;padding:0 3mm}
+h1{font:900 80px/1.3 var(--serif);letter-spacing:.16em;padding-left:.16em;margin:7mm auto 3mm;text-shadow:0 2px 11px #0e132e}
+.subtitle{font:600 24px/1.5 var(--serif);letter-spacing:.18em;color:#ffd899}
+.bottom{position:absolute;bottom:15mm;left:15mm;right:15mm}
+.bottom>p{font:500 18px/1.6 var(--serif);letter-spacing:.06em}
+.icons{display:flex;justify-content:space-between;margin:8mm 0;line-height:2;color:#fff6eb;font-weight:600;font-size:15px}
+.icons span{display:block;width:21.2mm;height:21.2mm;padding:1mm;margin-bottom:1mm;border-radius:50%;background:color-mix(in srgb,var(--light) 15%,#101628);border:1px solid var(--light)}
+.links{font-size:16px;letter-spacing:.13em;padding:2.5mm 0;border-block:1px solid #deb77888;display:flex;justify-content:space-around;color:#ffdc9f}
+.meta{display:flex;justify-content:space-between;margin-top:5mm;font-size:13px;color:#f4dfc0}
+.inner{padding:10mm 15mm 9mm;display:flex;flex-direction:column;--deep:color-mix(in srgb,var(--accent) 44%,#14283a);--pale:color-mix(in srgb,var(--accent) 11%,var(--paper))}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex:none;font-size:13px}
+header{color:var(--deep);border-bottom:1px solid #9e9b91;padding-bottom:3mm;font-weight:500}
+header>div>a{font-weight:800;letter-spacing:.14em}
+header span,nav,footer{color:var(--muted)}
+nav a{margin-left:5mm}
+nav b,footer b{color:var(--deep);border-bottom:2px solid var(--accent);padding-bottom:1mm}
+footer{border-top:1px solid #a8a391;padding-top:3.2mm;font-size:11.6px}
+footer a{margin-right:3.3mm;white-space:nowrap}
+footer>span{font:700 13px var(--serif);color:var(--deep)}
+.heading{display:flex;align-items:center;justify-content:space-between;min-height:38mm;position:relative;flex:none}
+.kind{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--deep);display:flex;align-items:center;gap:2mm}
+.kind:before{content:"";width:4mm;height:1.4mm;background:var(--accent)}
+h2{font:800 30px/1.5 var(--serif);color:var(--deep);margin:1mm 0 1.5mm}
+.heading p{font-size:14px;line-height:1.5;color:var(--muted);letter-spacing:.04em}
+.guest{display:flex;align-items:center;justify-content:flex-end}
+.guest .art{width:32mm;height:32mm}
+.chapter .guest .art{width:34mm;height:34mm}
+.fit{flex:auto;min-height:0}
+main{font-size:15px;line-height:1.57;text-wrap:pretty;line-break:strict;display:flow-root}
+main p,main ul,main table,main blockquote{margin-top:.48em}
+main>:first-child{margin-top:0}
+main a[href^="http"]{border-bottom:1px solid #619295;color:#185961}
+main strong{color:var(--deep)}
+main h3{font:800 1.16em/1.4 var(--serif);margin-top:.82em;color:var(--deep)}
+main h3:before{content:"✦";margin-right:.45em;color:var(--deep);font-size:.8em}
+ul{padding-left:1.2em}
+li{margin:.14em auto}
+li::marker{color:var(--deep)}
+blockquote{border-left:1mm solid var(--accent);padding:.5em .82em .55em;background:var(--pale)}
+blockquote p{margin:0}
+table{border-collapse:collapse;width:100%;line-height:1.52;font-size:.95em}
+th,td{text-align:left;padding:.36em .63em;border-bottom:1px solid #d6d1c7}
+th{font-weight:bold;background:var(--deep);color:#fff;border:0}
+tr:nth-child(even){background:var(--pale)}
+td:first-child{white-space:nowrap;color:var(--deep);font-weight:bold}
+.hero tr>:last-child:nth-child(3){width:27%}
+#p9 tr>:last-child{width:38%}
+#p2 main tr>:first-child{width:22%}
+#p2 main tr>:nth-child(2){width:43%}
+#p2 td:first-child a{display:flex;align-items:center;gap:.3em}
+#p2 td .art{width:2.7em;height:2.7em;flex:none}
+#p2 table{font-size:.91em}
+#p10 tr>:nth-child(2){width:38%}
+#p11 .heading,#p12 .heading{min-height:42mm}
+#p12 main>blockquote{font:700 1.08em var(--serif);color:var(--deep)}
+#p12 tr>:last-child{width:58%}
+#p12 main>p:last-child{font-family:var(--serif);font-weight:bold;color:var(--deep);text-align:center}
+.samples,.eventart,.climb{display:flex;gap:3.2mm;flex:none;margin:3mm 0 4mm}
+.samples>div{flex:1;display:block}
+.samples .art{aspect-ratio:2/1;height:auto;border-radius:1.5mm}
+.samples label{display:flex;align-items:center;justify-content:space-between;font-size:12.9px;color:var(--deep);font-weight:700;padding-top:1mm}
+.samples small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.eventart{gap:1.6mm}
+.eventart>div{flex:1;overflow:hidden;border-radius:2mm}
+.eventart .art{height:23mm;width:46mm;position:relative;left:50%;transform:translateX(-50%)}
+.climb{background:linear-gradient(90deg,#0c2443c9,#332747ac),url(../../assets/tea-sky.png) 50% 45%/cover;color:white;align-items:center;justify-content:space-between;font-size:15px;padding:9mm 5mm;border-radius:2mm}
+.climb span,.climb b{color:#ffde9d;font-weight:700}
+
+#p2 .fit,#p12 .fit{margin-bottom:3mm}
+#p11 main{line-height:1.68}
+#p11 td{padding-block:.52em}

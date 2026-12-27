@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width='224' height='224' viewBox='-112 -112 224 224'>
+<defs>
+  <linearGradient id="gem" x1="0%" x2="25%" y1="0%" y2="100%">
+    <stop offset="0%" stop-color="#ffe997"/><stop offset="100%" stop-color="#E4B84E"/>
+  </linearGradient>
+  <radialGradient id="sky">
+    <stop offset="0%" stop-color="#E4B84E"/><stop offset="54%" stop-color="#412042"/>
+    <stop offset="100%" stop-color="#16172e"/>
+  </radialGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round"><ellipse cx='0' cy='0' rx='103' ry='103' fill='url(#sky)' stroke='#16172e' stroke-width='7'/><ellipse cx='0' cy='0' rx='94' ry='94' fill='none' stroke='#E4B84E' stroke-width='5'/><ellipse cx='0' cy='0' rx='87' ry='87' fill='none' stroke='#fff3d4' stroke-width='1'/><g transform='rotate(0)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(45)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(90)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(135)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(180)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(225)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(270)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(315)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#ffe997' stroke='#16172e' stroke-width='3'/></g><path d='M0 10 Q19 -44 86 -46 Q60 -20 75 9 Q43 -2 40 29 Q20 20 0 56Z' fill='url(#gem)' stroke='#16172e' stroke-width='4'/><path d='M7 14 Q28 -16 63 -32 M40 23 Q37 -1 63 -32' fill='none' stroke='#16172e' stroke-width='3'/><g transform='scale(-1 1)'><path d='M0 10 Q19 -44 86 -46 Q60 -20 75 9 Q43 -2 40 29 Q20 20 0 56Z' fill='url(#gem)' stroke='#16172e' stroke-width='4'/><path d='M7 14 Q28 -16 63 -32 M40 23 Q37 -1 63 -32' fill='none' stroke='#16172e' stroke-width='3'/></g><path d='M-23 -31 L0 -14 L23 -31 L17 7 L0 39 L-17 7Z' fill='#ef6770' stroke='#16172e' stroke-width='4'/><g transform='translate(0 1) scale(18)'><path d='M0 -1 Q.13 -.15 .73 0 Q.13 .15 0 1 Q-.13 .15 -.73 0 Q-.13 -.15 0 -1Z' fill='#fff3d4'/></g></g>
+</svg>

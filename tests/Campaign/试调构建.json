@@ -1,0 +1,79 @@
+{
+  "10": {
+    "n": 1260,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "184fbc62ba75cd5bcf260d86d75a3a1358dc937841d4dc24cce3cb344cda4fea",
+    "TeaProbe": "76b5f23b9df9885c1e9d7f9da95c83bdf0e5921a1b788d2e056943db711a2e3e",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "11": {
+    "n": 1260,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "7f73c337924715fe2169dbb4fa21768f0ef3bdfd1e8b4024f0533abe08a5da2e",
+    "TeaProbe": "f287568a6e03c32d44b9cfcc521f5b8f2d417995a0a0414131ac2d698e9f3358",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "12": {
+    "n": 720,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "3049ded755479342f298d404d2e334e8a521080bc77fabd9cfe5860220add423",
+    "TeaProbe": "2b42cd1ec84d858a10c331c60c9bd915f05c1fc4e98b572112939fb14fac4109",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "13": {
+    "n": 2460,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "94a206c057207a78eb40c1b213618faa24db71d28d6a4aa61b4a63ed66cc5926",
+    "TeaProbe": "67d65ffd15f37b92b4eaad38039178d7550ed9fa6c21d3b9796046b40a9854fc",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "14": {
+    "n": 480,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "dd0cf9ce184f669cb3c2b8188cfae6309d5301ac21d6f49504cede6ecb14360b",
+    "TeaProbe": "cd7ddb614015cfcfbdeda4bed728f0d48a96d8b4e6791c4a5656715e90afb2e5",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "15": {
+    "n": 480,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "597016a379a00edcfefc74e8d26c91bd15f2fcc514c88885ebbd9fbd06a4d697",
+    "TeaProbe": "2a810000dd7df3d6b8833ba0a29d0f6f9d31eacde57573f99d654c8d0e098fb4",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  },
+  "16": {
+    "n": 480,
+    "version": "v0.2.1",
+    "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+    "opening": "native",
+    "ascension": 0,
+    "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+    "TeaParty": "e773cfc847e6bd2dc0a50e089b31b160150b1df0a8f5ec28045cead3da5ff9c6",
+    "TeaProbe": "f0619f1fe9dfcdd955c8695ef8488ab378557561b1e88038dc40f98355674969",
+    "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+  }
+}

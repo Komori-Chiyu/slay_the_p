@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty/tests/Engine</PathMap>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <GameData Condition="'$(GameData)'==''">$(HOME)/.local/share/Steam/steamapps/common/Slay the Spire 2/data_sts2_linuxbsd_x86_64</GameData>
+    <BaseDir Condition="'$(BaseDir)'==''">$(HOME)/.local/share/Steam/steamapps/workshop/content/2868840/3737335127/BaseLib</BaseDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(GameData)/sts2.dll" Private="false"/>
+    <Reference Include="GodotSharp" HintPath="$(GameData)/GodotSharp.dll" Private="false"/>
+    <Reference Include="0Harmony" HintPath="$(GameData)/0Harmony.dll" Private="false"/>
+    <Reference Include="BaseLib" HintPath="$(BaseDir)/BaseLib.dll" Private="false"/>
+    <Reference Include="TeaParty" HintPath="../../bin/Release/net9.0/TeaParty.dll" Private="false"/>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Campaign/routes.txt" LogicalName="TeaProbe.routes" />
+  </ItemGroup>
+  <Target Name="PlanSources" BeforeTargets="CoreCompile">
+    <Exec Command="python3 ../../scripts/plan_sources.py obj/forecast" />
+    <ItemGroup>
+      <Compile Include="obj/forecast/*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

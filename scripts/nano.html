@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>椎名菜羽的牌池 · 小菜茶会</title>
+<style>
+:root{
+ --paper:#faf8f1;--ink:#183635;--accent:#5f5c36;--honey:#e4b84e;--muted:#52635d;
+ --rule:#bfc5b7;--odd:#fffefa;--even:#f0eee4;--edge:#d9d7c9;--bar:77px;
+ --serif:"Noto Serif CJK SC","Songti SC","Source Han Serif SC","STSong","SimSun",serif;
+ --sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar) + 56px);background:var(--paper);color:var(--ink)}
+body{font:15px/1.62 var(--sans);margin:0 auto;width:min(92%,1160px);padding:26px 0 36px;font-variant-numeric:tabular-nums}
+h1,p,dl,dd{margin:0}
+a,button,summary{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+:focus-visible{outline:2px solid #126670;outline-offset:3px}
+[hidden]{display:none!important}
+header:after{position:absolute;top:60px;right:0;width:7px;height:120px;background:var(--honey);content:""}
+.kicker,footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.84rem;gap:14px}
+.kicker{border-bottom:1px solid var(--rule);line-height:32px;position:relative}
+.kicker strong{letter-spacing:.2em;color:var(--ink);display:flex;align-items:center;gap:10px}
+.kicker span{flex:1}
+.kicker b{color:var(--accent);letter-spacing:.13em}
+.kicker:after,.title:after{position:absolute;bottom:-1px;content:"";width:84px;height:3px;background:var(--honey)}
+.kicker:after{right:0}
+.title{display:flex;align-items:center;justify-content:space-between;position:relative;border-bottom:1px solid #b2af98;color:var(--accent);padding:7px 0}
+.title:after{left:0}
+.title svg{width:76px;height:auto;margin-right:-4px}
+h1{display:flex;align-items:center;gap:17px;line-height:1.35;font-family:var(--serif);font-size:clamp(25px,3.1vw,37px);font-weight:700}
+h1 span{font-size:1.24em;line-height:1.4}
+.diamond{width:10px;height:13px;background:var(--honey);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.hint{margin-top:17px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px}
+.hint p{flex:auto}
+.hint strong,dt{font-weight:700;color:var(--accent);margin-right:8px}
+button{border:none;background:none;padding:0;color:var(--accent)}
+#toggle{display:inline-flex;gap:9px;align-items:center;font-size:14px;font-weight:600}
+#toggle:after{content:"";border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-1px) rotate(45deg);display:block;width:6px;height:6px;margin-right:3px}
+#toggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;font-size:14px;border-left:3px solid var(--honey);margin-top:14px;padding:12px 16px;background:#f0eee4}
+form{display:grid;align-items:center;gap:10px;grid-template-columns:minmax(205px,1fr) repeat(3,100px) 125px 92px auto auto;background:var(--paper);padding:18px 0 16px;position:sticky;top:0;z-index:2}
+input,select{font-size:14px;display:block;min-width:0;width:100%;height:39px;padding:0 10px;border:1px solid #adb1a2;background:var(--odd);border-radius:3px}
+input::placeholder{color:#65726b;opacity:1}
+input:focus,select:focus{border-color:#68765f}
+select{padding-right:1px}
+select.active{color:#4d4a2b;background:#fbf1d7;border-color:#95782a}
+#clear{font-size:14px;color:var(--accent);font-weight:600;min-height:38px;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#clear:disabled{color:#707872;cursor:default}
+#clear:not(:disabled):hover,#toggle:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+.find{position:relative}
+.find svg{position:absolute;left:11px;top:11px;color:#677269;pointer-events:none}
+.find input{padding-left:35px}
+output{color:var(--accent);min-width:76px;text-align:right;font-weight:600;font-size:14px;white-space:nowrap}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;line-break:strict;overflow-wrap:anywhere}
+thead th{position:sticky;top:var(--bar);background:var(--accent);color:#fffcf4;z-index:1;padding:11px 10px;text-align:left;font-weight:600}
+thead th:first-child,.name{padding-left:15px;width:17%}
+thead th:nth-child(2){width:9%}
+thead th:nth-child(3),thead th:nth-child(7){width:7%}
+thead th:nth-child(5){width:21%}
+thead th:nth-child(6){width:11%}
+thead th:nth-child(2),thead th:nth-child(3),thead th:nth-child(7),thead th:nth-child(6),.type,.rarity,.source,.tags{text-align:center;padding-left:4px;padding-right:4px}
+tbody tr{background:var(--odd)}
+tbody tr.stripe{background:var(--even)}
+tbody td,tbody th{padding:10px;text-align:left;font-weight:400;vertical-align:middle;border-bottom:1px solid transparent}
+tbody tr:last-child>*{border-bottom:1px solid var(--edge)}
+.name{font-weight:700;color:var(--accent)}
+.name small{font-weight:400;color:#657169;font-size:12px;display:inline-block;min-width:33px;margin-right:6px;letter-spacing:.02em}
+.tags,.source,.rarity{font-size:14px}
+.tags,.source{color:#435a53}
+.tags{word-break:keep-all}
+tr[data-tags="养蝠 离场 合奏"] .tags{font-size:13px;letter-spacing:-.025em}
+@media (min-width:800px) and (max-width:1000px){tr[data-tags="养蝠 离场 合奏"] .tags{font-size:12px;letter-spacing:-.065em}}
+.upgrade{color:#4d4c32}
+@media(hover:hover){tbody tr:hover{background:#f6ebcd}}
+#empty{padding:44px 10px;text-align:center}
+#empty button{font-weight:700;text-decoration:underline;margin-left:10px;text-underline-offset:3px}
+footer{border-top:1px solid var(--rule);margin-top:22px;padding-top:12px}
+footer a{font-weight:600;text-underline-offset:3px}
+@media(max-width:1150px){
+ form{grid-template-columns:minmax(184px,1fr) 77px 77px 85px 116px 82px auto auto;gap:7px}
+ table{font-size:14px}
+ .tags,.rarity,.source{font-size:13px}
+ .name small{display:block;font-size:11px}
+ thead th:first-child,.name{width:14%;padding-left:12px}
+ thead th:nth-child(2){width:10%}
+ thead th:nth-child(5){width:22%}
+ thead th:nth-child(6){width:12%}
+}
+@media(max-width:960px){
+ form{grid-template-columns:repeat(3,1fr) 1.35fr 1fr auto;gap:8px}
+ .find{grid-column:1/6}
+ output{grid-area:1/6}
+ #clear{grid-area:2/6}
+ thead th:nth-child(2){width:11%;font-size:13px}
+}
+@media(max-width:799px){
+ body{width:92%;padding-top:12px}
+ .title svg{width:60px}
+ h1{gap:12px}
+ .kicker{font-size:12px}
+ header:after{top:42px;width:4px;height:82px}
+ .hint{margin-top:13px;font-size:14px;gap:6px}
+ #toggle{min-height:32px}
+ form{padding:10px 0 12px}
+ input,select{font-size:16px}
+ table,tbody{display:block}
+ thead{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 13px;padding:12px;box-shadow:inset 0 -1px var(--edge)}
+ tbody{border-top:3px solid var(--accent)}
+ tbody td,tbody th,.name,.tags,.type,.source,.rarity{padding:0;width:auto;min-width:0;text-align:left;border:none!important}
+ .name{font-size:16px;align-self:baseline}
+ .name small{display:inline;min-width:0;margin-right:8px}
+ .type,.rarity{font-size:14px;align-self:baseline}
+ .text,.upgrade{grid-column:1/-1}
+ .text{margin-top:2px}
+ .upgrade:before{content:"升级";font-weight:700;margin-right:8px;color:var(--accent)}
+ .tags,.source{font-size:13px;color:#526459;padding-top:3px}
+ .tags{grid-column:1/3}
+ .source{text-align:right}
+ .source:after{content:"牌"}
+ footer{font-size:12px;flex-wrap:wrap;gap:8px}
+}
+@media(max-width:620px){
+ form{grid-template-columns:1.3fr 1fr 1fr}
+ .find{grid-column:1/3}
+ output{grid-area:1/3}
+ #clear{grid-area:3/3}
+ .school{grid-area:2/1}
+ .origin{grid-area:3/2}
+ .quality{grid-area:3/1}
+}
+@media(max-width:430px){
+ .kicker{gap:10px}
+ .kicker strong{gap:6px}
+ .title svg{width:49px}
+ h1{font-size:23px;gap:9px}
+ .diamond{width:7px;height:10px}
+ .hint p{line-height:1.7}
+ form{grid-template-columns:1.38fr 1fr 1fr;gap:6px}
+ select{padding-left:6px;font-size:14px}
+ .find input{font-size:16px;padding-left:29px;padding-right:4px}
+ .find input::placeholder{font-size:14px}
+ .find svg{left:8px}
+ #clear,output{min-width:0;font-size:13px}
+ #clear{padding:0}
+ .kicker strong{letter-spacing:.08em}
+}
+@media(max-height:500px){form{position:static}thead th{top:0}}
+@media print{
+ body{background:white;color:#222;font-size:10pt;width:100%;padding:0}
+ form,footer,#toggle,header:after{display:none}
+ .title{margin-bottom:12px}
+ table{display:table;font-size:9pt;margin-top:15px}
+ thead{display:table-header-group;position:static;height:auto;width:auto;clip:auto;overflow:visible}
+ thead th{position:static;color:var(--ink);background:#efede2}
+ tbody{display:table-row-group;border:0}
+ tbody tr,tbody tr:first-child{display:table-row;break-inside:avoid;box-shadow:none}
+ .tags,.source,.name,.type,.rarity{font-size:9pt}
+ tbody td,.name,.type,.rarity,.tags,.source{display:table-cell;padding:5px!important;border-bottom:.5pt solid #aaa!important}
+ .upgrade:before,.source:after{content:none}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="kicker"><strong><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8,0 9,7 16,8 9,9 8,16 7,9 0,8 7,7Z" fill="#5f5c36"/></svg>小菜茶会</strong><span>／　杀戮尖塔 2</span><b>角色牌池</b></div>
+<div class="title"><h1><span>01</span><i class="diamond" aria-hidden="true"></i>椎名菜羽的牌池</h1><div aria-hidden="true" style="display:flex"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="50" height="50" viewBox="0 0 50 50">
+<path transform="matrix(1,0,0,-1,0,50)" d="M0 0H50V50H0Z" fill="#faf8f1" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M43.4 25C43.4 35.16204 35.16204 43.4 25 43.4 14.83796 43.4 6.6 35.16204 6.6 25 6.6 14.83796 14.83796 6.6 25 6.6 35.16204 6.6 43.4 14.83796 43.4 25" fill="#f4e7c7" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" stroke-width=".61" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#c3a148" d="M45 25C45 36.04569 36.04569 45 25 45 13.95431 45 5 36.04569 5 25 5 13.95431 13.95431 5 25 5 36.04569 5 45 13.95431 45 25"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M5 27.62 6.7816 25 5 22.38 3.2184 25Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M45 27.62 46.7816 25 45 22.38 43.2184 25Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M23 28C20 34 15 32 10 37 11 34.5 12 31 10 29 12.5 30 15 28 16 24.5 18 24.75 21 23 22 19L23 21Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" stroke-width=".74" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#f4e7c7" d="M21 27C19 30 15 30 13 32"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M27 28C30 34 35 32 40 37 39 34.5 38 31 40 29 37.5 30 35 28 34 24.5 32 24.75 29 23 28 19L27 21Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" stroke-width=".74" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#f4e7c7" d="M29 27C31 30 35 30 37 32"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M18.35 16.4H21.65V11.1H18.35Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M23.35 18.5H26.65V13.2H23.35Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M28.35 16.4H31.65V11.1H28.35Z" fill="#5f5c36" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,50)" d="M25 37.1 25.49266 33.328 27.898 32.5 25.49266 31.672 25 27.9 24.50734 31.672 22.102 32.5 24.50734 33.328Z" fill="#5f5c36" fill-rule="evenodd"/>
+</svg>
+</div></div>
+<div class="hint"><p><strong>牵丝发箍</strong>%%starter%%</p>
+<button id="toggle" type="button" aria-controls="rules" aria-expanded="false">规则速查</button></div>
+<dl id="rules" hidden>
+%%tips%%
+</dl>
+</header>
+<main>
+<form id="filter" aria-label="筛选卡牌" autocomplete="off">
+<div class="find"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="1.8"/></svg><input type="search" aria-label="搜索牌名、编号或效果" id="q" placeholder="搜牌名、编号或效果"></div>
+<select id="cost" aria-label="费用"><option value="">费用</option><option value="0">0 费</option><option value="1">1 费</option><option value="2">2 费</option><option value="3">3 费</option><option value="X">X 费</option></select>
+<select id="type" aria-label="牌型"><option value="">牌型</option><option value="攻击">攻击</option><option value="技能">技能</option><option value="能力">能力</option></select>
+<select id="rarity" class="quality" aria-label="稀有度"><option value="">稀有度</option><option value="基础">基础</option><option value="普通">普通</option><option value="罕见">罕见</option><option value="稀有">稀有</option><option value="特殊">特殊</option></select>
+<select id="school" class="school" aria-label="流派"><option value="">全部流派</option><option>养蝠</option><option>离场</option><option>合奏</option><option>通用</option><option value="多">跨流派联动</option><option>养蝠＋离场</option><option>养蝠＋合奏</option><option>离场＋合奏</option><option value="养蝠＋离场＋合奏">三流派联动</option></select>
+<select id="pool" class="origin" aria-label="来源"><option value="">来源</option><option value="常规">常规</option><option value="基础">基础</option><option value="多人">多人</option><option value="先古">先古</option></select>
+<button id="clear" type="reset"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a7.5 7.5 0 1 1 .8 5M3 2v6h6"/></svg>重置</button>
+<output aria-live="polite" id="count">91 / 91 张</output>
+</form>
+<table aria-label="椎名菜羽卡牌详情">
+<thead><tr><th scope="col">牌名</th><th scope="col">费用·牌型</th><th scope="col">稀有度</th><th scope="col">基础效果</th><th scope="col">升级变化</th><th scope="col">流派</th><th scope="col">来源</th></tr></thead>
+<tbody>
+%%rows%%
+</tbody>
+</table>
+<div id="empty" hidden>没有符合条件的卡牌。<button type="button">清除筛选</button></div>
+</main>
+<footer><span>基础 4　·　常规 80　·　先古 2　·　多人 5</span><a href="#top">回到顶部 ↑</a></footer>
+<script>
+(() => {
+ const form = document.querySelector('form'), q = document.getElementById('q'), school = document.getElementById('school');
+ const selectors = [...form.querySelectorAll('select')], filters = selectors.filter(field=>field!==school);
+ const norm = value => value.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+ const catalog = Array.from(document.querySelectorAll('tbody tr'), row=>({row,
+    tags:row.dataset.tags.split(' '), search:norm(row.textContent)}));
+ const count = document.getElementById('count'), clear = document.getElementById('clear'), empty=document.getElementById('empty');
+ function apply(update = true) {
+   const query=q.value.trim().split(/\s+/).map(norm);
+   let n=0;
+   selectors.forEach(el=>el.classList.toggle('active',!!el.value));
+   clear.disabled=!q.value&&!selectors.some(el=>el.value);
+   for (const {row, tags, search} of catalog) {
+     const paired = school.value === '多' ? tags.filter(t=>t!=='通用').length>=2 :
+       !school.value || school.value.split('＋').every(t=>tags.includes(t));
+     const show = paired && filters.every(el=>!el.value || el.value===row.dataset[el.id]) && query.every(part=>search.includes(part));
+     row.hidden=!show;
+     if(show) row.classList.toggle('stripe',++n%2===0);
+   }
+   empty.hidden=!!n;
+   count.textContent=n+' / '+catalog.length+' 张';
+   const top = document.querySelector('main').getBoundingClientRect().top;
+   if (update && top<0) window.scrollBy(0,top);
+ }
+ function measure(){document.documentElement.style.setProperty('--bar',form.offsetHeight+'px')}
+ measure();
+ if (window.ResizeObserver) new ResizeObserver(measure).observe(form);
+ else addEventListener('resize',measure);
+ form.addEventListener('submit',e=>e.preventDefault());
+ form.addEventListener('input',()=>apply());
+ form.addEventListener('change',()=>apply());
+ form.addEventListener('reset',()=>requestAnimationFrame(()=>apply()));
+ empty.querySelector('button').addEventListener('click',()=>{ form.reset();q.focus() });
+ const toggle = document.getElementById('toggle'), rules = document.getElementById('rules');
+ toggle.addEventListener('click',()=>{
+   rules.hidden=!rules.hidden;
+   toggle.setAttribute('aria-expanded',String(!rules.hidden));
+   toggle.textContent=rules.hidden?'规则速查':'收起规则';
+ });
+ apply(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>云上茶会 · 21 条路线爬塔实测</title>
+<style>
+:root{--ink:#192f35;--soft:#566a6b;--line:#dedfd5;--paper:#faf9f4;--gold:#f9c677;--teal:#126961;--tint:#e3f1e9;--burnt:#a14329;--plain:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,.inner{width:min(1340px,94%);margin:auto}
+header{background:linear-gradient(117deg,#132e38 10%,#244a4a 73%,#36534c);color:white;position:relative;overflow:hidden}
+header .inner{padding:35px 0 30px;position:relative}
+header svg{position:absolute;right:4%;bottom:-115px;width:400px;opacity:.14;pointer-events:none}
+h1,h2,h3,p{margin:0}h1,h2,.result strong{font-family:"Source Han Serif SC","Songti SC","Noto Serif CJK SC",serif}
+h1{font-size:clamp(31px,4vw,45px);margin:.15em 0;line-height:1.4;letter-spacing:.02em}
+h2{font-size:24px;line-height:1.45;margin-bottom:6px}
+h3{margin:18px 0 7px;font-size:16px}
+.kicker{color:var(--gold);font-weight:700;letter-spacing:.12em;font-size:13px}
+header p{color:#daebe6;font-size:15px;max-width:850px}
+main{padding-bottom:40px}
+.top,.controls,.inline,.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top{justify-content:space-between;margin:24px 0 16px}
+.controls{gap:8px}
+select,button{font:inherit;border-radius:6px;border:1px solid #c3cfc9;background:var(--plain);color:var(--ink);padding:7px 10px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:var(--teal);background:#ecf6f0}
+button[aria-pressed=true],button[aria-pressed=true]:hover{color:white;background:var(--teal);border-color:var(--teal)}
+:focus-visible{outline:3px solid #bb740d;outline-offset:3px}
+.note,small{color:var(--soft);font-size:13px}
+.cta{font-size:13px;text-decoration:none;color:var(--teal);font-weight:700}
+.result{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--plain);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.result div{padding:14px 18px;border-right:1px solid var(--line)}
+.result div:last-child{border:none;background:var(--tint);color:#134d48}
+.result span,.result b{font-size:13px;display:block;font-weight:500}
+.result strong{font-size:clamp(22px,2.6vw,34px);line-height:1.5}
+.result b{color:var(--soft)}
+.sub{margin:9px 0 25px;font-size:14px}
+.sheet,.box,details.guide{background:var(--plain);border:1px solid var(--line);border-radius:14px;margin:0 0 18px}
+.box,details.guide{padding:18px 20px}
+.sheet{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{white-space:nowrap;text-align:right;padding:9px 12px;border-bottom:1px solid #e7e8df;line-height:1.45}
+th{font-size:13px;background:#eef0e9;color:#405459}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tbody tr:last-child td{border:none}
+#scores td:nth-child(2){font-weight:700}
+#scores tr{cursor:pointer}
+#scores tr:hover{background:#f6f1e9}
+#scores tr.selected{background:var(--tint)}
+#scores button{padding:0;background:transparent;border:none;border-radius:0;color:var(--teal);font-weight:700}
+#scores tr.selected button{text-decoration:underline;text-underline-offset:4px}
+.dot{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--hero)}
+.track{display:inline-block;vertical-align:middle;width:68px;height:7px;background:#cddad570;border-radius:6px;overflow:hidden;margin:0 0 0 10px}
+.track i{display:block;height:100%;background:var(--teal);border-radius:5px}
+.grow{color:var(--teal);font-weight:700}.drop{color:var(--burnt)}
+.infogrid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}
+#focus{scroll-margin-top:12px}
+#heroBox{border-top:4px solid var(--hero)}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+.guide>p,details p{margin-top:7px}
+.meter{display:grid;grid-template-columns:86px 1fr minmax(62px,auto);gap:10px;align-items:center;margin:9px 0}
+.meter b{text-align:right}
+.meter .bar{height:11px;border-radius:2px;background:#e8ede9}
+.meter .bar i{height:100%;display:block;background:var(--teal);border-radius:2px}
+.meter:last-child .bar i{background:#bc6428}
+.tag{background:#efefe7;border-radius:5px;display:inline-block;padding:3px 8px;margin:3px 5px 2px 0;font-size:13px;overflow-wrap:anywhere;max-width:100%}
+.tag.on{color:#125b51;background:#dff0e5}
+.tag.key{background:#ffebc6;color:#784011}
+button.tag{border:1px solid transparent;text-decoration:underline dotted #83988a;text-underline-offset:3px}
+.tag.chosen{box-shadow:inset 0 0 0 1.5px #176e65}
+#offers td,#offers th{text-align:left;vertical-align:middle}
+#offers td:nth-child(2){white-space:normal;min-width:180px}
+#offers td:nth-child(3){color:var(--teal);font-weight:700}
+#card-info{width:min(440px,92vw);background:var(--plain);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:0 16px 60px #09261e40}
+#card-info::backdrop{background:#132e3860}
+#card-info .titleline{flex-wrap:nowrap}
+#card-info p{margin:.6em 0}
+#card-info form{margin:0}
+#card-alt{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#card-alt .other{color:var(--soft);font-size:14px}
+.changes{margin-top:12px}
+#stops{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#stops button{font-size:13px;padding:5px 9px}
+#case-hero{color:var(--teal);font-weight:700}
+.meta{gap:6px 20px;margin:10px 0}
+.meta em{font-style:normal;font-size:1.08em;font-weight:700;margin-left:6px;color:var(--ink)}
+.titleline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#sample select{max-width:100%}
+#curve{width:100%;height:142px;margin:10px 0 0}
+#curve svg{width:100%;height:100%;display:block;overflow:visible}
+#journey{margin:14px 0 21px;break-inside:avoid}
+#journey ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;gap:0;padding:0;margin:12px 0 0}
+#journey li{position:relative;line-height:1.65}
+#journey li:not(:last-child):before{content:"";position:absolute;left:45px;top:18px;right:10px;border-top:2px dotted #9fbcb2}
+#journey svg{display:block;width:36px;height:36px;background:#e3f1e9;border:1px solid #a6cbbd;border-radius:50%;padding:6px;color:var(--teal);margin-bottom:6px}
+#journey li:last-child svg{background:#fff2d9;border-color:#deb373;color:#944811}
+#journey b,#journey small{display:block}
+#journey b span{font-size:12px;color:var(--soft);font-weight:500;margin-left:7px}
+#journey .unseen svg{background:#f6f6f0!important;color:var(--soft)!important;border-color:var(--line)!important}
+#journey .unseen{color:var(--soft)}
+@media(max-width:860px){
+ #journey ol{grid-template-columns:1fr}
+ #journey li{padding:0 0 14px 48px;display:grid;grid-template-columns:35% 65%;align-items:center}
+ #journey li:last-child{padding-bottom:0}
+ #journey li:not(:last-child):before{left:17px;top:39px;right:auto;bottom:3px;border:0;border-left:2px dotted #9fbcb2}
+ #journey svg{position:absolute;left:0;top:0}
+ #journey b{grid-row:1 / span 2}
+ #journey b span{display:block;margin:0}
+}
+#actions td,#actions th{text-align:left;vertical-align:top}
+#actions td:last-child,#fights td:last-child{white-space:normal;min-width:260px}
+#actions{font-size:14px}
+#actions .solar td:first-child{color:var(--burnt);font-weight:700}
+#actions .solar{background:#fff7e9}
+#paper{border:1px solid #cfddcf;background:#f6f9f4;border-radius:12px;padding:12px;margin:15px 0}
+#paper .controls{margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+#paper .controls button{text-align:left;line-height:1.5}
+#paper .controls span{display:block;font-size:13px}
+#paper .sheet{margin:0 0 5px}
+#paper th,#paper td{text-align:left;vertical-align:top}
+#paper td:nth-last-child(-n+2){white-space:normal;min-width:210px}
+#paper td:last-child{font-size:13px}
+#paper .end{color:var(--teal);font-weight:600}
+@media(max-width:760px){
+ #paper .sheet{overflow:visible}
+ #paper table,#paper tbody{display:block}
+ #paper thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #paper tr{display:grid;grid-template-columns:16% 34% 50%;padding:9px;border-bottom:1px solid var(--line)}
+ #paper tr:last-child{border:0}
+ #paper tr td{min-width:0!important;border:none;padding:4px 2px;white-space:normal;overflow-wrap:anywhere}
+ #paper td:nth-last-child(-n+2){grid-column:1/-1}
+ #paper td::before{content:attr(data-label);display:block;color:var(--soft);font-size:12px;margin-bottom:3px}
+}
+.inline{justify-content:space-between}
+input[type=checkbox]{accent-color:var(--teal)}
+#pair{font-size:14px;margin:12px 0;color:#355257}
+#pair button{color:var(--teal);font-size:13px;padding:4px 9px;margin-left:10px}
+.mini{color:var(--teal);font-weight:700}
+footer{border-top:1px solid var(--line);padding:16px 0;line-height:1.9}
+.smallname{display:none}
+@media(max-width:940px){.smallname{display:block;font-size:11px}.infogrid{grid-template-columns:1fr;gap:0}.result{grid-template-columns:repeat(3,1fr)}.result div{border-bottom:1px solid var(--line)}.result div:last-child{grid-column:span 2}.top{gap:10px}#scores td:first-child,#comparison th:first-child{display:none}#scores td:nth-child(2),#comparison th:nth-child(2){position:sticky;left:0;background:var(--plain);border-right:1px solid var(--line)}#scores .selected td:nth-child(2){background:var(--tint)}}
+@media(max-width:620px){body{font-size:14px}.box,details.guide{padding:14px}.result div{padding:10px 9px}.result span,.result b{font-size:11px}.top{margin:16px 0 12px}.kicker{font-size:12px}h2{font-size:21px}.controls{gap:6px}button,select{padding:7px 8px;font-size:13px}header .inner{padding:22px 0}header svg{right:-170px}#curve{height:94px}.sheet{border-radius:8px}.infogrid{grid-template-columns:minmax(0,1fr)}td,th{padding:9px}#sample .titleline{display:block}#sample .controls{margin-top:8px}}
+@media print{header{background:white;color:#172826}header p,.kicker{color:inherit}header svg,.controls,.cta{display:none}.sheet{overflow:visible}td,th{padding:4px;font-size:10px}tr,.box{break-inside:avoid}.track{display:none}main,.inner{width:100%}body{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 400 400" aria-hidden="true" fill="none" stroke="#ffda87"><circle cx="200" cy="200" r="101" stroke-width="3"/><circle cx="200" cy="200" r="88"/><circle cx="200" cy="200" r="153"/><g id="rays"></g></svg>
+<div class="inner">
+<div class="kicker">小菜茶会　/　第四幕 · 云上茶会</div>
+<h1>七位来客，二十一条路线</h1>
+<p>从起始牌组出发，经过前三幕和最后的休息处、商店、双精英，挑战太阳神帕里。这里可以查每条路线何时成型，也能翻到某一局看终战出了哪些牌。</p>
+</div></header>
+<main>
+<noscript>请开启 JavaScript 读取本地战报，或直接查看同目录项目内的实测文档和 CSV。</noscript>
+<div class="top"><div class="controls" id="versions" aria-label="比较组别"></div><div class="note" id="version"></div></div>
+<div id="result" class="result"></div>
+<p class="sub" id="interpret"></p>
+<details class="guide"><summary>成型、联动和胜率怎么算</summary>
+<p>只看第一幕前五次本角色的常规选牌，每次最多选一张。穷举这些选项，检查有没有同时拿到启动牌和收益牌的可能。未满五次的局只从这项统计里移出。这里不加入商店或初始卡，也不推算改选后下一场会发生什么。</p>
+<p>成型需要同一路线至少四张常规奖励牌，至少三种，其中有启动牌也有收益牌。初始牌、衍生牌和特殊牌都不计。牌组有可能在后续事件中失去成型资格。</p>
+<p>联动要求进入战斗时已经成型，并在这场战斗里打出两类牌，同时观察到下方列出的机制。两类牌可以跨回合。牌组能运转，仍然可能输掉这局。</p>
+<p>一幕成型率、全程胜率都除以该路线的全部出发局。见面胜率只看进入帕里战的局。成型层、联动层取成功达成的局的中位数，空样本显示「—」。普通难度两组的角色、路线、种子和前三幕首领逐局配对。进阶 10 额外保留第三幕第二个首领。</p>
+<p>每局由自动玩家在游戏内操作，按路线挑牌。事件决策、手牌估算和出牌顺序有局限。成型速度和胜率适合在这套测试条件下比较，真人表现会有差异。不同路线共享种子。</p>
+</details>
+<section aria-label="路线比较">
+<div class="top"><div><h2>路线比较</h2><p class="note">选择一行查看这条路线和它的逐局记录。</p></div>
+<div class="controls"><select id="filter" aria-label="角色"></select><select id="sort" aria-label="排序"><option value="default">按角色排列</option><option value="first">一幕成型率高到低</option><option value="linked">首次联动早到晚</option><option value="gate">通过第三幕多到少</option><option value="duel">见面胜率高到低</option><option value="win">全程胜率高到低</option></select></div></div>
+<div class="sheet"><table id="comparison"><thead><tr><th>角色</th><th>路线</th><th>一幕成型</th><th>成型层</th><th>联动层</th><th>过三幕</th><th>见帕里</th><th>击败</th><th>见面胜率</th><th>全程胜率</th><th id="diff">胜场差</th></tr></thead><tbody id="scores"></tbody></table></div>
+</section>
+<section id="focus" tabindex="-1">
+<div class="inline"><div class="controls"><select id="route" aria-label="当前路线"></select></div><a class="cta" href="#versions">↑ 返回路线比较</a></div>
+<div class="infogrid" style="margin-top:14px"><div class="box" id="heroBox"></div><div class="box" id="progress"></div></div>
+</section>
+<section id="sample" class="box">
+<div class="titleline"><h2>逐局记录</h2><div class="controls"><button id="example" type="button">查看通关示例</button><select id="outcome" aria-label="筛选结果">
+<option value="any">全部结果</option><option value="w">击败帕里</option><option value="l">止步帕里</option><option value="g">止步双精英</option><option value="3">止步第三幕</option><option value="2">止步第二幕</option><option value="1">止步第一幕</option><option value="n">尚未成型</option><option value="b">对帕里打出联动</option></select>
+<button id="prev" aria-label="上一局">‹</button><select id="seed" aria-label="挑选种子"></select><button id="next" aria-label="下一局">›</button></div></div>
+<div id="record" aria-live="polite"></div>
+</section>
+<footer class="note">离线战报　·　游戏 v0.115.0　·　BaseLib 3.4.10　·　单人标准模式<br>本页保留选定的战斗快照和帕里战操作顺序。完整日志数据与复跑方法位于项目的 tests/Campaign 目录。所有内容均在本机读取。</footer>
+</main>
+<dialog id="card-info" aria-labelledby="card-name">
+<div class="titleline"><h2 id="card-name"></h2><form method="dialog"><button aria-label="关闭卡牌详情">关闭</button></form></div>
+<p id="card-meta" class="note"></p>
+<p id="card-base"></p>
+<h3>升级效果</h3><p id="card-up"></p>
+<p id="card-match" class="note"></p>
+<div id="card-alt" hidden></div>
+</dialog>
+<script id="data" type="application/json">/*DATASET*/</script>
+<script>
+
+'use strict';
+const $=s=>document.getElementById(s);
+const D=JSON.parse($('data').textContent),R=D.routes, G=D.groups;
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,'&quot;');
+const fmt=n=>n==null?'—':n.toLocaleString('zh-Hans');
+const pct=(x,n)=>n?(Math.round(1000*x/n)/10).toFixed(1)+'%':'—';
+const options=(el,values)=>{el.innerHTML=values.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')};
+const info=(k,v)=>`<span class="note">${k}<em>${v}</em></span>`;
+const chip=(s,c='')=>`<span class="tag ${c}">${esc(s)}</span>`;
+let group='after',route=0,seed=0;
+const deckNames=k=>D.cards[R[route].key][k];
+function token(raw,style='',suffix=''){
+ const id=raw.replace(/@$/,'').replace(/\+$/,'');
+ const label=card(raw)+suffix;
+ if(!deckNames(id))return chip(label,style);
+ return `<button class="tag ${style}" type="button" data-card="${esc(id)}" title="查看卡牌效果">${esc(label)}</button>`;
+}
+function inspectCard(id){
+ const [title,tags,now,plus,cost,type]=deckNames(id),r=R[route];
+ const earlier=D.previous[r.key][id];
+ const [text,upgrade]=group==='before'&&earlier?earlier:[now,plus];
+ $('card-name').textContent=title;
+ $('card-meta').textContent=hero(route).name+' · '+cost+' 费 · '+type+' · '+tags;
+ $('card-base').textContent=text;
+ $('card-up').textContent=upgrade;
+ const role=r.setup.includes(id)?'启动牌':r.payoff.includes(id)?'收益牌':
+   'CUR'.includes(id[0])&&tags.split('/').includes(r.title)?'其他路线牌':'不计入成型';
+ $('card-match').textContent=G[group].version+' · '+id+' · '+r.title+' · '+role;
+ const alt=$('card-alt');
+ alt.hidden=!earlier;
+ alt.replaceChildren();
+ if(earlier){
+   const other=group==='before'?G.after:G.before;
+   const [effect,change]=group==='before'?[now,plus]:earlier;
+   alt.innerHTML=`<strong>${other.title} · ${other.version}</strong><p class="other">${esc(effect)}</p><p class="other">升级　${esc(change)}</p>`;
+ }
+ $('card-info').showModal();
+}
+const hero=i=>D.heroes[R[i].key];
+const actTitles=['','第一幕','第二幕','第三幕','第四幕'];
+const outcome=r=>r[1]?'击败帕里':r[11]?'止步帕里':r[9]?'止步双精英':'止步'+actTitles[r[0]];
+function result(){
+ const g=G[group],a=g.total;
+ $('version').textContent=`${g.version}　·　各路线 ${g.seeds.length} 局　·　${g.seeds[0]} – ${g.seeds.at(-1)}`;
+ $('versions').innerHTML=Object.entries(G).sort(([x],[y])=>['after','before','a10'].indexOf(x)-['after','before','a10'].indexOf(y))
+ .map(([k,x])=>`<button type="button" data-group="${k}" aria-pressed="${k===group}">${x.title}</button>`).join('');
+ const stat=[['出发局数',fmt(a.n),'7 人 × 3 条路线'],['一幕内成型',pct(a.first,a.n),fmt(a.first)+' 局'],['通过第三幕',fmt(a.gate),pct(a.gate,a.n)+' 进入第四幕'],['见到帕里',fmt(a.met),pct(a.win,a.met)+' 见面胜率'],['全程通关率',pct(a.win,a.n),fmt(a.win)+' 局击败帕里']];
+ $('result').innerHTML=stat.map(([l,v,t])=>`<div><span>${l}</span><strong>${v}</strong><b>${t}</b></div>`).join('');
+ const c=D.changes;
+ $('interpret').textContent=group==='a10'?'进阶 10 保留第三幕双首领，使用独立种子和更宽的出牌搜索。':`普通难度的同种子对照中，${fmt(c.up)} 局由败转胜，${fmt(c.down)} 局由胜转败。其余 ${fmt(c.both)} 局两版都赢，${fmt(c.neither)} 局两版都输。`;
+}
+function table(){
+ const g=G[group], mode=$('sort').value, filter=$('filter').value;
+ let rows=R.map((r,i)=>i).filter(i=>!filter||R[i].key===filter);
+ const score=i=>{let s=g.stats[i];return ({first:s.first,linked:-(s.linkFloor??999),gate:s.gate,win:s.win,duel:s.met?s.win/s.met:-1})[mode]||0};
+ rows.sort((a,b)=>score(b)-score(a));
+ if(!rows.includes(route))route=rows[0];
+ $('diff').textContent=group==='a10'?'三战联动':'胜场差';
+ $('scores').innerHTML=rows.map(i=>{
+  const h=hero(i),s=g.stats[i];
+  const n=G.after.stats[i].win-G.before.stats[i].win;
+  const diff=group==='a10'?pct(s.reliable,s.n):`<span class="${n>0?'grow':n<0?'drop':''}" title="调平后减调平前的胜场数">${n>0?'+':''}${n}</span>`;
+  return `<tr data-i="${i}" class="${i===route?'selected':''}"><td><span class="dot" style="--hero:#${h.color}"></span>${h.name}</td>
+  <td><small class="smallname">${h.name}</small><button type="button" aria-label="${h.name} · ${R[i].title} 逐局记录">${R[i].title}</button></td>
+  <td>${pct(s.first,s.n)}</td><td>${fmt(s.formedFloor)}</td><td>${fmt(s.linkFloor)}</td><td>${s.gate}</td><td>${s.met}</td><td>${s.win}</td>
+  <td>${pct(s.win,s.met)}</td><td><b>${pct(s.win,s.n)}</b><span class="track"><i style="width:${pct(s.win,s.n)}"></i></span></td><td>${diff}</td></tr>`;
+ }).join('');
+}
+function focusRoute(){
+ const r=R[route],heroInfo=hero(route),g=G[group],s=g.stats[route];
+ $('route').value=String(route);
+ $('heroBox').style.setProperty('--hero','#'+heroInfo.color);
+ const d=s.draft;
+ const prior=D.previous[r.key],changed=Object.keys(prior).filter(id=>id!=='START');
+ const list=ks=>ks.map(k=>token(k,r.core.includes(k)?'on':'')).join('');
+ $('heroBox').innerHTML=`<h2>${heroInfo.name} · ${r.title}</h2>
+ <p class="note">${g.title}　·　${fmt(s.n)} 局</p><h3>成型后，怎样算一次联动</h3>
+ <p>同一场战斗里打出启动牌和收益牌，并观察到「${r.signal}」。</p>
+ <div class="meta">${info('成功成型',pct(s.formed,s.n))}${info('首次成型',fmt(s.formedFloor)+(s.formed?' 层':''))}${info('实际联动',pct(s.link,s.n))}${info('至少三场联动',pct(s.reliable,s.n))}</div>
+ <h3>第一幕前五次选牌</h3>
+ <p>${d.eligible} 局拿到至少五次常规奖励，${d.canPair} 局可以拿齐启动和收益两类，实际有 ${d.pair} 局拿齐。</p>
+ <p class="note">把每次奖励都按最有利的方式选，有 ${d.canBuild} 局能只靠这五次机会凑齐成型所需的四张牌。</p>
+ <h3>这条路线最常打的五张常规牌</h3>
+ <p>${s.played.map(([k,n])=>token(k,r.setup.includes(k)||r.payoff.includes(k)?'on':'',' × '+fmt(n))).join('')||'—'}</p>
+ <small>数字为总出牌次数，绿色标出本路线的启动牌或收益牌。</small>
+ <details style="margin-top:15px"><summary>查看全部成型条件牌</summary>
+ <p>启动牌</p>${list(r.setup)}<p>收益牌</p>${list(r.payoff)}
+ <p class="note">绿色标出选牌时额外优先的牌。成型还允许计入带有本路线标签的其他常规牌。</p></details>
+ <details class="changes"><summary>${esc(heroInfo.relic)}与 ${changed.length} 张牌的改动</summary>
+ <p><b>调平前　</b>${esc(prior.START[0])}</p>
+ <p><b>调平后　</b>${esc(heroInfo.desc)}</p>
+ <p class="note">点牌名查看两个版本的效果及升级。绿色标出本路线牌。</p>
+ <p>${changed.map(id=>token(id,deckNames(id)[1].split('/').includes(r.title)?'on':'')).join('')}</p></details>`;
+ let counts=[s.n,...s.survived.slice(0,3),s.met,s.win];
+ $('progress').innerHTML=`<h2>从起点到帕里</h2>
+ <div class="meters">${counts.map((n,i)=>`<div class="meter"><span>${['出发','过第一幕','过第二幕','过第三幕','见到帕里','击败帕里'][i]}</span><div class="bar"><i style="width:${pct(n,s.n)}"></i></div><b>${n} 局</b></div>`).join('')}</div>
+ <div class="meta">${info('双精英净失血',fmt(s.costs))}${info('见面生命',fmt(s.start))}${info('终战回合',fmt(s.beats))}${info('胜局余血',fmt(s.beaten))}${info('输时帕里余血',fmt(s.leftover))}</div>
+ <p class="note">上述生命、失血和回合数均为中位数。双精英净失血含战后回复。${s.solar} 局进入太阳神阶段，${s.bossLink} 局在帕里战中打出了路线联动。</p>
+ ${s.met?`<p class="note">通过双精英的 ${s.met} 局中，有 ${s.loss20} 局净损失至少 20 点生命。进入帕里战后，${s.gainAtBoss} 局在首次操作前回了血。</p>`:''}
+ <p class="note">全程胜率的 Wilson 95% 区间为 ${s.interval}。</p>
+ <h3>第三幕起输在哪里</h3><div id="stops">${s.losses.map((n,i)=>i<2||!n?'':`<button type="button" data-stop="${i}">${esc(D.stops[i])} · ${n} 局</button>`).join('')||'<small>没有这一段的败局。</small>'}</div>
+ <p class="note">点地点查看相应败局。进阶 10 的第三幕第二场首领单独列出。</p>`;
+ for(const b of $('stops').querySelectorAll('[data-stop]'))b.onclick=()=>{
+   $('outcome').value=b.dataset.stop==='5'?'g':'stop'+b.dataset.stop;
+   samples(false);
+   $('sample').scrollIntoView({block:'start'});
+ };
+}
+function samples(prefer=false){
+ const option=$('outcome').querySelector('[value=paper]');
+ if(option)option.disabled=option.hidden=group!=='after';
+ const g=G[group],rows=g.records[route],filter=$('outcome').value;
+ const second=$('outcome').querySelector('[value=stop4]');
+ second.hidden=second.disabled=group!=='a10';
+ $('example').hidden=g.examples[route]==null;
+ const values=[];
+ rows.forEach((r,i)=>{
+  if(filter.startsWith('stop')&&r[26]!==Number(filter.slice(4)))return;
+  if(filter.startsWith('boss-')&&!r[18].some(f=>f[0]===3&&f[5]===filter.slice(5)))return;
+  if(filter==='paper'&&!D.paper?.runs[route+'/'+g.seeds[i]])return;
+  if(filter==='w'&&!r[1]||filter==='l'&&(!r[11]||r[1])||filter==='g'&&(!r[9]||r[11])||
+     filter==='n'&&r[3]||filter==='b'&&!r[23]||/^[123]$/.test(filter)&&Number(filter)!==r[0])return;
+  values.push([i,g.seeds[i]+' · '+outcome(r)]);
+ });
+ options($('seed'),values.length?values:[['-1','没有符合条件的局']]);
+ if(prefer&&filter==='any'){
+   seed=g.examples[route]??rows.findIndex(r=>r[1]&&r[23]);
+   if(seed<0)seed=rows.findIndex(r=>r[1]);
+   if(seed<0)seed=Math.max(0,rows.findIndex(r=>r[11]));
+ }else if(!values.some(([i])=>i===seed))seed=values[0]?.[0]??-1;
+ $('seed').value=String(seed);$('seed').disabled=!values.length;
+ record();
+}
+function card(raw){
+ let k=raw,add='',suffix='';
+ if(k==='potion')return '喝药水';
+ if(k.startsWith('button'))return ({Nano:['前后换位'],Komori:['切换古守或小森','变企鹅'],Aine:['左移到右','右移到左']}[R[route].key]?.[Number(k.slice(6))]||'角色按钮');
+ if(k.endsWith('@')){suffix=' → 画稿';k=k.slice(0,-1)}
+ if(k.endsWith('+')){add='+';k=k.slice(0,-1)}
+ return (deckNames(k)?.[0]||D.neutral[k]||k)+add+suffix;
+}
+function chart(r){
+ const points=r[21],maximum=Math.max(...points,1),n=points.length;
+ const x=i=>9+982*i/Math.max(n-1,1),y=v=>116-106*v/maximum;
+ const path=points.map((v,i)=>x(i)+','+y(v)).join(' ');
+ return `<svg viewBox="0 0 1000 130" preserveAspectRatio="none" role="img" aria-label="按楼层记录的生命变化，最高 ${maximum} 点">
+ <path d="M9 116 H991" stroke="#c4cfc7"/><polygon points="9,116 ${path} ${x(n-1)},116" fill="#e0efe7"/>
+ ${r[22].map(f=>`<path d="M${x(f-1)} 4 V121" stroke="#92702f" stroke-width="1.5" stroke-dasharray="4,4"/>`).join('')}
+ <polyline points="${path}" fill="none" stroke="#166b66" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+ ${points.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.3" fill="${v?'#166b66':'#ab4627'}"><title>第 ${i+1} 层 · 剩 ${v} 生命</title></circle>`).join('')}</svg>`;
+}
+function journey(r){
+ if(!r[27])return '';
+ const [start,rest,choice,before,left]=r[27];
+ const third=r[22][2],previous=r[21][third-1];
+ const action=({SMITH:'升级', HEAL:'休息'})[choice]||esc(choice||'未选择');
+ const stations=[
+   ['休息处','M4 21l16-4M4 17l16 4M12 15C4 14 8 7 9 7c0 3 2 3 2 3-1-4 3-7 3-8 0 4 7 7 2 12Z',
+    action+' · '+rest+' 生命','换幕 '+previous+' → '+start],
+   ['商店','M3 10l2-7h14l2 7M3 10q3 5 6 0 3 5 6 0 3 5 6 0M5 13v8h14v-8M9 21v-6h6v6M9 10l1-7M15 10l-1-7',
+    '金币 '+before+' → '+left,'离店时 '+r[9]+' 生命'],
+   ['双精英','M3 3l4 1 11 11-3 3L4 7ZM13 19l6-6M17 17l4 4M14 7l3-3 4-1-1 4-3 3M10 15l-2 3-3-3 3-3M5 13l6 6M7 17l-4 4',
+    '生命 '+r[9]+' → '+r[10],r[11]?'领奖后 '+r[11]+' 生命':'止步双精英'],
+   ['帕里','M12 6a6 6 0 1 1 0 12 6 6 0 1 1 0-12M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+    r[11]?'生命 '+r[11]+' → '+r[6]:'未抵达',r[11]?(r[1]?'击败帕里':'帕里剩 '+r[12]+' 生命'):'']
+ ];
+ return '<section id="journey" aria-label="第四幕经过"><h3>第四幕 · 云上茶会</h3><ol>'+
+ stations.map(([title,path,main,note],i)=>{
+    const unseen=i===3&&!r[11];
+    return '<li class="'+(unseen?'unseen':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg><b>'+title+
+      (unseen?'':'<span>第 '+(third+i+1)+' 层</span>')+'</b><span>'+main+'</span><small>'+note+'</small></li>';
+ }).join('')+'</ol></section>';
+}
+function paintComparison(here){
+ const tests=group==='after'&&D.paper?.runs[route+'/'+here];
+ if(!tests)return;
+ const panel=document.createElement('details');
+ panel.id='paper';panel.open=$('outcome').value==='paper';
+ const labels=['自由选择','只点帕里','优先画稿'];
+ const moves={hit:'出牌攻击',fixed:'固定伤害',area:'群攻',splash:'全体伤害',mkk:'MKK 行动',evoke:'MKK 激发',other:'其他'};
+ const swing=new Set(tests.map(t=>t[0]>0)).size>1;
+ panel.innerHTML=`<summary>换一个攻击目标 · ${swing?'胜负改变':'胜负相同'}</summary>
+ <p class="note">同一种子重跑三次。到第一次看见画稿为止，三局的手牌、能量和此前行动均一致。只限制能指定目标的单体攻击牌。群攻、药水和宠物照常结算。选择一项查看当局操作。</p>
+ <div class="controls">${tests.map(([hp,enemy,rounds],i)=>`<button type="button" data-policy="${i}" aria-pressed="false"><strong>${labels[i]}</strong><span>${rounds} 回合 · ${hp?'胜，剩 '+hp+' 血':'负，帕里剩 '+enemy+' 血'}</span></button>`).join('')}</div>
+ <div id="trace"></div>`;
+ $('record').append(panel);
+ const buttons=panel.querySelectorAll('button[data-policy]');
+ function render(i){
+   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+   const [,,,picked,manual,turns]=tests[i];
+   const content=turns.map(([t,hp,foe,paper,actions,pass,stun,hits])=>{
+     const loss=hits.map(([tag,amount,end,left])=>`<div class="${end?'end':''}">${end?'交回合后 · ':''}${moves[D.paper.events[tag]]} −${amount}，余 ${left}</div>`).join('');
+     const state=paper?`${paper} → ${pass??'未交回合'}${stun?' · 打断':''}`:'—';
+     return `<tr><td data-label="回合">${t}</td><td data-label="玩家 / 帕里">${hp} / ${foe}</td><td data-label="画稿 · 开始 → 交回合">${state}</td><td data-label="出手顺序">${actions.map(k=>token(k,k.endsWith('@')?'key':'')).join('')||'直接结束回合'}</td><td data-label="观察到的画稿扣血">${loss||'—'}</td></tr>`;
+   }).join('');
+   $('trace').innerHTML=`<p class="note">画稿在场时，${manual} 张可指定敌人的单体攻击中有 ${picked} 张点了画稿。下表从第一次出现画稿的回合开始显示。绿色标出交回合后实际扣掉的生命。</p>
+   <div class="sheet"><table><thead><tr><th>回合</th><th>玩家 / 帕里</th><th>画稿 · 开始 → 交回合</th><th>出手顺序</th><th>观察到的画稿扣血</th></tr></thead><tbody>${content}</tbody></table></div>`;
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>render(i));
+ render(0);
+}
+function record(){
+ const g=G[group],r=g.records[route][seed],idx=$('seed').selectedIndex;
+ $('prev').disabled=idx<=0;$('next').disabled=idx<0||idx+1>=$('seed').options.length;
+ if(!r){$('record').innerHTML='<p class="note">这条路线没有符合条件的记录。可以更换结果筛选或路线。</p>';return}
+ const pair=group==='before'?'after':'before', paired=G[pair].records[route][seed];
+ const names={'TEA-TEA_GATE':'裁纸刀与调色盘','TEA-TEA_FINALE':'帕里',
+  OVERGROWTH:'密林',UNDERDOCKS:'暗港',AEONGLASS_BOSS:'永世沙漏',CEREMONIAL_BEAST_BOSS:'仪式兽',
+  KAISER_CRAB_BOSS:'帝皇蟹',KNOWLEDGE_DEMON_BOSS:'知识恶魔',LAGAVULIN_MATRIARCH_BOSS:'乐加维林族母',
+  QUEEN_BOSS:'女王',SOUL_FYSH_BOSS:'灵魂异鱼',TEST_SUBJECT_BOSS:'实验体',THE_INSATIABLE_BOSS:'无厌沙虫',
+  THE_KIN_BOSS:'同族小队',VANTOM_BOSS:'墨影幻灵',WATERFALL_GIANT_BOSS:'瀑布巨兽'};
+ const cardCounts=new Map();for(const k of r[16]) cardCounts.set(k,1+(cardCounts.get(k)||0));
+ const cards=Array.from(cardCounts,([k,n])=>{
+   const id=k.replace(/\+$/,''),c=deckNames(id);
+   const isRoute=c&&'CUR'.includes(id[0])&&c[1].split('/').includes(R[route].title);
+   return token(k,isRoute?'on':'',n>1?' × '+n:'');
+ }).join('');
+ const rewards=r[25].map(([floor,ids,pick])=>{
+   const list=ids.map(k=>token(k,(deckNames(k)[1].split('/').includes(R[route].title)?'on ':'')+(k===pick?'chosen':''))).join('');
+   return `<tr><td>第 ${floor} 层</td><td>${list}</td><td>${pick?esc(card(pick)):'跳过'}</td></tr>`;
+ }).join('');
+ const fights=r[18].map(([a,f,hp,hp2,turns,id])=>`<tr><td>${actTitles[a]}</td><td>第 ${f} 层</td><td>${hp}</td><td>${hp2}</td><td>${turns}</td><td>${esc(names[id]||id)}</td></tr>`).join('');
+ const labels={LINE_MOVE:'画线',COLOR_MOVE:'上色',REVISE_MOVE:'改稿',DRAFT_MOVE:'起稿',FINISH_MOVE:'完稿',STUNNED_MOVE:'眩晕'};
+ const turns=r[17].map(([t,hp,block,enemy,eb,intent,paper,actions,end,stun])=>{
+   const state=paper>0?`${paper} → ${end??'结算前结束'}`:'—';
+   return `<tr class="${r[13]&&t>=r[13]?'solar':''}"><td>${t}</td><td>${hp} + ${block}</td><td>${enemy} + ${eb}</td>
+   <td>${esc(labels[intent]||intent||'—')}${stun?' · 打断':''}</td><td>${state}</td>
+   <td>${actions.map(k=>token(k,k.endsWith('@')?'key':'')).join('')||'直接结束回合'}</td></tr>`;
+ }).join('');
+ const here=G[group].seeds[seed];
+ $('record').innerHTML=`<div class="meta"><span id="case-hero">${hero(route).name} · ${R[route].title}</span><b class="${r[1]?'grow':'drop'}">${outcome(r)}</b>
+ ${info('记录层数',r[21].length)}${info('成型层',fmt(r[3]))}${info('联动层',fmt(r[4]))}${info('联动场次',r[5])}
+ ${info('最终生命',r[6])}${info('剩余金币',r[7])}${info('遗物',r[20])}${info('使用药水',r[19])}${R[route].key==='Oto'?info('加购',r[14]):''}</div>
+ ${group==='a10'?'':`<p id="pair">同一种子 ${esc(here)} 在${G[pair].title}的结果为「${outcome(paired)}」，第 ${paired[21].length} 层结束。<button id="compare">切换到同种子另一版</button></p>`}
+ <h3>第一幕的前五次常规奖励</h3>
+ <p class="note">绿色标出路线牌，描边标出实际选择。点击带点状下划线的牌名可查当时的费用、效果与升级。${r[25].length<5?'这局不足五次，未计入选牌机会统计。':''}</p>
+ ${rewards?`<div class="sheet"><table id="offers"><thead><tr><th>位置</th><th>可选的牌</th><th>拿了哪张</th></tr></thead><tbody>${rewards}</tbody></table></div>`:'<p>没有常规奖励。</p>'}
+ <h3>每层结束后的生命</h3>
+ <p class="note">第一幕地区 ${esc(names[r[2]]||r[2])}　·　虚线标记通过一幕，悬停圆点可看数值。最后一间为 ${esc(names[r[8]]||r[8]||'—')}。</p>
+ <div id="curve">${chart(r)}</div>
+ ${journey(r)}
+ ${fights?`<div class="sheet"><table id="fights"><thead><tr><th>幕</th><th>位置</th><th>战前生命</th><th>战后生命</th><th>回合</th><th>首领与第四幕精英</th></tr></thead><tbody>${fights}</tbody></table></div>`:'<p class="note">本局未抵达第一幕首领。</p>'}
+ <h3>最终牌组 · ${r[16].length} 张</h3>
+ <p class="note">绿色标出路线牌，+ 表示升级。${r[15]?'这局结束时仍然成型。':'这局结束时不符合成型条件。'}</p><p>${cards}</p>
+ ${r[11]?`<h3>帕里战 · ${r[17].length} 回合</h3><div class="meta">${info('玩家入场生命',r[11])}${info('入场前金币',fmt(r[24]))}${info('帕里剩余生命',fmt(r[12]))}${info('路线联动',r[23]?'有':'无')}</div>
+ <p class="note">按玩家首次操作前的快照记录生命与格挡。金色行是太阳神阶段。画稿栏记录回合开始与交回合时的生命。箭头标记手动指定画稿的牌，群攻和自动攻击也能命中它。</p>
+ <div class="sheet"><table id="actions"><thead><tr><th>回合</th><th>玩家 + 格挡</th><th>帕里 + 格挡</th><th>意图</th><th>画稿</th><th>依次执行的操作</th></tr></thead><tbody>${turns}</tbody></table></div>`:'<h3>本局未进入帕里战</h3>'}`;
+ if($('compare'))$('compare').onclick=()=>switchGroup(pair);
+ paintComparison(here);
+}
+function switchGroup(name){
+ group=name;$('outcome').value='any';result();table();focusRoute();samples();
+}
+options($('filter'),[['','全部角色'],...Object.entries(D.heroes).map(([k,h])=>[k,h.name])]);
+options($('route'),R.map((r,i)=>[i,hero(i).name+' · '+r.title]));
+$('rays').innerHTML=Array.from({length:32},(_,i)=>`<path d="M200 92 L195 ${i%2?72:30} L200 9 L205 ${i%2?72:30} Z" transform="rotate(${i*11.25} 200 200)"/>`).join('');
+$('versions').onclick=e=>{if(e.target.dataset.group)switchGroup(e.target.dataset.group)};
+$('filter').onchange=()=>{table();focusRoute();samples(true)};
+$('sort').onchange=table;
+$('route').onchange=()=>{route=Number($('route').value);if($('filter').value)$('filter').value=R[route].key;table();focusRoute();samples(true)};
+$('scores').onclick=e=>{
+ const row=e.target.closest('tr[data-i]');if(!row)return;
+ route=Number(row.dataset.i);table();focusRoute();samples(true);$('focus').focus({preventScroll:true});
+ $('focus').scrollIntoView({block:'start'});
+};
+$('outcome').onchange=()=>samples(false);
+$('example').onclick=()=>{$('outcome').value='any';samples(true)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-card]');
+ if(b)inspectCard(b.dataset.card);
+});
+$('seed').onchange=()=>{seed=Number($('seed').value);record()};
+$('prev').onclick=()=>{$('seed').selectedIndex--;$('seed').onchange()};
+$('next').onclick=()=>{$('seed').selectedIndex++;$('seed').onchange()};
+if(D.paper)$('outcome').add(new Option('可比较画稿打法','paper'));
+for(const i of [2,3,4,6,7])$('outcome').add(new Option('止步'+D.stops[i],'stop'+i));
+for(const [id,name] of Object.entries(D.third))$('outcome').add(new Option('第三幕遇到'+name,'boss-'+id));
+result();table();focusRoute();samples(true);
+function showRun(){
+ const [id,num,name]=location.hash.slice(1).split('/');
+ if(!Object.hasOwn(G,id)||!/^\d+$/.test(num)||!R[Number(num)]||!G[id].seeds.includes(name))return;
+ $('filter').value='';route=Number(num);seed=G[id].seeds.indexOf(name);switchGroup(id);
+ $('sample').scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',showRun);
+showRun();
+</script>
+</body>
+</html>

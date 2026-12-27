@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小菜茶会 · 七人立绘</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f7d396;--line:#40565d;--ink:#102127;--mist:#afc5c6}
+body{margin:0;color:#fff4df;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;
+  background:radial-gradient(ellipse at 5% 0,#294650,transparent 58%) fixed,var(--ink)}
+main{width:94%;max-width:1600px;margin:auto}
+a,button{color:inherit;text-decoration:none;touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header,h1,h2,figcaption,footer,.controls{display:flex;align-items:center;gap:1rem}
+header,figcaption,footer{justify-content:space-between}
+header{padding:26px 0 18px;flex-wrap:wrap;gap:6px}
+h1,h2{font:600 26px/1.45 "Noto Serif CJK SC","Songti SC",serif;margin:0;letter-spacing:.05em}
+h1 span{border-left:1px solid #809793;padding-left:16px;font-size:.78em;color:var(--gold)}
+header small,footer,h2 small{font:14px/1.65 system-ui,sans-serif;color:var(--mist);letter-spacing:0}
+nav{display:grid;grid-template-columns:repeat(7,1fr);position:sticky;top:0;z-index:1;
+  background:var(--ink);border-block:1px solid var(--line);box-shadow:0 6px 18px #0b191938}
+nav a{text-align:center;padding:12px 0;position:relative;white-space:nowrap}
+nav a::before{content:"";display:inline-block;background:var(--tone);width:7px;height:7px;
+  transform:rotate(45deg);margin:0 10px 2px 0}
+nav a[aria-current],nav a:hover{background:#ffffff0b;box-shadow:inset 0 -2px var(--tone)}
+section{padding:24px 0 26px;scroll-margin-top:52px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(20px,2vw,25px);margin-bottom:16px}
+h2 i{font:italic 1.1em Georgia,serif;color:var(--gold);border-bottom:3px solid var(--tone)}
+h2 small{margin-left:auto;text-align:right}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0}
+figure a{display:block;background:#09171b;cursor:zoom-in;box-shadow:0 0 0 1px #e9c89945,0 8px 22px #0002}
+figure a:hover{box-shadow:0 0 0 2px var(--tone)}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;padding-top:9px;color:#dbeae6}
+figcaption span,footer a{color:var(--gold)}
+footer{padding:20px 0 32px}
+footer a{white-space:nowrap}
+dialog{border:none;padding:0;background:transparent;max-width:98vw;max-height:100dvh;color:inherit}
+dialog::backdrop{background:#051115f7}
+dialog img{max-width:96vw;max-height:calc(100dvh - 70px);object-fit:contain}
+.controls{height:64px;justify-content:center;gap:10px}
+.controls a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+button{background:#23383d;border:1px solid var(--line);border-radius:4px;font:inherit;
+  cursor:pointer;min-width:40px;min-height:40px}
+button:hover{border-color:var(--gold)}
+@media(max-width:820px){
+  .pair{grid-template-columns:1fr;gap:13px}
+  nav{grid-template-columns:repeat(4,1fr);font-size:14px}
+  nav a{padding:9px 0}nav a::before{width:6px;height:6px;margin-right:6px}
+  section{scroll-margin-top:86px;padding:20px 0}
+  h1{font-size:23px}h2{gap:9px;margin-bottom:13px}
+  header{padding:16px 0 12px}header small,footer,h2 small{font-size:12px}
+  figcaption{padding-top:6px}
+  .controls{font-size:13px;gap:6px}
+}
+@media(max-width:400px){nav a::before{display:none}.controls{font-size:12px;gap:4px}h2 small{max-width:10em}}
+@media(max-height:460px){nav{position:static}section{scroll-margin-top:0}}
+</style>
+</head>
+<body id="top">
+<main>
+<header><h1>小菜茶会<span>七人立绘</span></h1>
+<small>v0.2.6　选角与战斗实机对照　·　点画面看大图</small></header>
+<nav aria-label="跳到角色"><a href="#Nano" style="--tone:#e4b84e">椎名菜羽</a>
+<a href="#Komori" style="--tone:#bbc8df">古守血遊</a>
+<a href="#Rin" style="--tone:#d84941">鈴宮鈴</a>
+<a href="#Aine" style="--tone:#b466ba">紫桃爱音</a>
+<a href="#Oto" style="--tone:#d68a28">乙女音</a>
+<a href="#Uru" style="--tone:#42b898">星熊uru</a>
+<a href="#Shiori" style="--tone:#6677c9">夢乃栞</a></nav>
+<section id="Nano" style="--tone:#e4b84e">
+    <h2><i>01</i>椎名菜羽<small>初始遗物 · 牵丝发箍</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Nano.png" title="放大查看椎名菜羽 · 选角立绘">
+        <img alt="椎名菜羽 · 选角立绘" src="select-Nano-portrait-Nano.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Nano-battle.png" title="放大查看椎名菜羽 · 战斗形象">
+        <img alt="椎名菜羽 · 战斗形象" src="normal-Nano-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Komori" style="--tone:#bbc8df">
+    <h2><i>02</i>古守血遊<small>初始遗物 · 双面名牌</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Komori.png" title="放大查看古守血遊 · 选角立绘">
+        <img alt="古守血遊 · 选角立绘" src="select-Nano-portrait-Komori.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Komori-battle.png" title="放大查看古守血遊 · 战斗 · 古守">
+        <img alt="古守血遊 · 战斗 · 古守" src="normal-Komori-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗 · 古守<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="forms-Komori-mori.png" title="放大查看古守血遊 · 战斗 · 小森">
+        <img alt="古守血遊 · 战斗 · 小森" src="forms-Komori-mori.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗 · 小森<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="forms-Komori-penguin.png" title="放大查看古守血遊 · 战斗 · 企鹅">
+        <img alt="古守血遊 · 战斗 · 企鹅" src="forms-Komori-penguin.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗 · 企鹅<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Rin" style="--tone:#d84941">
+    <h2><i>03</i>鈴宮鈴<small>初始遗物 · 交叉的天使环</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Rin.png" title="放大查看鈴宮鈴 · 选角立绘">
+        <img alt="鈴宮鈴 · 选角立绘" src="select-Nano-portrait-Rin.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Rin-battle.png" title="放大查看鈴宮鈴 · 战斗形象">
+        <img alt="鈴宮鈴 · 战斗形象" src="normal-Rin-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Aine" style="--tone:#b466ba">
+    <h2><i>04</i>紫桃爱音<small>初始遗物 · 使徒的料理台</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Aine.png" title="放大查看紫桃爱音 · 选角立绘">
+        <img alt="紫桃爱音 · 选角立绘" src="select-Nano-portrait-Aine.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Aine-battle.png" title="放大查看紫桃爱音 · 战斗形象">
+        <img alt="紫桃爱音 · 战斗形象" src="normal-Aine-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Oto" style="--tone:#d68a28">
+    <h2><i>05</i>乙女音<small>初始遗物 · 龙宫存折</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Oto.png" title="放大查看乙女音 · 选角立绘">
+        <img alt="乙女音 · 选角立绘" src="select-Nano-portrait-Oto.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Oto-battle.png" title="放大查看乙女音 · 战斗形象">
+        <img alt="乙女音 · 战斗形象" src="normal-Oto-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="unmasked-Oto-unmasked.png" title="放大查看乙女音 · 开战 239 金 · 常服，亮五鳞">
+        <img alt="乙女音 · 开战 239 金 · 常服，亮五鳞" src="unmasked-Oto-unmasked.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>开战 239 金 · 常服，亮五鳞<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="mask-Oto-mask.png" title="放大查看乙女音 · 开战 240 金 · 劫匪头套，亮满六鳞">
+        <img alt="乙女音 · 开战 240 金 · 劫匪头套，亮满六鳞" src="mask-Oto-mask.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>开战 240 金 · 劫匪头套，亮满六鳞<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Uru" style="--tone:#42b898">
+    <h2><i>06</i>星熊uru<small>初始遗物 · MKK 宠物箱</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Uru.png" title="放大查看星熊uru · 选角立绘">
+        <img alt="星熊uru · 选角立绘" src="select-Nano-portrait-Uru.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Uru-battle.png" title="放大查看星熊uru · 战斗形象">
+        <img alt="星熊uru · 战斗形象" src="normal-Uru-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<section id="Shiori" style="--tone:#6677c9">
+    <h2><i>07</i>夢乃栞<small>初始遗物 · 助眠麦克风</small></h2>
+    <div class="pair"><figure>
+      <a href="select-Nano-portrait-Shiori.png" title="放大查看夢乃栞 · 选角立绘">
+        <img alt="夢乃栞 · 选角立绘" src="select-Nano-portrait-Shiori.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>选角立绘<span aria-hidden="true">↗</span></figcaption>
+    </figure><figure>
+      <a href="normal-Shiori-battle.png" title="放大查看夢乃栞 · 战斗形象">
+        <img alt="夢乃栞 · 战斗形象" src="normal-Shiori-battle.png" width="1280" height="720" loading="lazy">
+      </a>
+      <figcaption>战斗形象<span aria-hidden="true">↗</span></figcaption>
+    </figure></div>
+  </section>
+<footer><span>单人模式 · 隔离存档实机截图　古守变身使用指定手牌，乙女音的换装演示设置了开战金币。</span>
+<a href="#top">回到顶部 ↑</a></footer>
+</main>
+<dialog aria-labelledby="caption">
+  <img id="preview" alt="">
+  <div class="controls">
+    <button id="prev" aria-label="上一张">←</button>
+    <span id="caption" aria-live="polite"></span>
+    <button id="next" aria-label="下一张">→</button>
+    <a id="original" target="_blank" rel="noopener">原图</a>
+    <button id="close" aria-label="关闭">✕</button>
+  </div>
+</dialog>
+<script>
+const nav = document.querySelector("nav");
+const sections = Array.from(document.querySelectorAll("section"));
+function highlight(){
+  const line = Math.max(nav.getBoundingClientRect().bottom + 30, innerHeight * .3);
+  let active = 0;
+  sections.forEach((section, i) => { if(section.getBoundingClientRect().top <= line) active = i; });
+  if(scrollY + innerHeight >= document.documentElement.scrollHeight - 1) active = sections.length - 1;
+  Array.from(nav.children).forEach((link, i) => {
+    if(i === active) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+highlight();
+addEventListener("scroll", highlight, {passive:true});
+addEventListener("resize", highlight);
+const dialog = document.querySelector("dialog");
+const pictures = Array.from(document.querySelectorAll("figure a"));
+let index = 0;
+function show(i){
+  index = (i + pictures.length) % pictures.length;
+  const link = pictures[index];
+  const img = document.querySelector("#preview");
+  img.src = link.href;
+  img.alt = link.querySelector("img").alt;
+  document.querySelector("#caption").textContent = img.alt;
+  document.querySelector("#original").href = link.href;
+  if(!dialog.open) dialog.showModal();
+}
+if(dialog.showModal){
+  pictures.forEach((link, i) => link.addEventListener("click", e => {
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show(i);
+  }));
+  document.querySelector("#prev").onclick = () => show(index-1);
+  document.querySelector("#next").onclick = () => show(index+1);
+  document.querySelector("#close").onclick = () => dialog.close();
+  dialog.onclick = e => { if(e.target === dialog) dialog.close(); };
+  dialog.onkeydown = e => {
+    if(e.key === "ArrowRight") show(index+1);
+    if(e.key === "ArrowLeft") show(index-1);
+  };
+}
+</script>
+</body>
+</html>

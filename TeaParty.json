@@ -1,0 +1,12 @@
+{
+  "id": "TeaParty",
+  "name": "小菜茶会 · 第八只茶杯",
+  "author": "小菜茶会同人企划",
+  "description": "七位茶会成员、独立牌池和开局遗物。单人试玩版，可选第四幕「云上茶会」。请勿用于联机。",
+  "version": "v0.2.6",
+  "min_game_version": "0.115.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": true,
+  "dependencies": [{"id": "BaseLib", "min_version": "3.4.10"}]
+}

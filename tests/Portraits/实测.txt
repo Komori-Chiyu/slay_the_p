@@ -1,0 +1,35 @@
+v0.2.6 七人及三张换装已内嵌
+select-Nano PASS select 7/7
+normal-Nano PASS Nano hp=66 gold=99 actions=8 turns=3 choices=2
+normal-Komori PASS Komori hp=67 gold=99 actions=8 turns=3 choices=0
+normal-Rin PASS Rin hp=80 gold=99 actions=8 turns=3 choices=0
+normal-Aine PASS Aine hp=72 gold=99 actions=14 turns=4 choices=4
+normal-Oto PASS Oto hp=63 gold=105 actions=12 turns=4 choices=2
+normal-Uru PASS Uru hp=74 gold=99 actions=10 turns=4 choices=0
+normal-Shiori PASS Shiori hp=68 gold=99 actions=12 turns=4 choices=3
+forms-Komori PASS forms Komori
+mask-Oto PASS mask Oto 240 -> 236
+unmasked-Oto PASS unmasked Oto 239 -> 240
+图册 18 张均与引擎截图一致
+
+TEATEST initial gold 239 visible=239
+TEATEST picked 不加购
+TEATEST initial gold 240 visible=240
+TEATEST picked 4 金 · 余 236 金，利息 12 金
+TEATEST portrait battle TeaPortrait/Komori source=(1024, 1488) size=(224.34409, 326) tint=(1, 1, 1, 1)
+TEATEST portrait battle TeaPortrait/Komori source=(1024, 1488) size=(224.34409, 326) tint=(1, 1, 1, 1)
+TEATEST portrait battle TeaPortrait/Komori.mori source=(1024, 1488) size=(224.34409, 326) tint=(1, 1, 1, 1)
+TEATEST portrait battle TeaPortrait/Komori.penguin source=(1024, 1536) size=(217.33333, 326) tint=(1, 1, 1, 1)
+TEATEST portrait battle TeaPortrait/Komori source=(1024, 1488) size=(224.34409, 326) tint=(1, 1, 1, 1)
+
+TEAPOINTER click Aine at (894, 957.3) hover=Mask
+TEAPOINTER click Komori at (1010, 957.3) hover=Mask
+TEAPOINTER click Nano at (1126, 957.3) hover=Mask
+TEAPOINTER click Oto at (1242, 957.3) hover=Mask
+TEAPOINTER click Rin at (1358, 957.3) hover=Mask
+TEAPOINTER click Shiori at (1474, 957.3) hover=Mask
+TEAPOINTER click Uru at (1590, 957.3) hover=Mask
+TEATEST PASS select 7/7
+
+9b75b7650955ac3221387b7791c1318662b73f6db3eb1f2cf1bec45cd58fd959  bin/Release/net9.0/TeaParty.dll
+9398b2ae9877660d07a6aff3a26c6300d74c464b4117f2f29b0020985836bde6  output/TeaParty-0.2.6.zip

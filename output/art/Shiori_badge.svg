@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width='224' height='224' viewBox='-112 -112 224 224'>
+<defs>
+  <linearGradient id="gem" x1="0%" x2="25%" y1="0%" y2="100%">
+    <stop offset="0%" stop-color="#cac3ff"/><stop offset="100%" stop-color="#6677C9"/>
+  </linearGradient>
+  <radialGradient id="sky">
+    <stop offset="0%" stop-color="#6677C9"/><stop offset="54%" stop-color="#2e265b"/>
+    <stop offset="100%" stop-color="#16172e"/>
+  </radialGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round"><ellipse cx='0' cy='0' rx='103' ry='103' fill='url(#sky)' stroke='#16172e' stroke-width='7'/><ellipse cx='0' cy='0' rx='94' ry='94' fill='none' stroke='#6677C9' stroke-width='5'/><ellipse cx='0' cy='0' rx='87' ry='87' fill='none' stroke='#fff3d4' stroke-width='1'/><g transform='rotate(0)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(45)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(90)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(135)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(180)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(225)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(270)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><g transform='rotate(315)'><path d='M0 -103L7 -93L0 -82L-7 -93Z' fill='#cac3ff' stroke='#16172e' stroke-width='3'/></g><path d='M16 -65 C-56 -70 -89 26 -16 57 Q41 83 68 10 Q26 45 -4 9 Q-32 -22 16 -65Z' fill='#fff3d4' stroke='#16172e' stroke-width='4'/><g transform='translate(32 -22) scale(32)'><path d='M0 -1 Q.13 -.15 .73 0 Q.13 .15 0 1 Q-.13 .15 -.73 0 Q-.13 -.15 0 -1Z' fill='#ffd795'/></g><g transform='translate(1 -3) scale(12)'><path d='M0 -1 Q.13 -.15 .73 0 Q.13 .15 0 1 Q-.13 .15 -.73 0 Q-.13 -.15 0 -1Z' fill='#fff3d4'/></g><g transform='translate(6 42) scale(11)'><path d='M0 -1 Q.13 -.15 .73 0 Q.13 .15 0 1 Q-.13 .15 -.73 0 Q-.13 -.15 0 -1Z' fill='#16172e'/></g></g>
+</svg>

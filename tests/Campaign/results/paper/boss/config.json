@@ -1,0 +1,10 @@
+{
+ "version": "v0.2.4",
+ "routes": "dd9c56fcc4467dec8f0d78d8e4741700ca1e614d53e13cd53fe257f4899accdb",
+ "opening": "native",
+ "ascension": 0,
+ "game": "2472b7255d586efbb6c5cf5bc04aa56c8a90cb9bdf783b8bff0485d92beda2ec",
+ "TeaParty": "30c4eab7eda8b0447a0c054d2eca146844c74d3c5796923eaee3a14d488e1148",
+ "TeaProbe": "f93e0cdd48b85d7917bb4b633210bd43182b8143e17334d8eae446ec7308931f",
+ "BaseLib": "584832b77ca07ddd103dddae0030faec793df8504c4c0e43932ead6210c91487"
+}

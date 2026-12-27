@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>TeaParty</AssemblyName>
+    <RootNamespace>Tea</RootNamespace>
+    <Version>0.2.6</Version>
+    <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty</PathMap>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NuGetAudit>false</NuGetAudit>
+    <GameData Condition="'$(GameData)'==''">$(HOME)/.local/share/Steam/steamapps/common/Slay the Spire 2/data_sts2_linuxbsd_x86_64</GameData>
+    <BaseDir Condition="'$(BaseDir)'==''">$(HOME)/.local/share/Steam/steamapps/workshop/content/2868840/3737335127/BaseLib</BaseDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <EmbeddedResource Include="assets/tea-room.png;assets/tea-guests.png;assets/tea-sky.png;assets/tea-finale.png;assets/tea-supports.png;assets/opening.png;assets/second.png;assets/rare.png;assets/strike.png;assets/guard.png;assets/route1.png;assets/route2.png;assets/route3.png;assets/visits.png;assets/drinks.png;assets/keepsakes.png;assets/promises.png" LogicalName="Tea.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets/portraits/*.png;assets/portraits/*.webp" LogicalName="Tea.Portraits.%(Filename)%(Extension)" WithCulture="false" />
+    <Compile Include="obj/TeaModels.g.cs" />
+    <Reference Include="sts2" HintPath="$(GameData)/sts2.dll" Private="false"/>
+    <Reference Include="GodotSharp" HintPath="$(GameData)/GodotSharp.dll" Private="false"/>
+    <Reference Include="0Harmony" HintPath="$(GameData)/0Harmony.dll" Private="false"/>
+    <Reference Include="BaseLib" HintPath="$(BaseDir)/BaseLib.dll" Private="false"/>
+  </ItemGroup>
+  <Target Name="TeaData" BeforeTargets="CoreCompile">
+    <Exec Command="python3 scripts/generate.py" />
+  </Target>
+</Project>

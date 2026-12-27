@@ -1,0 +1,2477 @@
+--- a/Tea.csproj
++++ b/Tea.csproj
+@@ -3,7 +3,7 @@
+     <TargetFramework>net9.0</TargetFramework>
+     <AssemblyName>TeaParty</AssemblyName>
+     <RootNamespace>Tea</RootNamespace>
+-    <Version>0.2.4</Version>
++    <Version>0.2.0</Version>
+     <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty</PathMap>
+     <ImplicitUsings>enable</ImplicitUsings>
+     <Nullable>enable</Nullable>
+--- a/TeaParty.json
++++ b/TeaParty.json
+@@ -3,7 +3,7 @@
+   "name": "小菜茶会 · 第八只茶杯",
+   "author": "小菜茶会同人企划",
+   "description": "七位茶会成员、独立牌池和开局遗物。单人试玩版，可选第四幕「云上茶会」。请勿用于联机。",
+-  "version": "v0.2.4",
++  "version": "v0.2.0",
+   "min_game_version": "0.115.0",
+   "has_dll": true,
+   "has_pck": false,
+--- a/src/Aine.cs
++++ b/src/Aine.cs
+@@ -6,11 +6,11 @@
+     readonly List<CardModel> frozen = [];
+     CardModel[] kept = [];
+     int coldPlays, hotPlays, middlePlays, coldRewards, hotRewards, nextAttack;
+-    int trainingCold, trainingHot, kitchenBonus, nextEnergy, nextBlock;
++    int kitchenBonus, nextEnergy, nextBlock;
+     bool contrast, movedByRelic;
+ 
+     // Passive effects store the combined value of the powers actually played.
+-    int freezeBlock, fryingPan, panGuard, soda, coldDraw, butter, coldPlate, peach, contrastBlock, stars;
++    int freezeBlock, fryingPan, soda, coldDraw, butter, coldPlate, peach, contrastBlock, stars;
+     int queenDraw, queenEnergy, slowCook, preheat, cycle, quench, refill, spatula, spatulaPlus;
+     int extraDraw, menu, dinner;
+ 
+@@ -168,8 +168,8 @@
+                 break;
+ 
+             case "C01": await Strike(V(7, 10)); if (cold) await Debuff("weak", 1); break;
+-            case "C02": await Strike(V(7, 10) + (hot ? 11 : 0)); break;
+-            case "C03": await Strike(V(7, 10)); if (hot) { nextAttack += 8; await Draw(1); } break;
++            case "C02": await Strike(V(7, 10) + (hot ? 5 : 0)); break;
++            case "C03": await Strike(V(7, 10)); if (hot) nextAttack += 5; break;
+             case "C04": await Strike(V(3, 5) + (hadFrozen ? 4 : 0)); break;
+             case "C05":
+                 await Strike(V(7, 10));
+@@ -179,7 +179,7 @@
+             case "C06": await Sweep(V(5, 8) + (contrast ? 4 : 0)); break;
+             case "C07": await Strike(V(8, 11)); if (madeContrast) await Draw(2); break;
+             case "C08": await Strike(V(4, 6)); if (cold) await SwapEnds(); break;
+-            case "C09": await Strike(V(13, 18)); if (previousHot > 0) await Strike(15); break;
++            case "C09": await Strike(V(13, 18)); if (previousHot > 0) await Strike(7); break;
+             case "C10": await Strike(V(4, 5), 2); break;
+             case "C11": await Sweep(V(12, 16)); break;
+             case "C12": await Strike(V(7, 10)); if (cold) await Draw(1); break;
+@@ -187,7 +187,7 @@
+             case "C14": await Guard(V(3, 5)); await Flip(); break;
+             case "C15": await Guard(V(7, 10)); await SwapEnds(); break;
+             case "C16": await Guard(V(5, 8)); if (await Freeze(1) > 0) await Draw(1); break;
+-            case "C17": await Guard(V(6, 9) + (hot ? 5 : 0)); if (hot) await Draw(1); break;
++            case "C17": await Guard(V(6, 9) + (hot ? 5 : 0)); break;
+             case "C18": await Draw(V(2, 3) + (middle ? 1 : 0)); break;
+             case "C19": await Guard(V(6, 9)); if (contrast) await Freeze(2); break;
+             case "C20":
+@@ -199,7 +199,7 @@
+             case "U02": await Strike(V(6, 9) + Math.Min(frozen.Count, 3) * 3); break;
+             case "U03": await Strike(V(7, 9), hot ? 3 : 2); break;
+             case "U04": await Strike(V(8, 12)); if (wasFrozen) await Debuff("weak", 2); break;
+-            case "U05": await Sweep(V(7, 10)); if (hot) await AllDebuff("vulnerable", 2); break;
++            case "U05": await Sweep(V(6, 9)); if (hot) await AllDebuff("vulnerable", 1); break;
+             case "U06": await Strike(V(4, 7)); if (madeContrast) await Strike(7); break;
+             case "U07": await Strike(V(8, 11) + (wasFrozen ? 7 : 0) + (hot ? 3 : 0)); break;
+             case "U08":
+@@ -226,7 +226,7 @@
+             case "U14": if (await Freeze(1) > 0) await Guard(V(4, 7)); break;
+             case "U15": await Guard(V(12, 17) + 4 * Math.Min(3, kept.Length)); break;
+             case "U16": await Draw(V(2, 3)); await Flip(); if (madeContrast) await Mana(1); break;
+-            case "U17": await Guard(V(7, 10) + Math.Min(hotPlays, 3) * 4); break;
++            case "U17": await Guard(V(7, 10) + Math.Min(hotPlays, 3) * 3); break;
+             case "U18": await Draw(V(1, 2)); if (contrast) await Mana(1); break;
+             case "U19":
+                 if (cold) await Draw(2);
+@@ -234,7 +234,7 @@
+                 await Guard(V(6, 9));
+                 break;
+             case "U20": await Draw(V(2, 3)); await Arrange(); break;
+-            case "U21": await AllDebuff("weak", V(2, 3)); if (hot) await Splash(6); break;
++            case "U21": await AllDebuff("weak", V(1, 2)); if (hot) await Splash(6); break;
+             case "U22":
+                 await Guard(V(8, 12));
+                 if (madeContrast) { await Draw(1); await Freeze(1); }
+@@ -345,7 +345,7 @@
+         }
+         if (hot && hotPlays == 2)
+         {
+-            if (fryingPan > 0) { await Guard(panGuard); await Splash(fryingPan); }
++            if (fryingPan > 0) await Splash(fryingPan);
+             if (contrast && refill > 0)
+             {
+                 await Draw(refill * 2);
+@@ -363,14 +363,13 @@
+             if (hadFrozen && cycle > 0) await Buff("dex", cycle);
+             if (dinner > 0) foreach (var friend in Friends) await Draw(dinner, friend);
+             kitchenBonus += menu;
+-            if(Late && (cold ? ++trainingCold : ++trainingHot)<=3)await Buff(cold?"dex":"str",cold?1:2);
+         }
+ 
+         // A power cannot trigger retroactively on its own play.
+         switch (id)
+         {
+             case "U27": freezeBlock += V(4, 6); break;
+-            case "U28": fryingPan += V(7, 10); panGuard += 4; break;
++            case "U28": fryingPan += V(5, 8); break;
+             case "U29": soda += V(5, 8); break;
+             case "U30": coldDraw += V(1, 2); break;
+             case "U31": butter += V(5, 8); break;
+--- a/src/CardArt.cs
++++ b/src/CardArt.cs
+@@ -25,19 +25,12 @@
+ 
+     static readonly string[] heroes=["Nano","Komori","Rin","Aine","Oto","Uru","Shiori"];
+     static readonly string[] highlights=["R04","R04","R02","R01","R02","R02","A02"];
+-    // Each column corresponds to the same hero across all three route sheets.
+-    static readonly string[][] routes=[
+-        ["C13","C01","C01","C13","C04","C12","C16"],
+-        ["C06","C02","C02","C02","C02","C13","C06"],
+-        ["C08","C15","C12","C06","C07","C07","C03"]
+-    ];
+     static readonly Dictionary<(string,int),AtlasTexture> cards=[];
+     internal static Texture2D? Get(string hero,string id)
+     {
+         int index=Array.IndexOf(heroes,hero);
+         if(index<0)return null;
+         (string sheet,int cell) = id switch {
+-            "Visit" => ("visits",index),
+             "B01" => ("strike",index),
+             "B02" => ("guard",index),
+             "B03" => ("opening",index),
+@@ -47,12 +40,6 @@
+             "U_TeaEighthSlice" => ("guard",7),
+             "R_shop" => ("rare",7),
+             "C03" when hero=="Oto" => ("second",7),
+-            "U_TeaMisread" => ("route1",7),
+-            "U_TeaFriendlyChat" => ("route2",7),
+-            "U_TeaEarlyCall" => ("route3",7),
+-            _ when id==routes[0][index] => ("route1",index),
+-            _ when id==routes[1][index] => ("route2",index),
+-            _ when id==routes[2][index] => ("route3",index),
+             _ when id==highlights[index] => ("rare",index),
+             _ => ("",-1)
+         };
+--- a/src/Events.cs
++++ b/src/Events.cs
+@@ -16,7 +16,7 @@
+ {
+     protected Player Guest => Owner!;
+     protected IReadOnlyList<CardModel> Deck => Guest.Deck.Cards;
+-    public override string CustomInitialPortraitPath => TeaIcons.Path(host,this);
++    public override string CustomInitialPortraitPath => TeaIcons.Path(host);
+     public override List<(string,string)> Localization => new EventLoc(title,
+         new EventPageLoc("INITIAL", intro,
+             new EventOptionLoc("LEFT", left, leftText),
+@@ -198,9 +198,9 @@
+     public override RelicRarity Rarity => RelicRarity.Event;
+     public override bool IsAllowedInShops => false;
+     public override bool IsAllowedAtNeow(Player player) => false;
+-    public override string PackedIconPath => TeaIcons.Path(hero,this);
+-    protected override string PackedIconOutlinePath => TeaIcons.Path(hero,this);
+-    protected override string BigIconPath => TeaIcons.Path(hero,this);
++    public override string PackedIconPath => TeaIcons.Path(hero);
++    protected override string PackedIconOutlinePath => TeaIcons.Path(hero);
++    protected override string BigIconPath => TeaIcons.Path(hero);
+     public override List<(string,string)> Localization => new RelicLoc(name, text, "小菜茶会 · " + hero.Name);
+ }
+ 
+--- a/src/Hud.cs
++++ b/src/Hud.cs
+@@ -49,7 +49,7 @@
+         Paint(panel,"16202de8",k.Info.Color);
+         canvas.AddChild(panel);
+         bar=new HBoxContainer();bar.AddThemeConstantOverride("separation",12);panel.AddChild(bar);
+-        bar.AddChild(Text(k.Info.Name,new Color(k.Info.Color).Lightened(.32f)));
++        bar.AddChild(Text(k.Info.Name,new(k.Info.Color)));
+         line=Text("",new("fff8e3"));bar.AddChild(line);
+         if(TeaRoute.Available(k.P))
+         {
+@@ -79,19 +79,13 @@
+     internal static void Close(Kit? k)
+     {
+         if(owner!=k) return;
+-        SupportArt.Clear();
+         if(Valid(layer)) layer!.QueueFree();
+         layer=null;owner=null;bar=null;line=null;route=null;boss=null;lockInput=false;
+-    }
+-    internal static void RefreshEdges()
+-    {
+-        if(owner is AineKit a && Valid(bar))SupportArt.Edges(a);
+     }
+     internal static void Refresh(Kit k)
+     {
+         if(k!=owner || !Valid(bar)) return;
+         BattleArt.Refresh(k);
+-        SupportArt.Update(k);
+         line!.Text=k.Status;
+         var commands=k.Buttons;
+         if(!commands.SequenceEqual(labels))
+--- a/src/Items.cs
++++ b/src/Items.cs
+@@ -19,9 +19,9 @@
+     public override PotionUsage Usage => PotionUsage.CombatOnly;
+     public override TargetType TargetType => TargetType.Self;
+     public override List<(string,string)> Localization => new PotionLoc(name, text);
+-    public override string CustomPackedImagePath => TeaIcons.Path(hero,this);
+-    public override string CustomPackedOutlinePath => TeaIcons.Path(hero,this);
+-    public override string CustomLargeImagePath => TeaIcons.Path(hero,this);
++    public override string CustomPackedImagePath => TeaIcons.Path(hero);
++    public override string CustomPackedOutlinePath => TeaIcons.Path(hero);
++    public override string CustomLargeImagePath => TeaIcons.Path(hero);
+ 
+     internal abstract Task Apply(Kit kit);
+     protected sealed override async Task OnUse(PlayerChoiceContext ctx, Creature? target)
+@@ -85,9 +85,9 @@
+ {
+     public override RelicRarity Rarity => RelicRarity.Uncommon;
+     public override List<(string,string)> Localization => new RelicLoc(name, text, flavor);
+-    public override string PackedIconPath => TeaIcons.Path(hero,this);
+-    protected override string PackedIconOutlinePath => TeaIcons.Path(hero,this);
+-    protected override string BigIconPath => TeaIcons.Path(hero,this);
++    public override string PackedIconPath => TeaIcons.Path(hero);
++    protected override string PackedIconOutlinePath => TeaIcons.Path(hero);
++    protected override string BigIconPath => TeaIcons.Path(hero);
+ }
+ 
+ [Pool(typeof(NanoRelics))]
+@@ -257,9 +257,9 @@
+ {
+     public override PotionUsage Usage => PotionUsage.CombatOnly;
+     public override TargetType TargetType => TargetType.Self;
+-    public override string CustomPackedImagePath => TeaIcons.Path(art,this);
+-    public override string CustomPackedOutlinePath => TeaIcons.Path(art,this);
+-    public override string CustomLargeImagePath => TeaIcons.Path(art,this);
++    public override string CustomPackedImagePath => TeaIcons.Path(art);
++    public override string CustomPackedOutlinePath => TeaIcons.Path(art);
++    public override string CustomLargeImagePath => TeaIcons.Path(art);
+ }
+ 
+ [Pool(typeof(SharedPotionPool))]
+--- a/src/Kit.cs
++++ b/src/Kit.cs
+@@ -39,9 +39,6 @@
+     public int Energy=>P.PlayerCombatState?.Energy??0;
+     public int Gold=>P.Gold;
+     public int TurnNo {get;private set;}
+-    // Starting in act two, the active starter gains its printed extra
+-    // effect. Borrowing a card does not grant the source character's relic.
+-    protected bool Late=>TurnNo>0 && P.RunState.CurrentActIndex>=1;
+     public bool IsInputTurn, Busy;
+     public bool EnhancedStarter { get; internal set; }
+     protected CardPlay? Playing {get;private set;}
+--- a/src/Komori.cs
++++ b/src/Komori.cs
+@@ -41,8 +41,6 @@
+             form = Form.Penguin;
+             points = 0;
+             penguins++;
+-            if (Late) await Buff("str", 2);
+-            
+             await Mana(1 + wishes);
+             if (wishes > 0 || EnhancedStarter) await Draw(2 * wishes + (EnhancedStarter ? 2 : 0));
+             if (coach > 0) await Guard(5 * coach);
+@@ -70,7 +68,6 @@
+         }
+         if (swaps == 2)
+         {
+-            if (Late) { await Mana(1); await Draw(1); }
+             if (debut > 0) await Buff("str", debut);
+             if (secondDraw + debutDraw > 0) await Draw(secondDraw + debutDraw);
+         }
+@@ -166,24 +163,24 @@
+         {
+             case "B01": await Strike(V(6, 9)); break;
+             case "B02": await Protect(V(5, 8)); break;
+-            case "B03": await Strike(V(8, 11)); break;
++            case "B03": await Strike(V(7, 10)); break;
+             case "B04": await Switch(Form.Komori); await Protect(V(6, 9)); break;
+ 
+-            case "C01": await Switch(Form.Mori); await Strike(V(8, 11)); break;
++            case "C01": await Switch(Form.Mori); await Strike(V(6, 9)); break;
+             case "C02":
+                 await Strike(V(4, 6));
+                 if (Penguin && glideDraws < 2) { glideDraws++; await Draw(1); }
+                 break;
+             case "C03": await Strike(V(7, 10)); await Add("T01"); break;
+-            case "C04": await Strike(V(8, 11)); await Switch(Form.Komori); break;
++            case "C04": await Strike(V(6, 9)); await Switch(Form.Komori); break;
+             case "C05": await Strike(V(8, 11)); if (swaps > 0) Gain(1); break;
+-            case "C06": await Sweep(V(7, 10) + (Penguin ? 5 : 0)); break;
++            case "C06": await Sweep(V(5, 8) + (Penguin ? 3 : 0)); break;
+             case "C07": await Strike(7); await Mark("vulnerable", V(1, 2)); break;
+             case "C08": await Strike(V(13, 18)); await Protect(7); break;
+             case "C09": await Strike(V(7, 10)); if (swaps > 0) await Draw(1); break;
+-            case "C10": await Strike(V(7, 10) + (minions > 0 ? 8 : 0)); break;
++            case "C10": await Strike(V(7, 10) + (minions > 0 ? 5 : 0)); break;
+             case "C11": await Sweep(V(9, 13)); await Add("T02"); break;
+-            case "C12": await Strike(V(6, 9) + 2 * (Penguin ? 5 : points)); break;
++            case "C12": await Strike(V(6, 9) + (Penguin ? 5 : points)); break;
+             case "C13": await Switch(Form.Komori); await Draw(V(1, 2)); await Protect(4); break;
+             case "C14": await Protect(V(5, 8)); Gain(2); break;
+             case "C15": await Command(V(1, 2)); break;
+--- a/src/Models.cs
++++ b/src/Models.cs
+@@ -10,8 +10,6 @@
+ using Godot;
+ using HarmonyLib;
+ using MegaCrit.Sts2.Core.Modding;
+-using MegaCrit.Sts2.Core.HoverTips;
+-using MegaCrit.Sts2.Core.Localization;
+ using MegaCrit.Sts2.Core.Entities.Characters;
+ using MegaCrit.Sts2.Core.Entities.Relics;
+ using MegaCrit.Sts2.Core.Combat;
+@@ -26,7 +24,7 @@
+     public static void Load()
+     {
+         new Harmony("local.slayspire.teaparty").PatchAll(typeof(TeaMain).Assembly);
+-        GD.Print($"[TeaParty] 小菜茶会 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
++        GD.Print("[TeaParty] 小菜茶会 0.2 · 单人试玩");
+     }
+ }
+ 
+@@ -111,34 +109,8 @@
+     public override bool CanBeGeneratedByModifiers => CanBeGeneratedInCombat;
+     public override Texture2D? CustomPortrait => TeaArt.Portrait(D.Hero.Key,D.Id,D.Hero.Color);
+     public override IEnumerable<string> AllPortraitPaths => [];
+-    private (string Title,string Text)[] Hints =>
+-        HeroCatalog.Hints.GetValueOrDefault((D.Hero.Key,D.Id))??[];
+-    public override List<(string,string)> Localization
+-    {
+-        get
+-        {
+-            List<(string,string)> result=new CardLoc(D.Name,
+-                D.Final == D.Text ? D.Text : "{IfUpgraded:show:"+D.Final+"|"+D.Text+"}");
+-            var tips=Hints;
+-            for(int i=0;i<tips.Length;i++)
+-            {
+-                result.Add(($"help{i}.title",tips[i].Title));
+-                result.Add(($"help{i}.description",tips[i].Text));
+-            }
+-            return result;
+-        }
+-    }
+-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+-    {
+-        get
+-        {
+-            for(int i=0;i<Hints.Length;i++)
+-            {
+-                string loc=$"{Id.Entry}.help{i}.";
+-                yield return new HoverTip(new LocString("cards",loc+"title"),new LocString("cards",loc+"description"));
+-            }
+-        }
+-    }
++    public override List<(string,string)> Localization => new CardLoc(D.Name,
++        D.Final == D.Text ? D.Text : "{IfUpgraded:show:"+D.Final+"|"+D.Text+"}");
+     protected override void OnUpgrade()
+     {
+         if(D.Delta!=0) EnergyCost.UpgradeBy(D.Delta);
+@@ -159,8 +131,7 @@
+ {
+     public abstract HeroData Info { get; }
+     public override RelicRarity Rarity => RelicRarity.Starter;
+-    public override List<(string,string)> Localization => new RelicLoc(Info.Relic, Info.Description,
+-        "小菜茶会 · "+Info.Name, ("glass",Info.Name+"的海玻璃"));
++    public override List<(string,string)> Localization => new RelicLoc(Info.Relic, Info.Description, "小菜茶会 · "+Info.Name);
+     public override string PackedIconPath => TeaIcons.Path(Info);
+     protected override string PackedIconOutlinePath => TeaIcons.Path(Info);
+     protected override string BigIconPath => TeaIcons.Path(Info);
+@@ -201,7 +172,6 @@
+     {
+         if (Live is not { } k) return;
+         await k.Win();
+-        Hud.Close(k);
+         activeStarter = false;
+         Kit.Finish(Owner);
+     }
+@@ -248,6 +218,22 @@
+ }
+ 
+ // Use original in-memory textures instead of packing replacement game resources.
++internal static class TeaIcons
++{
++    private static readonly Dictionary<string,Texture2D> registered=new();
++    public static string Path(HeroData info)
++    {
++        string path="res://TeaParty/"+info.Key+".tres";
++        if (!registered.ContainsKey(path))
++        {
++            var tex=TeaArt.Badge(info.Key,info.Color);
++            tex.TakeOverPath(path);
++            registered[path]=tex;
++        }
++        return path;
++    }
++}
++
+ [HarmonyPatch(typeof(MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect.NCharacterSelectButton),"Init")]
+ internal static class SelectionBadge
+ {
+@@ -258,19 +244,6 @@
+         var image=TeaArt.Badge(h.Info.Key,h.Info.Color);
+         ____icon.Texture=image;
+         ____iconAdd.Texture=image;
+-    }
+-}
+-
+-// The game normally looks up a distinct relic title for each character.
+-// Modded character IDs don't exist in its localization tables.
+-[HarmonyPatch(typeof(MegaCrit.Sts2.Core.Models.Relics.SeaGlass),"Title",MethodType.Getter)]
+-internal static class TeaGlassTitle
+-{
+-    static void Postfix(MegaCrit.Sts2.Core.Models.Relics.SeaGlass __instance,
+-        ref MegaCrit.Sts2.Core.Localization.LocString __result)
+-    {
+-        if(__instance.CharacterId is {} id && ModelDb.GetById<CharacterModel>(id) is TeaHero hero)
+-            __result=new("relics",hero.StartingRelics[0].Id.Entry+".glass");
+     }
+ }
+ 
+--- a/src/Nano.cs
++++ b/src/Nano.cs
+@@ -75,9 +75,7 @@
+         if(slot<0 || front==0 || (slot==1 && rear==0))return 0;
+         var hp=slot==0?front:rear;
+         if(slot==0)front=rear;
+-        rear=0;
+-        departed++;
+-        if(Late)echo+=3;
++        rear=0;departed++;
+         if(++left==1)
+         {
+             if(rescue>0) Stitch(front==0?0:1,rescue);
+@@ -106,7 +104,7 @@
+     {
+         swaps=guardOnce=chain=duets=choir=discount=0;
+         previous=null; free=true; attacked=doubleBat=false;
+-        if(!Pair) Stitch(front==0?0:1,Late?4:2);
++        if(!Pair) Stitch(front==0?0:1,1);
+         if(nextBlock>0)await Guard(nextBlock);
+         if(nextEnergy>0)await Mana(nextEnergy);
+         if(nextDraw>0)await Draw(nextDraw);
+@@ -149,21 +147,21 @@
+             case "B03":await Guard(3);await Thread(V(3,5));break;
+             case "B04":await Hit(V(5,8));await Bat(Pair?5:3);break;
+             case "C01":await Hit(V(5,8)+rear);break;
+-            case "C02":await Hit(V(8,11));if(Gone){if(front>0)await Bat(8);else await Hit(8);}break;
++            case "C02":await Hit(V(8,11));if(Gone)await Hit(7);break;
+             case "C03":await Hit(V(3,5));if(previous==CardType.Skill)await Bat(3);break;
+             case "C04":await Hit(8);if(enemy!=null&&enemy.CurrentHp<hp)await Thread(V(2,4));break;
+             case "C05":await Hit(V(7,10));if(Pair){await OptionalSwap();await Bat(4);}break;
+             case "C06":await Hit(V(13,18)+await Leave(await SelectBat(true)));break;
+-            case "C07":await Hit(V(8,11));if(!Pair) Stitch(front==0?0:1,4);break;
+-            case "C08":await Area(V(7,10));if(Pair)await Bat(6,all:true);break;
+-            case "C09":await Hit(V(4,5),2);if(previous==CardType.Skill){await Draw(1);await Bat(4);}break;
++            case "C07":await Hit(V(7,10));if(!Pair) Stitch(front==0?0:1,2);break;
++            case "C08":await Area(V(4,6));if(Pair)await Bat(3,all:true);break;
++            case "C09":await Hit(V(4,5),2);if(previous==CardType.Skill)await Draw(1);break;
+             case "C10":await Area(V(12,16));break;
+             case "C11":await Hit(7);await Buff("vulnerable",V(1,2),enemy);break;
+             case "C12":await Hit(V(13,18));await Buff("weak",2,enemy);break;
+             case "C13":if(await Thread(V(5,7))==1) await Guard(3);break;
+             case "C14":await Leave(await SelectBat(false));await Draw(V(1,2));break;
+             case "C15":await Guard(V(6,9));if(previous==CardType.Attack)await Draw(1);break;
+-            case "C16":await Guard(V(7,10));if(!Pair){Stitch(front==0?0:1,3);if(Pair)await Draw(1);}break;
++            case "C16":await Guard(V(5,8));if(!Pair){Stitch(front==0?0:1,3);if(Pair)await Draw(1);}break;
+             case "C17":await Guard(6);if(Pair)Both(V(2,3));break;
+             case "C18":await Guard(V(7,10));if(Gone)await Thread(4);break;
+             case "C19":await Draw(V(3,4));if(await Pick("翻乐谱 · 弃 1 张",Hand) is {} c)await Toss(c);break;
+@@ -190,7 +188,7 @@
+             case "U17":if(Gone)await Thread(3);await Draw(V(1,2));break;
+             case "U18":await Guard(V(9,13));if(Pair){int sum=await Leave(await SelectBat(true));Stitch(0,sum,false);}break;
+             case "U19":Both(V(6,8));break;
+-            case "U20":await Mana(Gone?2:1);if(Gone)await Draw(2);break;
++            case "U20":await Mana(Gone?2:1);if(Gone)await Draw(1);break;
+             case "U21":
+                 var top=Deck.Take(4).ToList();
+                 if(await Pick("可拿一张攻击",top.Where(x=>x.Type==CardType.Attack),true) is {} take) {top.Remove(take);await ToHand(take);}
+@@ -208,14 +206,14 @@
+             case "U24":foreach(var e in Enemies) await Buff("weak",V(1,2),e);if(!attacked)await Guard(6);break;
+             case "U25":await Draw(V(2,3));if(await Pick("可消耗 1 张手牌",Hand,true) is {} burn)await Remove(burn);break;
+             case "U26":await Guard(V(12,16));nextBlock+=8;break;
+-            case "U27":encore+=V(8,11);break;
++            case "U27":encore+=V(6,9);break;
+             case "U28":pedal+=V(3,4);break;
+             case "U29":melody+=V(2,3);break;
+             case "U30":echo+=V(2,3);break;
+             case "U31":rescue+=V(1,3);break;
+             case "U32":resonance+=V(4,6);break;
+             case "U33":practice+=V(1,2);break;
+-            case "U34":hair+=V(8,11);break;
++            case "U34":hair+=V(5,7);break;
+             case "U35":improv++;break;
+             case "R01":await Hit(V(12,16));await Bat(Math.Max(front,rear),2);break;
+             case "R02":await Area(V(11,15));if(Pair)await Bat(6,all:true);break;
+@@ -268,8 +266,6 @@
+         chain++;
+         if(chain==1)
+         {
+-            Both(Late?3:1,false);
+-            if(Pair)await Bat(rear,aim:Lowest);
+             if(score>0){bool summoned=!Pair;Both(3*score);if(summoned)await Draw(1);}
+             if(chorus>0)foreach(var ally in Friends)await Guard(chorus,ally);
+         }
+--- a/src/Oto.cs
++++ b/src/Oto.cs
+@@ -34,7 +34,7 @@
+     public override async Task Turn()
+     {
+         groupOrders = deals = zeroAttacks = 0;
+-        paidScales = false; clawPlayed = false;
++        clawPlayed = false;
+         if (nextEnergy > 0) await Mana(nextEnergy);
+         nextEnergy = 0;
+         if (insurance > 0) await Guard(insurance);
+@@ -78,17 +78,9 @@
+         }
+     }
+ 
+-    bool paidScales;
+-    async Task Light()
+-    {
+-        if (paidScales || !Late) return;
+-        paidScales = true;
+-        await Buff("str", 1);
+-    }
+-
+     async Task PlayedZeroAttack()
+     {
+-        zeroAttacks++; await Light();
++        zeroAttacks++;
+         if (zeroAttacks <= 3 && zeroGuard > 0) await Guard(zeroGuard);
+         if (zeroAttacks == 1 && scaleGuard > 0) await Guard(scaleGuard);
+         if (zeroAttacks != 3) return;
+@@ -110,7 +102,7 @@
+         if (choice != 1 || Gold < price) return false;
+         await Spend(price);
+         ++deals;
+-        ++totalDeals; await Light();
++        ++totalDeals;
+         return true;
+     }
+ 
+@@ -119,12 +111,7 @@
+         if (deals <= 2 && dragonSpeech > 0 && Highest != null) await Fixed(dragonSpeech, Highest);
+         if (deals == 1)
+         {
+-            await Mana(membership + (Late ? 1 : 0));
+-            if (Late)
+-            {
+-                await Guard(4);
+-                scales=Math.Min(6, scales+1);
+-            }
++            if (membership > 0) await Mana(membership);
+             if (rebate > 0) await Add("C03", rebate);
+             if (rebatePlus > 0) await Add("C03", rebatePlus, true);
+             if (glitter > 0) await Splash(glitter);
+@@ -169,10 +156,10 @@
+                 await Strike(V(6, 9) + scales);
+                 if (await Buy(4)) await Guard(4);
+                 break;
+-            case "B04": await Guard(V(7, 10)); await GiftClaw(false); break;
++            case "B04": await Guard(V(6, 9)); await GiftClaw(false); break;
+ 
+             case "C01": await Strike(V(7, 10) + (scales >= 2 ? 4 : 0)); break;
+-            case "C02": await Strike(V(8, 11)); if (Alive() && await Buy(8)) await Strike(17); break;
++            case "C02": await Strike(V(8, 11)); if (Alive() && await Buy(8)) await Strike(12); break;
+             case "C03":
+                 await Strike(V(3, 5) + clawBonus);
+                 Sharpen(2 + (clawPlayed ? 0 : fund));
+@@ -183,8 +170,8 @@
+             case "C06": await Strike(V(7, 11)); if (scales >= 2) Sharpen(1); break;
+             case "C07": await Strike(V(3, 5) * (zeroAttacks > 0 ? 2 : 1)); break;
+             case "C08": await Strike(V(7, 10)); if (Alive() && await Buy(4)) await Debuff("vulnerable", 2); break;
+-            case "C09": await Strike(V(3, 6) + (deals > 0 ? 7 : 0)); break;
+-            case "C10": await Area(V(6, 9)); if (await Buy(8)) await Area(9); break;
++            case "C09": await Strike(V(3, 6) + (deals > 0 ? 4 : 0)); break;
++            case "C10": await Area(V(6, 9)); if (await Buy(8)) await Area(6); break;
+             case "C11": await Strike(V(4, 5), 2); break;
+             case "C12": await Area(V(12, 16)); break;
+             case "C13": await Guard(V(5, 8) + scales); break;
+@@ -242,11 +229,11 @@
+             case "U27": savings += Math.Min(scales, V(4, 6)); break;
+             case "U28": dragonSpeech += V(4, 6); break;
+             case "U29": dailySharpen++; break;
+-            case "U30": if (scales >= 4) insurance += V(3, 5); break;
++            case "U30": if (scales >= 3) insurance += V(4, 6); break;
+             case "U31": if (up) rebatePlus++; else rebate++; break;
+             case "U32": customers += V(1, 2); break;
+             case "U33": zeroGuard += V(2, 3); break;
+-            case "U34": scaleGuard += Math.Min(4, scales); break;
++            case "U34": scaleGuard += scales; break;
+             case "U35": comboDraw += V(2, 3); break;
+ 
+             case "R01": await Strike(V(13, 18) + scales * 3 + 3 * Math.Min(2, zeroAttacks)); break;
+@@ -290,7 +277,7 @@
+             case "R17": await Draw(V(3, 5)); if (deals >= 2) await Mana(2); break;
+             case "R18": palaces.Add((totalDeals, V(1, 2))); break;
+             case "R19":
+-                if (scales >= 3) await Buff("dex", scales / 3);
++                if (scales >= 2) await Buff("dex", scales / 2);
+                 scaleArmor += scales;
+                 break;
+             case "R20": membership++; break;
+--- a/src/Paryi.cs
++++ b/src/Paryi.cs
+@@ -109,8 +109,8 @@
+ 
+ public sealed class Sketch : CanvasMonster
+ {
+-    public override int MinInitialHp=>22;
+-    public override int MaxInitialHp=>22;
++    public override int MinInitialHp=>18;
++    public override int MaxInitialHp=>18;
+     public override List<(string,string)> Localization=>[("name","未完成的画稿"),("moves.WAIT_MOVE.title","等待完稿")];
+     public override async Task AfterAddedToRoom()
+     {
+@@ -126,8 +126,8 @@
+ 
+ public sealed class Paryi : CanvasMonster
+ {
+-    public override int MinInitialHp=>700;
+-    public override int MaxInitialHp=>700;
++    public override int MinInitialHp=>440;
++    public override int MaxInitialHp=>440;
+     public override List<(string,string)> Localization=>[("name","帕里"),("solar","太阳神帕里"),("moves.LINE_MOVE.title","画线"),("moves.COLOR_MOVE.title","上色"),
+         ("moves.REVISE_MOVE.title","改稿"),("moves.DRAFT_MOVE.title","起稿"),("moves.FINISH_MOVE.title","完稿")];
+     bool projection=true, solar, fewer, tax;
+@@ -144,7 +144,7 @@
+     Creature? paper;
+     string Character=>CombatState.Players.FirstOrDefault()?.Character is TeaHero h?h.Info.Key:"";
+     bool HasPaper=>paper is {IsAlive:true} && CombatState.Enemies.Contains(paper);
+-    internal string Hint=>!solar?(projection?"投影挡下第一段伤害 · 半血后下回合变身":"投影已破"):HasPaper? "击破画稿，否则完稿时"+(Character switch {
++    internal string Hint=>!solar?(projection?"投影挡下第一段伤害":"投影已破"):HasPaper? "击破画稿，否则完稿时"+(Character switch {
+         "Nano"=>"追加 4×2","Komori"=>"追加 6 并挡 12","Rin"=>"回复 20","Aine"=>"下轮两端费用 +1","Oto"=>"获得 24 格挡","Uru"=>"追加 3×3","Shiori"=>"下轮少抽 2 张",_=>"追加 6" }):"投影消失 · 起稿后可攻击画稿";
+ 
+     public override decimal ModifyDamageCap(Creature? target,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? play)
+@@ -178,7 +178,7 @@
+     {
+         if(side==CombatSide.Player)
+         {
+-            if(!solar && Creature.CurrentHp * 2 <= Creature.MaxHp)
++            if(!solar && Creature.CurrentHp<=220)
+             {
+                 solar=true;
+                 if(GodotObject.IsInstanceValid(badge))
+@@ -200,19 +200,19 @@
+     }
+     async Task Revise(IReadOnlyList<Creature> _)
+     {
+-        await CreatureCmd.GainBlock(Creature,22,ValueProp.Move,null);
+-        await Strike(18);await Strength(4);
++        await CreatureCmd.GainBlock(Creature,15,ValueProp.Move,null);
++        await Strength(2);
+     }
+     async Task Draft(IReadOnlyList<Creature> _)
+     {
+-        await Strike(22);
++        await Strike(14);
+         if(Creature.IsDead || !CombatState.PlayerCreatures.Any(p=>p.IsAlive))return;
+         await ClearPaper();
+         paper=await CreatureCmd.Add(ModelDb.Monster<Sketch>().ToMutable(),CombatState);
+     }
+     async Task Finish(IReadOnlyList<Creature> _)
+     {
+-        await Strike(38);
++        await Strike(24);
+         if(Creature.IsDead || !CombatState.PlayerCreatures.Any(p=>p.IsAlive))return;
+         if(HasPaper)
+         {
+@@ -229,15 +229,15 @@
+             }
+         }
+         await ClearPaper();
+-        if(Creature.IsAlive)await Strength(4);
++        if(Creature.IsAlive)await Strength(2);
+     }
+     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
+     {
+-        var line=new MoveState("LINE_MOVE",_=>Strike(22),new SingleAttackIntent(22));
+-        var color=new MoveState("COLOR_MOVE",_=>Strike(9,3),new MultiAttackIntent(9,3));
+-        var revise=new MoveState("REVISE_MOVE",Revise,new DefendIntent(),new SingleAttackIntent(18),new BuffIntent());
+-        var draft=new MoveState("DRAFT_MOVE",Draft,new SingleAttackIntent(22),new SummonIntent());
+-        var finish=new MoveState("FINISH_MOVE",Finish,new SingleAttackIntent(38),new BuffIntent());
++        var line=new MoveState("LINE_MOVE",_=>Strike(16),new SingleAttackIntent(16));
++        var color=new MoveState("COLOR_MOVE",_=>Strike(6,3),new MultiAttackIntent(6,3));
++        var revise=new MoveState("REVISE_MOVE",Revise,new DefendIntent(),new BuffIntent());
++        var draft=new MoveState("DRAFT_MOVE",Draft,new SingleAttackIntent(14),new SummonIntent());
++        var finish=new MoveState("FINISH_MOVE",Finish,new SingleAttackIntent(24),new BuffIntent());
+         line.FollowUpState=color; color.FollowUpState=revise; revise.FollowUpState=line;
+         draft.FollowUpState=finish;finish.FollowUpState=draft;
+         return new MonsterMoveStateMachine([line,color,revise,draft,finish],line);
+--- a/src/Rin.cs
++++ b/src/Rin.cs
+@@ -25,8 +25,8 @@
+ 
+     private static int Cost(string id, bool up) => id switch
+     {
+-        "B03" or "C05" or "C06" or "U03" or "U12" or "U14" or "A01" or "M03" => 2,
+-        "C13" or "U15" or "U26" or "R05" or "R14" or "M04" => 3,
++        "C05" or "C06" or "U03" or "U12" or "U14" or "A01" or "M03" => 2,
++        "B03" or "C13" or "U15" or "U26" or "R05" or "R14" or "M04" => 3,
+         "U05" or "R02" => 4,
+         "R10" => up ? 3 : 5,
+         _ => 0
+@@ -41,7 +41,6 @@
+         if (!paid)
+         {
+             paid = true;
+-            await Buff("str", 1);
+             if (rush > 0) await Guard(rush);
+             if (ranked > 0 && Low) await Draw(ranked);
+             if (finals > 0) await Buff("tempStr", finals);
+@@ -88,7 +87,6 @@
+             if (alternating > 0) await Buff("tempStr", alternating);
+             if (station > 0) { await Mana(station); await Draw(station); }
+         }
+-        if (heals == 1 && Late) await Buff("str", 2);
+         if (heals == 1 && interview > 0) await Draw(interview);
+         if (heals <= 2)
+         {
+@@ -150,9 +148,8 @@
+         for (int i = 0; i < times; i++)
+         {
+             if (all ? Enemies.Length == 0 : Target is not { IsHittable: true }) break;
+-            int strike = damage + (Low && Late ? 5 : 0);
+-            if (all) await Area(strike);
+-            else await Hit(strike);
++            if (all) await Area(damage);
++            else await Hit(damage);
+             await CountHits(1);
+         }
+     }
+@@ -211,27 +208,27 @@
+         {
+             case "B01": await Shoot(V(6, 9)); break;
+             case "B02": await Guard(V(5, 8)); break;
+-            case "B03": await Shoot(V(12, 15)); break;
+-            case "B04": await Guard(V(8, 11)); if (paid) await Draw(1); break;
++            case "B03": await Shoot(V(10, 14)); break;
++            case "B04": await Guard(V(6, 9)); if (paid) await Draw(1); break;
+ 
+             case "C01": await Shoot(V(3, 4), 3); break;
+-            case "C02": await Shoot(V(10, 13) + (Low ? 12 : 0)); break;
+-            case "C03": await Shoot(V(8, 11)); if (heals > 0) await Shoot(7, 2); break;
+-            case "C04": await Shoot(V(5, 6), Low ? 4 : 2); break;
++            case "C02": await Shoot(V(8, 11) + (Low ? 8 : 0)); break;
++            case "C03": await Shoot(V(8, 11)); if (heals > 0) await Shoot(6); break;
++            case "C04": await Shoot(V(4, 5), Low ? 3 : 2); break;
+             case "C05": await Shoot(V(6, 8), 2); break;
+             case "C06": await Shoot(V(7, 10)); break;
+-            case "C07": await Shoot(V(8, 11)); await Guard(Low ? 10 : 5); if (Low) await Mark("vulnerable", 1); break;
+-            case "C08": await Shoot(V(4, 6), 2); if (heals > 0) await Draw(2); break;
++            case "C07": await Shoot(V(6, 9)); await Guard(Low ? 8 : 4); break;
++            case "C08": await Shoot(V(3, 5), 2); if (heals > 0) await Draw(1); break;
+             case "C09": await Shoot(V(6, 9), 1, true); break;
+             case "C10": await Shoot(6); await Mark("vulnerable", V(1, 2)); break;
+             case "C11": await Shoot(V(13, 18)); if (paid) await Shoot(6); break;
+-            case "C12": await Shoot(V(9, 13)); int beforeHeal = HP; await Restore(3); if (HP > beforeHeal) await Shoot(6); await Draw(1); break;
++            case "C12": await Shoot(V(8, 12)); await Restore(2); break;
+             case "C13": await Mana(1); await Draw(V(1, 2)); break;
+             case "C14": await Draw(1 + (Low ? V(1, 2) : 0)); break;
+-            case "C15": await Restore(V(3, 4));await Draw(1); break;
++            case "C15": await Restore(V(3, 4)); break;
+             case "C16": await Guard(V(6, 9) + (paid ? 5 : 0)); break;
+-            case "C17": await Guard(V(7, 10)); if (Low) await MarkAll("weak", 2); break;
+-            case "C18": await Guard(V(9, 12)); if (heals > 0) await Draw(2); break;
++            case "C17": await Guard(V(7, 10)); if (Low) await MarkAll("weak", 1); break;
++            case "C18": await Guard(V(7, 10)); if (heals > 0) await Draw(1); break;
+             case "C19": await Draw(2); await Guard(V(3, 6)); break;
+             case "C20": await Guard(V(9, 12)); break;
+ 
+@@ -240,18 +237,18 @@
+             case "U03": await Shoot(V(4, 5), 3); break;
+             case "U04": await Shoot(V(4, 5), 4 + Math.Min(2, heals)); break;
+             case "U05": await Shoot(V(14, 19), 1, true); if (Low) await MarkAll("vulnerable", 2); break;
+-            case "U06": await Shoot(V(9, 14)); if (Low) { await Restore(5); await Shoot(7); } break;
++            case "U06": await Shoot(V(9, 14)); if (Low) await Restore(5); break;
+             case "U07": await Shoot(V(3, 5), paid ? 2 : 1); break;
+             case "U08": await Shoot(6, 2, true); await Guard(V(6, 11)); break;
+             case "U09": await Shoot(V(8, 12)); if (Low) await Draw(2); break;
+-            case "U10": await Shoot(V(6, 8), 2, true); await Restore(4); break;
+-            case "U11": await Shoot(V(10, 14)); if (Low || heals > 0) await Guard(10); if (heals > 0) await Shoot(5); break;
++            case "U10": await Shoot(V(7, 11), 1, true); await Restore(3); break;
++            case "U11": await Shoot(V(9, 13)); if (Low || heals > 0) await Guard(7); break;
+             case "U12": await Mark("vulnerable", V(1, 2)); await Shoot(4, 2); break;
+-            case "U13": await Guard(V(9, 12)); delayed.Add((3, 2)); break;
++            case "U13": await Guard(V(6, 9)); delayed.Add((2, 2)); break;
+             case "U14": await Guard(V(8, 12)); break;
+             case "U15": await Draw(V(3, 4)); if (Low) await Mana(1); break;
+             case "U16": await Guard(V(15, 20) + (Low ? 9 : 0)); break;
+-            case "U17": int toast = HP; await Restore(2); if (HP > toast) await Buff("tempStr", 2); await Draw(V(1, 2)); break;
++            case "U17": await Restore(2); await Draw(V(1, 2)); break;
+             case "U18": await Buff("tempStr", V(2, 3)); if (paid) await Draw(1); break;
+             case "U19": await Guard(V(8, 13)); if (Low) await Restore(4); break;
+             case "U20": await Guard(V(4, 8)); if (Low) await Mana(1); break;
+@@ -273,7 +270,7 @@
+ 
+             case "R01": await Shoot(V(16, 21) + Math.Min(24, ((MaxHP - HP) / 4) * 2)); break;
+             case "R02": await Shoot(V(4, 5), 6); break;
+-            case "R03": await Shoot(V(12, 18) + Math.Min(32, 2 * totalHealed), 1, true); break;
++            case "R03": await Shoot(V(12, 18) + Math.Min(16, totalHealed), 1, true); break;
+             case "R04":
+                 await Shoot(V(12, 18));
+                 if (Low) { await Shoot(12); await Restore(6); }
+@@ -296,7 +293,7 @@
+             case "R16": await Draw(4); await Guard(V(8, 14)); break;
+             case "R17": reserve += V(4, 6); await Draw(1); break;
+             case "R18": finals += V(2, 3); break;
+-            case "R19": pursuit += V(9, 12); break;
++            case "R19": pursuit += V(6, 9); break;
+             case "R20": crystal += 2; break;
+             case "R21": broadcast++; break;
+             case "R22": returnBonus++; break;
+--- a/src/SelectionArt.cs
++++ b/src/SelectionArt.cs
+@@ -5,7 +5,7 @@
+ namespace Tea;
+ 
+ // BaseLib handles the menu, character pages and navigation. Replace only
+-// the selected tea character's backdrop and its short starter summary.
++// the background inside a selected tea character's own screen.
+ [HarmonyPatch(typeof(NCharacterSelectScreen),nameof(NCharacterSelectScreen.SelectCharacter))]
+ internal static class SelectionArt
+ {
+@@ -19,84 +19,10 @@
+         img.GenerateMipmaps();
+         return seals[hero.Key] = ImageTexture.CreateFromImage(img);
+     }
+-    // The native panel shrinks long relic descriptions to fit three
+-    // lines. Keep the full relic text discoverable on hover without
+-    // mutating the relic or changing the other characters' labels.
+-    static string Summary(HeroData info)=>info.Key switch
++    [HarmonyPostfix]
++    static void Decorate(NCharacterSelectButton __0,Control ____bgContainer)
+     {
+-        "Nano"=>"前蝠挡刀，后蝠出击，可免费换位。\n交替打出攻击和技能能养大牵丝蝠。",
+-        "Komori"=>"古守善守，小森打得痛也更容易受伤。\n每回合首次切换攒 1 点，满 5 点变企鹅。",
+-        "Rin"=>"每战存 6 治疗，付血后命中三段回 2 血。\n获胜时回复剩余的治疗量。",
+-        "Aine"=>"左出挡 3，右出打 3，每回合各两次。\n每回合首次换边制造温差。",
+-        "Oto"=>"胜利收 6 金，每满 100 金多收 3 金。\n开战每 40 金亮一鳞，最多六鳞。",
+-        "Uru"=>"MKK 回合结束时自动行动。\n三格都满时再召唤，激发并送走最左一只。",
+-        "Shiori"=>"每回合获得 3 层困意，攒够 6 层可清空。\n用牌让敌人入眠，或把困意换成伤害。",
+-        _=>info.Description
+-    };
+-    static string Rules(string text)
+-    {
+-        // Break long sentences at a clause boundary, keeping the actual
+-        // relic wording intact and short fragments off lines of their own.
+-        return string.Join("\n",text.Split('。',StringSplitOptions.RemoveEmptyEntries).Select(s=>{
+-            if(s.Length<33)return s+"。";
+-            int cut=Enumerable.Range(6,s.Length-12).Where(i=>s[i]=='，')
+-                .OrderBy(i=>Math.Abs(i-s.Length/2)).FirstOrDefault();
+-            return (cut==0?s:s.Insert(cut+1,"\n"))+"。";
+-        }));
+-    }
+-    static void FullDescription(Control slot,HeroData info)
+-    {
+-        var hit=new Control {Name="TeaRelicDetails",MouseFilter=Control.MouseFilterEnum.Pass,
+-            MouseDefaultCursorShape=Control.CursorShape.Help};
+-        slot.AddChild(hit);
+-        hit.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+-        // The base label clips its children. Keep this panel in an overlay
+-        // owned by the selected label, and leave click handling to the game.
+-        var overlay=new CanvasLayer {Name="Overlay",Layer=10};
+-        hit.AddChild(overlay);
+-        var panel=new PanelContainer {Name="Panel",Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
+-        var box=new StyleBoxFlat {BgColor=new("15182afc"),BorderColor=new("d8ae66"),
+-            ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=14,ContentMarginBottom=16};
+-        box.SetBorderWidthAll(2);box.SetCornerRadiusAll(10);
+-        panel.AddThemeStyleboxOverride("panel",box);
+-        overlay.AddChild(panel);
+-        var col=new VBoxContainer {Name="Text",MouseFilter=Control.MouseFilterEnum.Ignore};
+-        col.AddThemeConstantOverride("separation",8);
+-        panel.AddChild(col);
+-        var title=new Label {Text=info.Relic,MouseFilter=Control.MouseFilterEnum.Ignore};
+-        title.AddThemeColorOverride("font_color",new("ffdc89"));
+-        title.AddThemeFontSizeOverride("font_size",26);
+-        col.AddChild(title);
+-        var full=new Label {Name="Rules",Text=Rules(info.Description),
+-            CustomMinimumSize=new Vector2(742,0),AutowrapMode=TextServer.AutowrapMode.WordSmart,
+-            MouseFilter=Control.MouseFilterEnum.Ignore};
+-        full.AddThemeColorOverride("font_color",new("fffae9"));
+-        full.AddThemeFontSizeOverride("font_size",23);
+-        full.AddThemeConstantOverride("line_spacing",5);
+-        col.AddChild(full);
+-        hit.MouseEntered+=()=>
+-        {
+-            var area=slot.GetGlobalRect();
+-            var viewport=hit.GetViewportRect().Size;
+-            panel.Position=new Vector2(Math.Max(12,Math.Min(area.End.X+32,viewport.X-814)),
+-                Math.Max(12,Math.Min(area.Position.Y-45,viewport.Y-408)));
+-            panel.Show();
+-        };
+-        hit.MouseExited+=panel.Hide;
+-        hit.VisibilityChanged+=()=>{if(!hit.IsVisibleInTree())panel.Hide();};
+-    }
+-    [HarmonyPostfix]
+-    static void Decorate(NCharacterSelectButton __0,Control ____bgContainer,RichTextLabel ____relicDescription)
+-    {
+-        var slot=____relicDescription;
+-        if(slot.GetNodeOrNull<Control>("TeaRelicDetails") is {} previous)
+-        {
+-            slot.RemoveChild(previous);
+-            previous.QueueFree();
+-        }
+         if(__0.IsRandom || __0.IsLocked || __0.Character is not TeaHero hero) return;
+-        slot.Text=Summary(hero.Info);
+-        FullDescription(slot,hero.Info);
+         var backdrop=CardArt.Load("tea-room");
+         var canvas = new TextureRect { Name="TeaRoom", Texture=backdrop,
+             ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
+@@ -115,16 +41,3 @@
+         sigil.OffsetLeft=sigil.OffsetTop=sigil.OffsetRight=sigil.OffsetBottom=0;
+     }
+ }
+-
+-// BaseLib 3.4.10 interpolates the horizontal row by delta * 15. Slow
+-// frames can overshoot both ends. Limit only this menu's animation step.
+-[HarmonyPatch(typeof(BaseLib.BaseLibScenes.NHorizontalScrollContainer), "_Process")]
+-internal static class TeaCharacterRow
+-{
+-    static void Prefix(BaseLib.BaseLibScenes.NHorizontalScrollContainer __instance, ref double __0)
+-    {
+-        if (__0 > 1d / 15 && __instance.GetParent() is NCharacterSelectScreen &&
+-            __instance.Name == "CharSelectButtons")
+-            __0 = 1d / 15;
+-    }
+-}
+--- a/src/Shiori.cs
++++ b/src/Shiori.cs
+@@ -31,7 +31,7 @@
+         spent = lastSpent = slept = overflow = attacks = warm = 0;
+         bookmarkDraws = countingDraws = 0;
+         if (energyNext > 0) { await Mana(energyNext); energyNext = 0; }
+-        await Gain(3 + extra);
++        await Gain(2 + extra);
+         if (highDraw > 0 && sleepy >= 8) await Draw(highDraw);
+     }
+ 
+@@ -39,7 +39,6 @@
+     {
+         if (night > 0 && Sleeping) await Gain(night);
+         if (sleepy == 12) energyNext += birthday;
+-        if (Late && sleepy==12) { await Splash(12); await Guard(12); }
+         if (noise > 0 && sleepy >= 2) await Guard(noise * (sleepy / 2));
+         if (dreamDamage > 0)
+             foreach (var e in Enemies.Where(Asleep).ToArray()) await Fixed(dreamDamage, e);
+@@ -82,8 +81,6 @@
+         if (warm > 0) { await Guard(warm); warm = 0; }
+         if (spring > 0) await Splash(paid * spring);
+         if (spent != 1) return;
+-        if (Late) { await Splash(2 * paid); await Guard(paid); await Draw(1); }
+-        await Mana(1);
+         if (strength > 0) await Buff("str", strength);
+         if (bookmark > 0) await Gain(bookmark);
+         if (spendDraw > 0) await Draw(spendDraw);
+@@ -103,7 +100,6 @@
+         if (!CanSleep(enemy)) return;
+         await Sleep(enemy);
+         if (!Asleep(enemy)) return;
+-        if (Late) await Buff("vulnerable", 3, enemy);
+         if (guardSleep > 0) await Guard(guardSleep);
+         if (++slept != 1) return;
+         if (regainSleep > 0) await Gain(regainSleep);
+@@ -167,20 +163,20 @@
+             case "B03": await Guard(V(6,9)); await OptionalSleep(); break;
+             case "B04":
+                 cost = await Decide($"追加 {2 * sleepy} 伤害");
+-                await Hit(V(8,11) + 2 * cost); await ResolvePayment(cost);
+-                break;
+-
+-            case "C01": await Hit(V(9,12) + (asleep ? 14 : 0)); break;
+-            case "C02": await Hit(V(8,11)); await Gain(2); break;
+-            case "C03": await Hit(V(6,9) + sleepy); break;
+-            case "C04": await Hit(V(3,6),asleep ? 2 : 1); if (asleep) await Gain(2); break;
++                await Hit(V(6,9) + 2 * cost); await ResolvePayment(cost);
++                break;
++
++            case "C01": await Hit(V(7,10) + (asleep ? 10 : 0)); break;
++            case "C02": await Hit(V(8,11)); await Gain(1); break;
++            case "C03": await Hit(V(6,9) + sleepy / 2); break;
++            case "C04": await Hit(V(3,6)); if (asleep) await Gain(2); break;
+             case "C05":
+                 bool wasSleeping = Sleeping;
+                 await Area(V(5,8)); if (wasSleeping) await Guard(6);
+                 break;
+             case "C06":
+-                cost = await Decide($"追加 {3 * sleepy} 伤害和 7 格挡");
+-                await Hit(V(15,20) + cost * 3);
++                cost = await Decide($"追加 {2 * sleepy} 伤害和 7 格挡");
++                await Hit(V(13,18) + cost * 2);
+                 if (cost > 0) await Guard(7);
+                 await ResolvePayment(cost);
+                 break;
+@@ -193,25 +189,25 @@
+             case "C09": await Hit(V(3,4), sleepy >= 8 ? 3 : 2); break;
+             case "C10": await Hit(V(6,9)); if (CanSpend) await Draw(1); else await Gain(3); break;
+             case "C11":
+-                cost = await Decide($"追加 {2 * sleepy} 伤害");
+-                await Hit(V(3,6) + cost * 2); await ResolvePayment(cost);
+-                break;
+-            case "C12": await Guard(V(7,10)); await Gain(3); break;
++                cost = await Decide($"追加 {sleepy} 伤害");
++                await Hit(V(3,6) + cost); await ResolvePayment(cost);
++                break;
++            case "C12": await Guard(V(5,8)); await Gain(2); break;
+             case "C13": await Gain(V(3,5)); break;
+             case "C14": await Guard(V(6,9)); if (CanSpend) await Draw(1); break;
+             case "C15": await Guard(V(6,10)); if (spent > 0) await Gain(3); break;
+-            case "C16": await Gain(V(3,5)); await OptionalSleep();await Draw(1); break;
++            case "C16": await Gain(V(2,4)); await OptionalSleep(); break;
+             case "C17": await Guard(V(4,7) + sleepy / 2); break;
+             case "C18": await Draw(2); await Gain(V(1,3)); break;
+-            case "C19": await Guard(V(4,6)); if (!CanSpend) await Gain(1); break;
++            case "C19": await Guard(V(3,5)); if (!CanSpend) await Gain(1); break;
+             case "C20": await Guard(V(7,10)); if (Sleeping) await Draw(2); break;
+ 
+             case "U01":
+-                cost = await Decide($"追加 {4 * sleepy} 伤害");
+-                await Hit(V(12,16) + 4 * cost); await ResolvePayment(cost);
++                cost = await Decide($"追加 {3 * sleepy} 伤害");
++                await Hit(V(12,16) + 3 * cost); await ResolvePayment(cost);
+                 break;
+             case "U02": await Hit(V(9,12) + lastSpent); break;
+-            case "U03": await Hit(V(8,12) + (asleep ? 8 + sleepy : 0)); break;
++            case "U03": await Hit(V(8,12) + (asleep ? sleepy * 2 : 0)); break;
+             case "U04": await Hit(V(15,20)); await Gain(4); if (sleepy == 12) await Mana(1); break;
+             case "U05": await Area(V(6,9), 1 + Enemies.Count(Asleep)); break;
+             case "U06": await Hit(V(4,6), sleepy >= 10 ? 2 : 1); break;
+@@ -221,7 +217,7 @@
+                 break;
+             case "U08": await Hit(V(7,11)); if (asleep || sleepy == 12) await Draw(2); break;
+             case "U09": await Hit(7); n = await Gain(V(2,4)); if (n > 0) await Guard(3*n); break;
+-            case "U10": await Hit(V(11,16)); await OptionalSleep(); break;
++            case "U10": await Hit(V(8,13)); await OptionalSleep(); break;
+             case "U11":
+                 await Hit(V(6,10));
+                 if (!asleep) await Gain(3);
+--- a/src/SupportArt.cs
++++ /dev/null
+@@ -1,152 +0,0 @@
+-using Godot;
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.Nodes.Combat;
+-using MegaCrit.Sts2.Core.Nodes.Rooms;
+-
+-namespace Tea;
+-
+-// The illustrations follow the same combat-local counters used for resolution.
+-// Attach to visuals and hand holders, never to reusable card or character models.
+-internal static class SupportArt
+-{
+-    static readonly AtlasTexture?[] frames=new AtlasTexture?[9];
+-    static readonly Dictionary<int,Node2D> nodes=[];
+-    static Texture2D? Frame(int i)
+-    {
+-        if(frames[i] is {} f && GodotObject.IsInstanceValid(f))return f;
+-        if(CardArt.Load("tea-supports") is not {} t || t.GetSize()!=new Vector2(1254,1254))return null;
+-        ReadOnlySpan<int> cols=[10,426,826,1235],rows=[12,418,815,1229];
+-        int col=i%3,row=i/3;
+-        return frames[i]=new AtlasTexture {
+-            Atlas=t, FilterClip=true, Region=new Rect2(cols[col],rows[row],
+-                cols[col+1]-cols[col],rows[row+1]-rows[row])
+-        };
+-    }
+-    static bool Valid(Node? n)=>n!=null && GodotObject.IsInstanceValid(n) && !n.IsQueuedForDeletion();
+-    static void Hide(int slot)
+-    {
+-        if(!nodes.Remove(slot,out var old) || !Valid(old))return;
+-        old.Visible=false;
+-        old.QueueFree();
+-    }
+-    internal static void Clear()
+-    {
+-        foreach(int slot in nodes.Keys.ToArray())Hide(slot);
+-    }
+-    static void Display(int slot,Node? parent,int icon,Vector2 at,int size,string caption="",bool dim=false)
+-    {
+-        if(!Valid(parent) || !parent!.IsInsideTree() || Frame(icon) is not {} texture)
+-        {
+-            Hide(slot);
+-            return;
+-        }
+-        if(!nodes.TryGetValue(slot,out var unit) || !Valid(unit) || unit.GetParent()!=parent)
+-        {
+-            Hide(slot);
+-            unit=nodes[slot]=new Node2D { Name="TeaCompanion"+slot, ZIndex=2 };
+-            unit.AddChild(new Sprite2D { Name="Art" });
+-            var label=new Label {
+-                Name="Caption", HorizontalAlignment=HorizontalAlignment.Center,
+-                MouseFilter=Control.MouseFilterEnum.Ignore, Size=new Vector2(140,32)
+-            };
+-            label.AddThemeColorOverride("font_color",new Color("fff5dc"));
+-            label.AddThemeColorOverride("font_outline_color",new Color("1a1228"));
+-            label.AddThemeConstantOverride("outline_size",7);
+-            label.AddThemeFontSizeOverride("font_size",23);
+-            unit.AddChild(label);
+-            parent.AddChild(unit);
+-        }
+-        unit.Position=at;
+-        var art=unit.GetChild<Sprite2D>(0);
+-        art.Texture=texture;
+-        art.Scale=Vector2.One*(float)size/texture.GetWidth();
+-        art.Modulate=dim ? new Color(.8f,.8f,.8f,.55f) : Colors.White;
+-        var text=unit.GetChild<Label>(1);
+-        text.Text=caption;
+-        text.Visible=caption.Length>0;
+-        text.Position=new Vector2(-70,size*.33f);
+-    }
+-
+-    internal static void Update(Kit k)
+-    {
+-        if(NCombatRoom.Instance is not {} room)return;
+-        var player=room.GetCreatureNode(k.Me)?.Visuals;
+-        switch(k)
+-        {
+-            case NanoKit n:
+-                var (front,rear)=n.Bats;
+-                if(front>0) Display(0,player,0,new(175,-112),110,$"前 {front}"); else Hide(0);
+-                if(rear>0) Display(1,player,1,new(-170,-151),110,$"后 {rear}"); else Hide(1);
+-                break;
+-            case UruKit u:
+-                var pets=u.Pets;
+-                for(int i=0;i<6;i++)
+-                    if(i<pets.Length) Display(i,player,pets[i].Icon,new((i-(pets.Length-1)*.5f)*111,-299),87,pets[i].Text);
+-                    else Hide(i);
+-                break;
+-            case OtoKit o:
+-                if(o.Scales>0)Display(0,player,8,new(155,-105),100,$"×{o.Scales}"); else Hide(0);
+-                break;
+-            case ShioriKit s:
+-                int seen=0;
+-                foreach(var e in s.SleepingEnemies)
+-                    Display(seen++,room.GetCreatureNode(e)?.Visuals,2,new(-104,-88),108,"入眠");
+-                foreach(int slot in nodes.Keys.Where(i=>i>=seen).ToArray())Hide(slot);
+-                break;
+-            case AineKit a:
+-                Edges(a);
+-                break;
+-        }
+-    }
+-
+-    internal static void Edges(AineKit a)
+-    {
+-        var cards=a.P.PlayerCombatState?.Hand.Cards;
+-        if(!a.IsInputTurn || cards==null || cards.Count==0 || NPlayerHand.Instance is not {} hand)
+-        {
+-            Hide(0);Hide(1);
+-            return;
+-        }
+-        var remaining=a.Remaining;
+-        Display(0,hand.GetCardHolder(cards[0]),6,new(-70,-270),82,dim:remaining.Cold==0);
+-        Display(1,hand.GetCardHolder(cards[^1]),7,new(70,-270),82,dim:remaining.Hot==0);
+-    }
+-}
+-
+-// Holder layout may change *after* card resolution, e.g. from a potion or a
+-// delayed draw. Re-evaluate against hand order even if the card is highlighted.
+-[HarmonyPatch(typeof(NPlayerHand),"RefreshLayout")]
+-internal static class TeaHandEdges
+-{
+-    static void Postfix() => Hud.RefreshEdges();
+-}
+-
+-internal sealed partial class NanoKit
+-{
+-    internal (int Front,int Rear) Bats=>(front,rear);
+-}
+-
+-internal sealed partial class UruKit
+-{
+-    // Show the next automatic hit for each MKK, including rally and growth.
+-    internal (int Icon,string Text)[] Pets=>line.Select(p=>(
+-        3+(int)p.Kind,
+-        ((p.Kind switch { Red=>3, Blue=>1+blueBonus,_=>p.Strength })+rally+autoBonus)+"伤"+
+-        (p.Kind==Blue ? $" {3+shield}挡" : p.Kind==Green && Late ? " 1挡" : "")
+-    )).ToArray();
+-}
+-
+-internal sealed partial class OtoKit
+-{
+-    internal int Scales=>scales;
+-}
+-
+-internal sealed partial class ShioriKit
+-{
+-    internal IEnumerable<Creature> SleepingEnemies=>Enemies.Where(Asleep);
+-}
+-
+-internal sealed partial class AineKit
+-{
+-    internal (int Cold,int Hot) Remaining=>(2-coldRewards,2-hotRewards);
+-}
+--- a/src/TeaAct.cs
++++ b/src/TeaAct.cs
+@@ -137,8 +137,8 @@
+ 
+ public sealed class PaperKnife : CanvasMonster
+ {
+-    public override int MinInitialHp=>185;
+-    public override int MaxInitialHp=>185;
++    public override int MinInitialHp=>94;
++    public override int MaxInitialHp=>94;
+     public override List<(string,string)> Localization=>[("name","裁纸刀"),("moves.SLICE_MOVE.title","裁边"),
+         ("moves.FOLD_MOVE.title","折线"),("moves.PRESS_MOVE.title","压裁")];
+     public override NCreatureVisuals CreateCustomVisuals()=>TeaCanvas.Figure(2,
+@@ -154,12 +154,12 @@
+         """));
+     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
+     {
+-        var slice=new MoveState("SLICE_MOVE",_=>Strike(11,2),new MultiAttackIntent(11,2));
++        var slice=new MoveState("SLICE_MOVE",_=>Strike(6,2),new MultiAttackIntent(6,2));
+         var fold=new MoveState("FOLD_MOVE",async _=>{
+             await CreatureCmd.GainBlock(Creature,10,ValueProp.Move,null);
+-            await Strike(13);await Strength(2);
+-        },new DefendIntent(),new SingleAttackIntent(13),new BuffIntent());
+-        var press=new MoveState("PRESS_MOVE",_=>Strike(28),new SingleAttackIntent(28));
++            await Strength(2);
++        },new DefendIntent(),new BuffIntent());
++        var press=new MoveState("PRESS_MOVE",_=>Strike(18),new SingleAttackIntent(18));
+         slice.FollowUpState=fold; fold.FollowUpState=press; press.FollowUpState=slice;
+         return new MonsterMoveStateMachine([slice,fold,press],slice);
+     }
+@@ -167,8 +167,8 @@
+ 
+ public sealed class Palette : CanvasMonster
+ {
+-    public override int MinInitialHp=>165;
+-    public override int MaxInitialHp=>165;
++    public override int MinInitialHp=>82;
++    public override int MaxInitialHp=>82;
+     public override List<(string,string)> Localization=>[("name","调色盘"),("moves.PRIME_MOVE.title","打底"),
+         ("moves.PAINT_MOVE.title","泼彩"),("moves.GILD_MOVE.title","描金")];
+     public override NCreatureVisuals CreateCustomVisuals()=>TeaCanvas.Figure(3,
+@@ -184,14 +184,13 @@
+     {
+         var prime=new MoveState("PRIME_MOVE",async _=>{
+             foreach(var ally in CombatState.Enemies.Where(c=>c.IsAlive).ToArray())
+-                await CreatureCmd.GainBlock(ally,16,ValueProp.Move,null);
++                await CreatureCmd.GainBlock(ally,10,ValueProp.Move,null);
+         },new DefendIntent());
+-        var paint=new MoveState("PAINT_MOVE",_=>Strike(9,3),new MultiAttackIntent(9,3));
++        var paint=new MoveState("PAINT_MOVE",_=>Strike(5,3),new MultiAttackIntent(5,3));
+         var gild=new MoveState("GILD_MOVE",async _=>{
+-            await Strike(8);
+             foreach(var ally in CombatState.Enemies.Where(c=>c.IsAlive).ToArray())
+                 await PowerCmd.Apply<StrengthPower>(new BlockingPlayerChoiceContext(),ally,2,Creature,null);
+-        },new SingleAttackIntent(8),new BuffIntent());
++        },new BuffIntent());
+         prime.FollowUpState=paint; paint.FollowUpState=gild; gild.FollowUpState=prime;
+         return new MonsterMoveStateMachine([prime,paint,gild],prime);
+     }
+--- a/src/TeaIcons.cs
++++ /dev/null
+@@ -1,53 +0,0 @@
+-using Godot;
+-
+-namespace Tea;
+-
+-// Each inventory entry needs its own persistent resource path. Sharing the
+-// starter path here made every potion and keepsake look like its owner.
+-internal static class TeaIcons
+-{
+-    private static readonly Dictionary<string,Texture2D> registered=new();
+-    private static readonly Dictionary<Type,(string Sheet,int Cell)> cells=new() {
+-        [typeof(TomatoJuice)]=("drinks",0), [typeof(PenguinSoda)]=("drinks",1),
+-        [typeof(DoubleGrapeJuice)]=("drinks",2), [typeof(CrushedIceSoda)]=("drinks",3),
+-        [typeof(BottledPalace)]=("drinks",4), [typeof(PetCannedFood)]=("drinks",5),
+-        [typeof(ThroatTea)]=("drinks",6), [typeof(WakeUpTea)]=("drinks",7),
+-        [typeof(RainbowSoda)]=("drinks",8),
+-        [typeof(BatMusicStand)]=("keepsakes",0), [typeof(RourouBadge)]=("keepsakes",1),
+-        [typeof(StarlightKey)]=("keepsakes",2), [typeof(OvenGloves)]=("keepsakes",3),
+-        [typeof(HeartCurl)]=("keepsakes",4), [typeof(StarBearMedal)]=("keepsakes",5),
+-        [typeof(DreamHeadphones)]=("keepsakes",6), [typeof(SeventhChair)]=("keepsakes",7),
+-        [typeof(SparePlug)]=("keepsakes",8),
+-        [typeof(ChocolateRadio)]=("promises",0), [typeof(TeaSleepy)]=("promises",1),
+-        [typeof(TeaReceipt)]=("promises",2), [typeof(TeaPackedCake)]=("promises",3),
+-        [typeof(TeaHotDish)]=("promises",4), [typeof(TeaPetErrand)]=("promises",5),
+-    };
+-
+-    private static Texture2D? Art(HeroData info,object? model)
+-    {
+-        if(model is TeaVisit)return CardArt.Get(info.Key,"Visit");
+-        if(model==null || !cells.TryGetValue(model.GetType(),out var item) ||
+-           CardArt.Load(item.Sheet) is not {} tex)return null;
+-        int cell=tex.GetWidth()/3;
+-        if(cell<=0 || tex.GetHeight()!=cell*(item.Sheet=="promises"?2:3))return null;
+-        // The last row of the keepsake sheet begins a few pixels above the
+-        // mathematical grid line. Sample inside the transparent gutter.
+-        int x=item.Cell%3*cell, y=item.Cell/3*cell;
+-        if(item.Sheet=="keepsakes" && item.Cell>=6)y-=10;
+-        return new AtlasTexture {
+-            Atlas=tex, FilterClip=true, Region=new Rect2(x,y,cell,cell)
+-        };
+-    }
+-    public static string Path(HeroData info,object? model=null)
+-    {
+-        string path="res://TeaParty/"+(model?.GetType().Name??info.Key)+".tres";
+-        lock(registered)
+-        {
+-            if (registered.TryGetValue(path,out var existing) && GodotObject.IsInstanceValid(existing))return path;
+-            var tex=Art(info,model) ?? TeaArt.Badge(info.Key,info.Color);
+-            tex.TakeOverPath(path);
+-            registered[path]=tex;
+-        }
+-        return path;
+-    }
+-}
+--- a/src/Uru.cs
++++ b/src/Uru.cs
+@@ -37,7 +37,7 @@
+         focus != null && Enemies.Contains(focus) ? focus : Lowest;
+ 
+     public override string Status =>
+-        $"MKK {line.Count}/{slots} {string.Join(" ", line)}｜激发 {evoked}（共 {totalEvoked}）"+(Late?$" · 自动 +{autoBonus} / 激发 +{2*(totalEvoked/3)}":"");
++        $"MKK {line.Count}/{slots} {string.Join(" ", line)}｜本回合激发 {evoked}";
+ 
+     public override async Task Start()
+     {
+@@ -91,11 +91,7 @@
+             if (target == null) return;
+             int damage = pet.Kind switch { Red => 3, Blue => 1 + blueBonus, _ => pet.Strength };
+             await Fixed(damage + rally + autoBonus, target);
+-            if (pet.Kind == Green)
+-            {
+-                pet.Strength += 3 + growth;
+-                if (Late) await Guard(1);
+-            }
++            if (pet.Kind == Green) pet.Strength += 2 + growth;
+             if (pet.Kind == Blue) await Guard(3 + shield);
+             if (Full && fullSplash > 0) await Splash(fullSplash);
+         }
+@@ -107,11 +103,9 @@
+         last = pet;
+         evoked++;
+         totalEvoked++;
+-        if (Late && totalEvoked % 3 == 0) autoBonus++;
+         await RewardFirstEvoke();
+         if (evoked == 1 && reunion > 0) returning = pet;
+         int amount = pet.Kind switch { Red => 8, Blue => 3, _ => pet.Strength * 2 };
+-        if (Late) amount+=2*(totalEvoked/3);
+         int hits = 1 + (evoked == 1 ? firstDouble : 0);
+         for (int i = 0; i < hits; i++)
+             if (Victim(target) is { } enemy) await Fixed(amount, enemy);
+@@ -164,20 +158,20 @@
+                 if (evoked > 0 && Target != null && Enemies.Contains(Target)) await Hit(6);
+                 break;
+             case "C06": await Hit(V(6,9)); await Act(Right); break;
+-            case "C07": await Hit(V(7,10)); await Summon(Green); break;
++            case "C07": await Hit(V(4,7)); await Summon(Green); break;
+             case "C08": await Hit(V(7,10) + (Strong?.Strength ?? 0)); break;
+             case "C09": await Hit(V(11,15)); await Summon(Blue); await Summon(Red); break;
+-            case "C10": await Hit(V(6,9)); await Evoke(First);await Draw(1); break;
++            case "C10": await Hit(V(4,7)); await Evoke(First); break;
+             case "C11": await Hit(V(6,9) + 3 * (slots - line.Count)); break;
+             case "C12": await Guard(V(5,8) + 2 * line.Count); break;
+-            case "C13": await Evoke(First); await Guard(V(6,9)); break;
++            case "C13": await Evoke(First); await Guard(V(3,5)); break;
+             case "C14": await Summon(Red); await Guard(V(4,7)); break;
+             case "C15": await Summon(Green); await Guard(V(3,6)); break;
+             case "C16": await Act(await SelectPet("给谁加餐？")); await Guard(V(5,8)); break;
+             case "C17": await Draw(2); if (evoked > 0) await Guard(V(5,9)); break;
+             case "C18":
+                 await Guard(V(6,9));
+-                if (Charged.FirstOrDefault() is { } sleepy) sleepy.Strength += 5;
++                if (Charged.FirstOrDefault() is { } sleepy) sleepy.Strength += 2;
+                 break;
+             case "C19": await Summon(Blue); if (up) await Guard(4); break;
+             case "C20":
+--- a/data/Aine.txt
++++ b/data/Aine.txt
+@@ -3,14 +3,14 @@
+ B03|锅铲|0|技能|冷藏/热端/温差|获得 2 格挡。可将另一张手牌移至任一端。|格挡 2 → 4。|self|
+ B04|两面煎|1|攻击|冷藏/热端|造成 7 伤害。冷出再得 4 格挡，热出再打 4。|首段伤害 7 → 10。|enemy|
+ C01|冷面开张|1|攻击|冷藏|造成 7 伤害。冷出给予目标 1 层虚弱。|伤害 7 → 10。|enemy|
+-C02|十二倍蒜香|1|攻击|热端|造成 7 伤害。热出多打 11。|基础伤害 7 → 10。|enemy|
+-C03|大火收汁|1|攻击|热端|造成 7 伤害。热出时抽 1 张，本回合下一张热出的攻击首段多打 8。|伤害 7 → 10。|enemy|
++C02|十二倍蒜香|1|攻击|热端|造成 7 伤害。热出多打 5。|基础伤害 7 → 10。|enemy|
++C03|大火收汁|1|攻击|热端|造成 7 伤害。热出时，本回合下一张热出的攻击首段多打 5。|伤害 7 → 10。|enemy|
+ C04|碎冰锥|0|攻击|冷藏|造成 3 伤害。若本回合已冷藏过牌，多打 4。|基础伤害 3 → 5。|enemy|
+ C05|冰火菠萝包|1|攻击|冷藏/热端|造成 7 伤害。冷出可冷藏 1 张，热出给予目标 1 层易伤。|伤害 7 → 10。|enemy|
+ C06|滋啦一声|1|攻击|温差|对所有敌人造成 5 伤害。本回合已出现温差时，多打 4。|基础伤害 5 → 8。|all|
+ C07|桃汁飞溅|1|攻击|热端/温差|造成 8 伤害。若本牌制造温差，抽 2 张。|伤害 8 → 11。|enemy|
+ C08|猫舌头|0|攻击|冷藏/温差|造成 4 伤害。冷出时交换余牌两端。|伤害 4 → 6。|enemy|
+-C09|铁板烧|2|攻击|热端|造成 13 伤害。此前本回合热出过牌时，再打 15。|首段伤害 13 → 18。|enemy|
++C09|铁板烧|2|攻击|热端|造成 13 伤害。此前本回合热出过牌时，再打 7。|首段伤害 13 → 18。|enemy|
+ C10|撒胡椒|1|攻击|通用|造成 4 伤害两次。|每段伤害 4 → 5。|enemy|
+ C11|恶魔切片|2|攻击|通用|对所有敌人造成 12 伤害。|伤害 12 → 16。|all|
+ C12|试味|1|攻击|冷藏/温差|造成 7 伤害。冷出时抽 1 张。|伤害 7 → 10。|enemy|
+@@ -18,7 +18,7 @@
+ C14|翻面加芝士|0|技能|热端/温差|获得 3 格挡。反转剩余手牌的次序。|格挡 3 → 5。|self|
+ C15|半糖半冰|1|技能|冷藏/温差|获得 7 格挡。交换两端的手牌。|格挡 7 → 10。|self|
+ C16|保鲜膜|1|技能|冷藏|获得 5 格挡，可冷藏 1 张。若实际冷藏了牌，抽 1 张。|格挡 5 → 8。|self|
+-C17|隔热垫|1|技能|热端|获得 6 格挡。热出时额外获得 5 格挡，抽 1 张。|基础格挡 6 → 9。|self|
++C17|隔热垫|1|技能|热端|获得 6 格挡。热出时额外获得 5 格挡。|基础格挡 6 → 9。|self|
+ C18|补货|1|技能|通用|抽 2 张。若从中间打出，再抽 1 张。|基础抽牌 2 → 3。|self|
+ C19|冰水浴|1|技能|冷藏/温差|获得 6 格挡。本回合已出现温差时，可冷藏 2 张。|格挡 6 → 9。|self|
+ C20|倒计时|0|技能|热端/温差|将最左边的手牌移到最右边。获得 2 格挡。|格挡 2 → 5。|self|
+@@ -26,7 +26,7 @@
+ U02|刨冰山|1|攻击|冷藏|造成 6 伤害。本回合每冷藏过一张不同的牌多打 3，最多加 9。|基础伤害 6 → 9。|enemy|
+ U03|炭烤双串|2|攻击|热端|造成 7 伤害两次。热出时再打一次。|每段伤害 7 → 9。|enemy|
+ U04|冷娇眼神|1|攻击|冷藏|造成 8 伤害。若本牌上回合被冷藏过，给予目标 2 层虚弱。|伤害 8 → 12。|enemy|
+-U05|炸蒜片|1|攻击|热端|对所有敌人造成 7 伤害。热出给予全体 2 层易伤。|伤害 7 → 10。|all|
++U05|炸蒜片|1|攻击|热端|对所有敌人造成 6 伤害。热出给予全体 1 层易伤。|伤害 6 → 9。|all|
+ U06|气泡反冲|0|攻击|温差|造成 4 伤害。若本牌制造温差，再打 7。|首段伤害 4 → 7。|enemy|
+ U07|复热|1|攻击|冷藏/热端|造成 8 伤害。若本牌上回合被冷藏过，多打 7。热出再多打 3。|基础伤害 8 → 11。|enemy|
+ U08|脆皮冰淇淋|2|攻击|冷藏/热端|造成 14 伤害。热出可冷藏 2 张，冷出再打 7。|首段伤害 14 → 19。|enemy|
+@@ -38,18 +38,18 @@
+ U14|急冻|0|技能|冷藏|可冷藏 1 张。若实际冷藏了牌，获得 4 格挡。|格挡 4 → 7。|self|
+ U15|冰柜门|2|技能|冷藏|获得 12 格挡。每张上回合冷藏后留下的牌再给 4 格挡，最多加 12。|基础格挡 12 → 17。|self|
+ U16|摇匀|1|技能|温差|抽 2 张，反转余牌。若本牌制造温差，获得 1 能量。|抽牌 2 → 3。|self|
+-U17|锅盖|1|技能|热端|获得 7 格挡。本回合每热出一次再得 4 格挡，最多加 12。|基础格挡 7 → 10。|self|
++U17|锅盖|1|技能|热端|获得 7 格挡。本回合每热出一次再得 3 格挡，最多加 9。|基础格挡 7 → 10。|self|
+ U18|拧开阀门|0|技能|热端/温差|抽 1 张。若本回合已出现温差，获得 1 能量。消耗。|抽牌 1 → 2。|self|exhaust
+ U19|冰火两重天|1|技能|冷藏/热端|冷出时抽 2 张，热出时可冷藏 2 张。随后获得 6 格挡。|格挡 6 → 9。|self|
+ U20|料理剪辑|1|技能|通用|抽 2 张。可将一张手牌移至任一端。|抽牌 2 → 3。|self|
+-U21|好辣！|1|技能|热端|给予全体敌人 2 层虚弱。热出时对全体造成 6 固定伤害。|虚弱 2 → 3。|all|
++U21|好辣！|1|技能|热端|给予全体敌人 1 层虚弱。热出时对全体造成 6 固定伤害。|虚弱 1 → 2。|all|
+ U22|降温|1|技能|冷藏/温差|获得 8 格挡。若本牌制造温差，抽 1 张并可冷藏 1 张。|格挡 8 → 12。|self|
+ U23|下厨预告|0|技能|冷藏/热端|下回合开始时获得 1 能量。可冷藏 1 张。消耗。|额外冷藏 1 张。|self|exhaust
+ U24|双手接盘|1|技能|温差|获得 7 格挡，交换余牌两端。本回合已出现温差时再获得 7 格挡。|基础格挡 7 → 10。|self|
+ U25|厨房灭火器|2|技能|通用|获得 15 格挡，给予所有敌人 1 层虚弱。|格挡 15 → 20。|all|
+ U26|出餐顺序|0|技能|通用|先将最右边的手牌移到最左，再抽 2 张。消耗。|抽牌 2 → 3。|self|exhaust
+ U27|冷柜照明|1|能力|冷藏|每回合首次冷藏时，获得 4 格挡。|格挡 4 → 6。|self|
+-U28|油锅起火|1|能力|热端|每回合第 2 次热出后，获得 4 格挡，对全体造成 7 固定伤害。|固定伤害 7 → 10。|self|
++U28|油锅起火|1|能力|热端|每回合第 2 次热出后，对全体造成 5 固定伤害。|固定伤害 5 → 8。|self|
+ U29|气泡溢出|1|能力|温差|每回合制造温差时，对全体造成 5 固定伤害。|固定伤害 5 → 8。|self|
+ U30|冷泡茶|1|能力|冷藏/温差|每回合首次冷出后，抽 1 张。|抽牌 1 → 2。|self|
+ U31|蒜香黄油|1|能力|热端|每回合首次热出后，接下来本回合第一张热出的攻击首段多打 5。|加成 5 → 8。|self|
+--- a/data/Komori.txt
++++ b/data/Komori.txt
+@@ -1,19 +1,19 @@
+ B01|打击|1|攻击|通用|造成 6 伤害。|伤害 6 → 9。|enemy|
+ B02|防御|1|技能|通用|获得 5 格挡。|格挡 5 → 8。|self|
+-B03|咬一小口|1|攻击|情绪|造成 8 伤害。|伤害 8 → 11。|enemy|
++B03|咬一小口|1|攻击|情绪|造成 7 伤害。|伤害 7 → 10。|enemy|
+ B04|拉上兜帽|1|技能|情绪|先回到古守，再获得 6 格挡。|格挡 6 → 9。|self|
+-C01|小森登场|1|攻击|情绪|先切到小森，再造成 8 伤害。|伤害 8 → 11。|enemy|
++C01|小森登场|1|攻击|情绪|先切到小森，再造成 6 伤害。|伤害 6 → 9。|enemy|
+ C02|企鹅滑行|0|攻击|企鹅|造成 4 伤害。若是企鹅，抽 1 张。同名牌每回合合计最多抽 2 张。|伤害 4 → 6。|enemy|
+ C03|肉肉上门|1|攻击|肉肉|造成 7 伤害。把一张《肉肉进攻》加入手牌。|伤害 7 → 10。|enemy|
+-C04|躲回家里|1|攻击|情绪|造成 8 伤害，再回到古守。|伤害 8 → 11。|enemy|
++C04|躲回家里|1|攻击|情绪|造成 6 伤害，再回到古守。|伤害 6 → 9。|enemy|
+ C05|换班|1|攻击|情绪/企鹅|造成 8 伤害。本回合切换过形态时，获得 1 点变身值。|伤害 8 → 11。|enemy|
+-C06|扇动翅膀|1|攻击|企鹅|对全体造成 7 伤害。若是企鹅，额外加 5。|基础伤害 7 → 10。|all|
++C06|扇动翅膀|1|攻击|企鹅|对全体造成 5 伤害。若是企鹅，额外加 3。|基础伤害 5 → 8。|all|
+ C07|磨牙|1|攻击|通用|造成 7 伤害，给予 1 层易伤。|易伤 1 → 2。|enemy|
+ C08|关上门|2|攻击|通用|造成 13 伤害，获得 7 格挡。|伤害 13 → 18。|enemy|
+ C09|夜班打卡|1|攻击|情绪|造成 7 伤害。本回合切换过形态时，抽 1 张。|伤害 7 → 10。|enemy|
+-C10|背后偷袭|1|攻击|肉肉/情绪|造成 7 伤害。本回合打出过肉肉牌时，额外加 8。|基础伤害 7 → 10。|enemy|
++C10|背后偷袭|1|攻击|肉肉/情绪|造成 7 伤害。本回合打出过肉肉牌时，额外加 5。|基础伤害 7 → 10。|enemy|
+ C11|打工鬼出勤|2|攻击|肉肉|对全体造成 9 伤害。将一张《肉肉掩护》加入手牌。|伤害 9 → 13。|all|
+-C12|冰上冲刺|1|攻击|企鹅/情绪|造成 6 伤害。每点变身值额外加 2，企鹅时按 5 点算。|基础伤害 6 → 9。|enemy|
++C12|冰上冲刺|1|攻击|企鹅/情绪|造成 6 伤害。每点变身值额外加 1，企鹅时按 5 点算。|基础伤害 6 → 9。|enemy|
+ C13|回家休息|1|技能|情绪|先回到古守，抽 1 张，获得 4 格挡。|抽牌 1 → 2。|self|
+ C14|猜动作|1|技能|企鹅|获得 5 格挡和 2 点变身值。|格挡 5 → 8。|self|
+ C15|召集肉肉|0|技能|肉肉|指挥 1 张。|指挥 1 → 2。|self|
+--- a/data/Nano.txt
++++ b/data/Nano.txt
+@@ -3,21 +3,21 @@
+ B03|理顺金发|1|技能|养蝠/离场|获得 3 格挡，牵丝 3。|牵丝 3 → 5。|self|
+ B04|听我指挥|1|攻击|合奏|造成 5 伤害。蝠击 3，合奏时改为蝠击 5。|自身伤害 5 → 8。|enemy|
+ C01|低音重锤|1|攻击|养蝠|造成 5 伤害，加上后蝠当前生命。|基础伤害 5 → 8。|enemy|
+-C02|空拍|1|攻击|离场|造成 8 伤害。本轮有蝠离场时，再蝠击 8。若场上没有蝠，改为自己再打 8。|首段伤害 8 → 11。|enemy|
++C02|空拍|1|攻击|离场|造成 8 伤害。本轮有蝠离场时，再造成 7 伤害。|首段伤害 8 → 11。|enemy|
+ C03|黑键|0|攻击|合奏|造成 3 伤害。若上张是技能，蝠击 3。|自身伤害 3 → 5。|enemy|
+ C04|小小吸血姬|1|攻击|养蝠|造成 8 伤害。若目标因此失去生命，牵丝 2。|牵丝 2 → 4。|enemy|
+ C05|交叉飞行|1|攻击|养蝠/合奏|造成 7 伤害。合奏时蝠击 4，可在蝠击前换位。|自身伤害 7 → 10。|enemy|
+ C06|俯冲谢幕|2|攻击|养蝠/离场|可让一只蝠离场。造成 13 伤害，若有蝠因此离场，加上它离场前的生命。|基础伤害 13 → 18。|enemy|
+-C07|归巢|1|攻击|离场/合奏|造成 8 伤害。若有空位，召回一只 4 血蝠。|伤害 8 → 11。|enemy|
+-C08|齐唱|1|攻击|合奏|对所有敌人造成 7 伤害。合奏时对每个敌人蝠击 6。|群体伤害 7 → 10。|all|
+-C09|八分音符|1|攻击|合奏|造成 4 伤害两次。若上张是技能，抽 1 张并蝠击 4。|每段伤害 4 → 5。|enemy|
++C07|归巢|1|攻击|离场/合奏|造成 7 伤害。若有空位，召回一只 2 血蝠。|伤害 7 → 10。|enemy|
++C08|齐唱|1|攻击|合奏|对所有敌人造成 4 伤害。合奏时对每个敌人蝠击 3。|群体伤害 4 → 6。|all|
++C09|八分音符|1|攻击|合奏|造成 4 伤害两次。若上张是技能，抽 1 张。|每段伤害 4 → 5。|enemy|
+ C10|土豆滚落|2|攻击|通用|对所有敌人造成 12 伤害。|伤害 12 → 16。|all|
+ C11|露出尖牙|1|攻击|通用|造成 7 伤害，给予 1 层易伤。|易伤 1 → 2。|enemy|
+ C12|压低声线|2|攻击|通用|造成 13 伤害，给予 2 层虚弱。|伤害 13 → 18。|enemy|
+ C13|番茄点心|1|技能|养蝠|牵丝 5。若给后蝠，额外获得 3 格挡。|牵丝 5 → 7。|self|
+ C14|松手！|0|技能|离场|须有蝠。让一只蝠离场，抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+ C15|白键|1|技能|合奏|获得 6 格挡。若上张是攻击，抽 1 张。|格挡 6 → 9。|self|
+-C16|再开一会儿|1|技能|离场/合奏|获得 7 格挡。若有空位，召回一只 3 血蝠。若因此凑齐双蝠，抽 1 张。|格挡 7 → 10。|self|
++C16|再开一会儿|1|技能|离场/合奏|获得 5 格挡。若有空位，召回一只 3 血蝠。若因此凑齐双蝠，抽 1 张。|格挡 5 → 8。|self|
+ C17|护住发梢|1|技能|养蝠/合奏|获得 6 格挡。合奏时，两只蝠各回复 2 生命。|每只回复 2 → 3。|self|
+ C18|替补上场|1|技能|养蝠/离场|获得 7 格挡。本轮有蝠离场时，牵丝 4。|格挡 7 → 10。|self|
+ C19|翻乐谱|1|技能|通用|抽 3 张，弃 1 张手牌。|抽牌 3 → 4。|self|
+@@ -41,21 +41,21 @@
+ U17|回到台前|0|技能|离场/合奏|若本轮有蝠离场，牵丝 3。抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+ U18|独奏时间|1|技能|养蝠/离场|获得 9 格挡。合奏时可让一只蝠离场，原同伴回复等同于它离场前生命的数值。|格挡 9 → 13。|self|
+ U19|番茄寿司|2|技能|养蝠|两个位置各牵丝 6。空位也会补上。|每位牵丝 6 → 8。|self|
+-U20|加演一曲|1|技能|离场|获得 1 能量。若本轮有蝠离场，再获得 1 能量并抽 2 张。消耗。|费用 1 → 0。|self|exhaust
++U20|加演一曲|1|技能|离场|获得 1 能量。若本轮有蝠离场，再获得 1 能量并抽 1 张。消耗。|费用 1 → 0。|self|exhaust
+ U21|和弦显示|1|技能|合奏|看抽牌堆顶 4 张，可取其中一张攻击入手。其余按自选顺序放回。|费用 1 → 0。|self|
+ U22|慢半拍|0|技能|合奏|保留一张其他手牌。若上张是攻击，获得 5 格挡。|可保留的牌数 1 → 2。|self|
+ U23|清唱|1|技能|通用|本回合每再打出一张牌，获得 2 格挡。|每张格挡 2 → 3。|self|
+ U24|不可以喊出声|1|技能|通用|给予所有敌人 1 层虚弱。若本回合尚未打出攻击，获得 6 格挡。|虚弱 1 → 2。|all|
+ U25|调音|1|技能|通用|抽 2 张。可消耗一张其他手牌。|抽牌 2 → 3。|self|
+ U26|长休止|2|技能|通用|获得 12 格挡。下回合开始时再获得 8 格挡。|当前格挡 12 → 16。|self|
+-U27|返场券|1|能力|离场|每轮第一只蝠离场时，对所有敌人造成 8 固定伤害。|固定伤害 8 → 11。|self|
++U27|返场券|1|能力|离场|每轮第一只蝠离场时，对所有敌人造成 6 固定伤害。|固定伤害 6 → 9。|self|
+ U28|踏下延音|1|能力|合奏|每回合前两次在合奏时交替，各对全体造成 3 固定伤害。|固定伤害 3 → 4。|self|
+ U29|夜半旋律|1|能力|养蝠/合奏|每回合前两次交替时，生命最低的在场蝠回复 2 生命。|每次回复 2 → 3。|self|
+ U30|蝠翼回声|1|能力|养蝠|每次蝠击的固定伤害增加 2。|加成 2 → 3。|self|
+ U31|临时替补|1|能力|离场/合奏|每轮第一只蝠离场后，立即在空位召回一只 1 血蝠。|召回生命 1 → 3。|self|
+ U32|余音|1|能力|养蝠/离场|每轮首次有蝠离场时，获得 4 格挡。若它离场前至少有 6 血，格挡翻倍。|基础格挡 4 → 6。|self|
+ U33|节拍练习|1|能力|合奏|每回合第 2 次交替后，抽 1 张。|抽牌 1 → 2。|self|
+-U34|躲进长发|1|能力|养蝠|回合结束时，若后蝠至少有 6 血，获得 8 格挡。|格挡 8 → 11。|self|
++U34|躲进长发|1|能力|养蝠|回合结束时，若后蝠至少有 6 血，获得 5 格挡。|格挡 5 → 7。|self|
+ U35|即兴伴奏|1|能力|通用|每回合开始时抽 1 张，然后弃 1 张。|费用 1 → 0。|self|
+ R01|Nano Punch|2|攻击|养蝠|造成 12 伤害，再按场上蝠的最高当前生命蝠击两次。|自身伤害 12 → 16。|enemy|
+ R02|四手联弹|2|攻击|合奏|对全体造成 11 伤害。合奏时再对每名敌人蝠击 6。|自身群伤 11 → 15。|all|
+--- a/data/Oto.txt
++++ b/data/Oto.txt
+@@ -1,17 +1,17 @@
+ B01|打击|1|攻击|通用|造成 6 伤害。|伤害 6 → 9。|enemy|
+ B02|防御|1|技能|通用|获得 5 格挡。|格挡 5 → 8。|self|
+ B03|龙瞳估价|1|攻击|存钱/花钱|造成 6 伤害，每枚亮鳞多打 1。加购 4 金，获得 4 格挡。|基础伤害 6 → 9。|enemy|
+-B04|第一桶金|1|技能|物理|获得 7 格挡。将一张《龙爪》加入手牌。|格挡 7 → 10。|self|
++B04|第一桶金|1|技能|物理|获得 6 格挡。将一张《龙爪》加入手牌。|格挡 6 → 9。|self|
+ C01|守财龙尾|1|攻击|存钱|造成 7 伤害。至少 2 鳞时多打 4。|基础伤害 7 → 10。|enemy|
+-C02|水枪劫案|1|攻击|花钱|造成 8 伤害。加购 8 金，再打 17。|首段伤害 8 → 11。|enemy|
++C02|水枪劫案|1|攻击|花钱|造成 8 伤害。加购 8 金，再打 12。|首段伤害 8 → 11。|enemy|
+ C03|龙爪|0|攻击|物理|造成 3 伤害。打出后，本场所有《龙爪》伤害增加 2。|基础伤害 3 → 5。|enemy|
+ C04|钱袋砸击|2|攻击|存钱|造成 12 伤害，每枚亮鳞多打 2。|基础伤害 12 → 17。|enemy|
+ C05|零钱|0|攻击|存钱/物理|造成 4 伤害。至少 3 鳞时多打 3。|基础伤害 4 → 6。|enemy|
+ C06|龙宫守卫|1|攻击|存钱/物理|造成 7 伤害。至少 2 鳞时，本场所有《龙爪》伤害增加 1。|伤害 7 → 11。|enemy|
+ C07|金瞳突刺|0|攻击|物理|造成 3 伤害。若本回合此前打过其他零费攻击，本次伤害翻倍。|基础伤害 3 → 5。|enemy|
+ C08|开张大吉|1|攻击|花钱|造成 7 伤害。加购 4 金，给予目标 2 层易伤。|伤害 7 → 10。|enemy|
+-C09|零钱找回|0|攻击|花钱/物理|造成 3 伤害。若本回合已成交过，多打 7。|基础伤害 3 → 6。|enemy|
+-C10|全场特卖|1|攻击|花钱|对全体造成 6 伤害。加购 8 金，再对全体打 9。|首段伤害 6 → 9。|all|
++C09|零钱找回|0|攻击|花钱/物理|造成 3 伤害。若本回合已成交过，多打 4。|基础伤害 3 → 6。|enemy|
++C10|全场特卖|1|攻击|花钱|对全体造成 6 伤害。加购 8 金，再对全体打 6。|首段伤害 6 → 9。|all|
+ C11|双马尾抽打|1|攻击|通用|造成 4 伤害两次。|每段伤害 4 → 5。|enemy|
+ C12|龙息|2|攻击|通用|对所有敌人造成 12 伤害。|伤害 12 → 16。|all|
+ C13|银鳞护身|1|技能|存钱|获得 5 格挡，每枚亮鳞多得 1。|基础格挡 5 → 8。|self|
+@@ -51,11 +51,11 @@
+ U27|不动本金|1|能力|存钱|回合结束时，若本回合没有成交，获得等于亮鳞数的格挡，最多 4。|格挡上限 4 → 6。|self|
+ U28|高速龙言|1|能力|花钱|每回合前两次成交后，对生命最高的敌人造成 4 固定伤害。|固定伤害 4 → 6。|self|
+ U29|每日磨爪|1|能力|物理|每回合开始时，本场所有《龙爪》伤害增加 1。|费用 1 → 0。|self|
+-U30|金库保险|1|能力|存钱|打出时若至少 4 鳞，此后每回合开始获得 3 格挡。|格挡 3 → 5。|self|
++U30|金库保险|1|能力|存钱|若至少 3 鳞，每回合开始获得 4 格挡。|格挡 4 → 6。|self|
+ U31|现金回馈|1|能力|花钱/物理|每回合首次成交后，将一张《龙爪》加入手牌。|改为升级版《龙爪》。|self|
+ U32|客户名单|1|能力|花钱|每回合首次成交后，抽 1 张。|抽牌 1 → 2。|self|
+ U33|龙翼护体|1|能力|物理|每回合打出前 3 张零费攻击时，各获得 2 格挡。|格挡 2 → 3。|self|
+-U34|鳞片反光|1|能力|存钱/物理|每回合打出第一张零费攻击时，获得等于使用本牌时亮鳞数的格挡，最多 4。|费用 1 → 0。|self|
++U34|鳞片反光|1|能力|存钱/物理|每回合打出第一张零费攻击时，获得等于亮鳞数的格挡。|费用 1 → 0。|self|
+ U35|龙爪连击|1|能力|物理|每回合打出第 3 张零费攻击后，抽 2 张。|抽牌 2 → 3。|self|
+ R01|五千兆的夙愿|2|攻击|存钱/物理|造成 13 伤害。每枚亮鳞多打 3。本回合此前每打出一张零费攻击再多打 3，最多再加 6。|基础伤害 13 → 18。|enemy|
+ R02|绿龙真身|2|攻击|花钱|对全体造成 14 伤害。加购 12 金，再对全体打 12。|首段伤害 14 → 19。|all|
+@@ -75,7 +75,7 @@
+ R16|海底宝库|1|技能|存钱/物理|抽 3 张。每有 2 鳞，获得 1 临时力量。消耗。|抽牌 3 → 5。|self|exhaust
+ R17|批量进货|1|技能|花钱|抽 3 张。本回合已成交至少 2 笔时，获得 2 能量。消耗。|抽牌 3 → 5。|self|exhaust
+ R18|龙宫落成|1|能力|花钱|此后每累计成交 3 笔，获得 1 力量和 1 敏捷。每战最多落成 3 次。|力量 1 → 2。|self|
+-R19|龙鳞甲|2|能力|存钱|按打出时的亮鳞数结算。每有 3 鳞获得 1 敏捷，每枚亮鳞在此后每回合开始时提供 1 格挡。|费用 2 → 1。|self|
++R19|龙鳞甲|2|能力|存钱|打出时每有 2 鳞获得 1 敏捷。每回合开始时，每枚亮鳞提供 1 格挡。|费用 2 → 1。|self|
+ R20|会员专享|2|能力|花钱|每回合首次成交后，获得 1 能量。|费用 2 → 1。|self|
+ R21|伸爪练习|2|能力|物理|每回合开始时，将一张《龙爪》加入手牌。|改为升级版《龙爪》。|self|
+ R22|闪亮龙瞳|1|能力|存钱/花钱|每回合首次成交后，按亮鳞数对全体造成等量固定伤害。|每枚亮鳞改为造成 2 固定伤害。|self|
+--- a/data/Rin.txt
++++ b/data/Rin.txt
+@@ -1,25 +1,25 @@
+ B01|打击|1|攻击|通用|造成 6 伤害。|伤害 6 → 9。|enemy|
+ B02|防御|1|技能|通用|获得 5 格挡。|格挡 5 → 8。|self|
+-B03|越塔|1|攻击|卖血连击/残血|付血 2，造成 12 伤害。|伤害 12 → 15。|enemy|
+-B04|天使落地|1|技能|卖血连击|获得 8 格挡。若本回合付过血，再抽 1 张。|格挡 8 → 11。|self|
++B03|越塔|1|攻击|卖血连击/残血|付血 3，造成 10 伤害。|伤害 10 → 14。|enemy|
++B04|天使落地|1|技能|卖血连击|获得 6 格挡。若本回合付过血，再抽 1 张。|格挡 6 → 9。|self|
+ C01|喷宫喷|1|攻击|卖血连击|造成 3 伤害 3 次。|每段伤害 3 → 4。|enemy|
+-C02|最后一发|1|攻击|残血|造成 10 伤害。在险线内，额外造成 12 伤害。|基础伤害 10 → 13。|enemy|
+-C03|贴身补给|1|攻击|回血追击|造成 8 伤害。若本回合已回复生命，再造成 7 伤害两次。|首段伤害 8 → 11。|enemy|
+-C04|双枪|1|攻击|卖血连击/残血|造成 5 伤害 2 次。在险线内，多打 2 次。|每段伤害 5 → 6。|enemy|
++C02|最后一发|1|攻击|残血|造成 8 伤害。在险线内，本段伤害加 8。|基础伤害 8 → 11。|enemy|
++C03|贴身补给|1|攻击|回血追击|造成 8 伤害。若本回合已回复生命，再造成 6 伤害。|首段伤害 8 → 11。|enemy|
++C04|双枪|1|攻击|卖血连击/残血|造成 4 伤害 2 次。在险线内，多打 1 次。|每段伤害 4 → 5。|enemy|
+ C05|压枪|1|攻击|卖血连击|付血 2，造成 6 伤害 2 次。|每段伤害 6 → 8。|enemy|
+ C06|顶着打|0|攻击|卖血连击/残血|付血 2，造成 7 伤害。|伤害 7 → 10。|enemy|
+-C07|拉开距离|1|攻击|残血|造成 8 伤害，获得 5 格挡。在险线内再获得 5 格挡，并给予目标 1 层易伤。|伤害 8 → 11。|enemy|
+-C08|折返射击|1|攻击|回血追击/卖血连击|造成 4 伤害 2 次。若本回合已回复生命，再抽 2 张。|每段伤害 4 → 6。|enemy|
++C07|拉开距离|1|攻击|残血|造成 6 伤害，获得 4 格挡。在险线内再获得 4 格挡。|伤害 6 → 9。|enemy|
++C08|折返射击|1|攻击|回血追击/卖血连击|造成 3 伤害 2 次。若本回合已回复生命，再抽 1 张。|每段伤害 3 → 5。|enemy|
+ C09|排成一排|1|攻击|通用|对全体造成 6 伤害。|伤害 6 → 9。|all|
+ C10|照明弹|1|攻击|通用|造成 6 伤害，给予目标 1 层易伤。|易伤 1 → 2。|enemy|
+ C11|破门|2|攻击|卖血连击|造成 13 伤害。若本回合付过血，再造成 6 伤害。|首段伤害 13 → 18。|enemy|
+-C12|急救演练|1|攻击|回血追击|造成 9 伤害，回复 3 生命。若因此实际回血，再打 6。抽 1 张。消耗。|首段伤害 9 → 13。|enemy|exhaust
++C12|急救演练|1|攻击|回血追击|造成 8 伤害，回复 2 生命。消耗。|伤害 8 → 12。|enemy|exhaust
+ C13|抢身位|0|技能|卖血连击/残血|付血 3，获得 1 能量，抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+ C14|别怂|0|技能|残血|抽 1 张。在险线内，再抽 1 张。消耗。|额外抽牌 1 → 2。|self|exhaust
+-C15|葡萄汁|0|技能|回血追击|回复 3 生命，抽 1 张。消耗。|回复 3 → 4。|self|exhaust
++C15|葡萄汁|0|技能|回血追击|回复 3 生命。消耗。|回复 3 → 4。|self|exhaust
+ C16|交叉掩护|1|技能|卖血连击|获得 6 格挡。本回合付过血时，额外获得 5 格挡。|基础格挡 6 → 9。|self|
+-C17|伏低|1|技能|残血|获得 7 格挡。在险线内，给予全体 2 层虚弱。|格挡 7 → 10。|all|
+-C18|裹好毛毯|1|技能|回血追击|获得 9 格挡。本回合已回复生命时，抽 2 张。|格挡 9 → 12。|self|
++C17|伏低|1|技能|残血|获得 7 格挡。在险线内，给予全体 1 层虚弱。|格挡 7 → 10。|all|
++C18|裹好毛毯|1|技能|回血追击|获得 7 格挡。本回合已回复生命时，抽 1 张。|格挡 7 → 10。|self|
+ C19|换弹|1|技能|通用|抽 2 张，获得 3 格挡。|格挡 3 → 6。|self|
+ C20|提前转点|1|技能|通用|获得 9 格挡。|格挡 9 → 12。|self|
+ U01|叉出去|1|攻击|卖血连击|对全体造成 4 伤害 2 次。若本回合付过血，给予全体 1 层虚弱。|每段伤害 4 → 5。|all|
+@@ -27,18 +27,18 @@
+ U03|穿过光环|1|攻击|卖血连击/回血追击|付血 2，造成 4 伤害 3 次。|每段伤害 4 → 5。|enemy|
+ U04|双环齐射|2|攻击|回血追击/卖血连击|造成 4 伤害 4 次。本回合每回复一次生命再打 1 次，最多多打 2 次。|每段伤害 4 → 5。|enemy|
+ U05|孤身入场|2|攻击|卖血连击/残血|付血 4，对全体造成 14 伤害。在险线内，给予全体 2 层易伤。|伤害 14 → 19。|all|
+-U06|丝血逃生|1|攻击|残血/回血追击|造成 9 伤害。在险线内，回复 5 生命并再打 7。消耗。|首段伤害 9 → 14。|enemy|exhaust
++U06|丝血逃生|1|攻击|残血/回血追击|造成 9 伤害。在险线内，回复 5 生命。消耗。|伤害 9 → 14。|enemy|exhaust
+ U07|补刀|0|攻击|卖血连击|造成 3 伤害。本回合付过血时，再造成 3 伤害。|每段伤害 3 → 5。|enemy|
+ U08|火力压制|2|攻击|通用|对全体造成 6 伤害 2 次，获得 6 格挡。|格挡 6 → 11。|all|
+ U09|下半场|1|攻击|残血|造成 8 伤害。在险线内，抽 2 张。|伤害 8 → 12。|enemy|
+-U10|火线救援|1|攻击|回血追击|对全体造成 6 伤害 2 次，回复 4 生命。消耗。|每段伤害 6 → 8。|all|exhaust
+-U11|掩体后偷枪|1|攻击|回血追击/残血|造成 10 伤害。在险线内或本回合已回复生命时，获得 10 格挡。若本回合已回复生命，再打 5。|首段伤害 10 → 14。|enemy|
++U10|火线救援|1|攻击|回血追击|对全体造成 7 伤害，回复 3 生命。消耗。|伤害 7 → 11。|all|exhaust
++U11|掩体后偷枪|1|攻击|回血追击/残血|造成 9 伤害。在险线内或本回合已回复生命时，获得 7 格挡。|伤害 9 → 13。|enemy|
+ U12|开路|1|攻击|卖血连击|付血 2，给予目标 1 层易伤，再造成 4 伤害 2 次。|易伤 1 → 2。|enemy|
+-U13|天使之涎|1|技能|回血追击|获得 9 格挡。接下来三个回合开始时各回复 2 生命。消耗。|格挡 9 → 12。|self|exhaust
++U13|天使之涎|1|技能|回血追击|获得 6 格挡。接下来两个回合开始时各回复 2 生命。消耗。|格挡 6 → 9。|self|exhaust
+ U14|分秒必争|0|技能|卖血连击|付血 2，获得 8 格挡。|格挡 8 → 12。|self|
+ U15|硬闯|1|技能|卖血连击/残血|付血 3，抽 3 张。在险线内，获得 1 能量。消耗。|抽牌 3 → 4。|self|exhaust
+ U16|最后一道掩体|2|技能|残血|获得 15 格挡。在险线内，额外获得 9 格挡。|基础格挡 15 → 20。|self|
+-U17|干杯|0|技能|回血追击|回复 2 生命。若因此实际回血，获得 2 临时力量。抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
++U17|干杯|0|技能|回血追击|回复 2 生命，抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+ U18|稳住准星|1|技能|卖血连击|获得 2 临时力量。若本回合付过血，抽 1 张。|临时力量 2 → 3。|self|
+ U19|绷带|1|技能|回血追击/残血|获得 8 格挡。在险线内，回复 4 生命。消耗。|格挡 8 → 13。|self|exhaust
+ U20|一线生机|0|技能|残血|获得 4 格挡。在险线内，获得 1 能量。消耗。|格挡 4 → 8。|self|exhaust
+@@ -59,7 +59,7 @@
+ U35|单排上分|1|能力|卖血连击/残血|每回合首次付血后，若在险线内，抽 1 张。|抽牌 1 → 2。|self|
+ R01|零换一|2|攻击|残血|造成 16 伤害。每缺少 4 生命再加 2，最多加 24。|基础伤害 16 → 21。|enemy|
+ R02|星沙杯冠军|2|攻击|卖血连击|付血 4，造成 4 伤害 6 次。|每段伤害 4 → 5。|enemy|
+-R03|满场欢呼|2|攻击|回血追击|对全体造成 12 伤害。本场战斗每实际回复 1 生命，额外加 2，最多加 32。|基础伤害 12 → 18。|all|
++R03|满场欢呼|2|攻击|回血追击|对全体造成 12 伤害。本场战斗每实际回复 1 生命，额外加 1，最多加 16。|基础伤害 12 → 18。|all|
+ R04|天降正义|1|攻击|残血/回血追击|造成 12 伤害。在险线内，额外造成 12 伤害并回复 6 生命。消耗。|首段伤害 12 → 18。|enemy|exhaust
+ R05|绝地翻盘|1|攻击|卖血连击/残血|付血 3。造成 4 伤害 3 次。在险线内再打 2 次。消耗。|每段伤害 4 → 6。|enemy|exhaust
+ R06|双环相交|1|攻击|卖血连击/回血追击|造成 8 伤害。本回合付过血，追加 8 伤害。本回合回复过生命，再追加 8 伤害。|每段伤害 8 → 10。|enemy|
+@@ -75,7 +75,7 @@
+ R16|胜负手|1|技能|通用|抽 4 张，获得 8 格挡。消耗。|格挡 8 → 14。|self|exhaust
+ R17|冠军的钥匙|0|技能|卖血连击/回血追击|光环剩余治疗增加 4。抽 1 张。消耗。|储量增加 4 → 6。|self|exhaust
+ R18|星沙杯决赛|1|能力|卖血连击|每回合第一次付血后，本回合获得 2 临时力量。|临时力量 2 → 3。|self|
+-R19|重返赛场|1|能力|回血追击|每个玩家回合前两次实际回复生命时，对生命最低的敌人造成 9 固定伤害。|固定伤害 9 → 12。|self|
++R19|重返赛场|1|能力|回血追击|每个玩家回合前两次实际回复生命时，对生命最低的敌人造成 6 固定伤害。|固定伤害 6 → 9。|self|
+ R20|背靠水晶|2|能力|残血|每回合开始时，若在险线内，获得 2 力量。|费用 2 → 1。|self|
+ R21|连杀播报|2|能力|卖血连击|每回合第 6 段攻击结算后，获得 1 能量并抽 2 张。|费用 2 → 1。|self|
+ R22|天使归来|2|能力|残血/回血追击|每回合首次从险线内回复至险线外时，获得 1 能量和 10 格挡。|费用 2 → 1。|self|
+--- a/data/Shiori.txt
++++ b/data/Shiori.txt
+@@ -1,37 +1,37 @@
+ B01|打击|1|攻击|通用|造成 6 伤害。|伤害 6 → 9。|enemy|
+ B02|防御|1|技能|通用|获得 5 格挡。|格挡 5 → 8。|self|
+ B03|晚安|1|技能|催眠|获得 6 格挡。可清空困意，让一名敌人入眠。|格挡 6 → 9。|enemy|
+-B04|枕头重击|1|攻击|物理|造成 8 伤害。可清空困意，每层额外打 2。|基础伤害 8 → 11。|enemy|
+-C01|梦中低语|1|攻击|催眠|造成 9 伤害。对入眠目标额外打 14，不会吵醒它。|基础伤害 9 → 12。|enemy|
+-C02|助眠抱枕|1|攻击|物理/持续|造成 8 伤害，获得 2 层困意。|伤害 8 → 11。|enemy|
+-C03|熟睡|1|攻击|持续|造成 6 伤害。每有 1 层困意，额外打 1，保留困意。|基础伤害 6 → 9。|enemy|
+-C04|捏捏耳朵|0|攻击|催眠/物理|造成 3 伤害。若目标入眠，改为打 2 次，并获得 2 层困意。|每段伤害 3 → 6。|enemy|
++B04|枕头重击|1|攻击|物理|造成 6 伤害。可清空困意，每层额外打 2。|基础伤害 6 → 9。|enemy|
++C01|梦中低语|1|攻击|催眠|造成 7 伤害。对入眠目标额外打 10，不会吵醒它。|基础伤害 7 → 10。|enemy|
++C02|助眠抱枕|1|攻击|物理/持续|造成 8 伤害，获得 1 层困意。|伤害 8 → 11。|enemy|
++C03|熟睡|1|攻击|持续|造成 6 伤害。每有 2 层困意，额外打 1，保留困意。|基础伤害 6 → 9。|enemy|
++C04|捏捏耳朵|0|攻击|催眠/物理|造成 3 伤害。若目标入眠，获得 2 层困意。|伤害 3 → 6。|enemy|
+ C05|羽毛拂面|1|攻击|催眠/持续|对全体造成 5 伤害。若攻击前有敌人入眠，获得 6 格挡。|群体伤害 5 → 8。|all|
+-C06|高空扣球|2|攻击|物理|造成 15 伤害。可清空困意，每层额外打 3，并获得 7 格挡。|基础伤害 15 → 20。|enemy|
++C06|高空扣球|2|攻击|物理|造成 13 伤害。可清空困意，每层额外打 2，并获得 7 格挡。|基础伤害 13 → 18。|enemy|
+ C07|翻个身|1|攻击|催眠/物理|造成 7 伤害。本回合清空过困意时，抽 2 张。|伤害 7 → 10。|enemy|
+ C08|熄灯|1|攻击|催眠|造成 5 伤害，给予 1 层虚弱。若目标已入眠，获得 3 层困意。|虚弱 1 → 2。|enemy|
+ C09|双耳交替|1|攻击|持续|造成 3 伤害两次。至少 8 层困意时再打一次。|每次伤害 3 → 4。|enemy|
+ C10|早安闹钟|1|攻击|物理/持续|造成 6 伤害。困意不足 6 层时获得 3 层，否则抽 1 张。|伤害 6 → 9。|enemy|
+-C11|拍枕头|0|攻击|物理|造成 3 伤害。可清空困意，每层额外打 2。|基础伤害 3 → 6。|enemy|
+-C12|轻拍后背|1|技能|催眠/持续|获得 7 格挡和 3 层困意。|格挡 7 → 10。|self|
++C11|拍枕头|0|攻击|物理|造成 3 伤害。可清空困意，每层额外打 1。|基础伤害 3 → 6。|enemy|
++C12|轻拍后背|1|技能|催眠/持续|获得 5 格挡和 2 层困意。|格挡 5 → 8。|self|
+ C13|耳边轻语|0|技能|催眠/物理|获得 3 层困意。消耗。|困意 3 → 5 层。|self|exhaust
+ C14|放轻声音|1|技能|持续|获得 6 格挡。至少 6 层困意时抽 1 张。|格挡 6 → 9。|self|
+ C15|留一盏灯|1|技能|催眠/物理|获得 6 格挡。本回合清空过困意时，再获得 3 层困意。|格挡 6 → 10。|self|
+-C16|安静一点|1|技能|催眠|获得 3 层困意。可清空困意，让一名敌人入眠。抽 1 张。|困意 3 → 5 层。|enemy|
++C16|安静一点|1|技能|催眠|获得 2 层困意。可清空困意，让一名敌人入眠。|困意 2 → 4 层。|enemy|
+ C17|羊毛被|1|技能|持续|获得 4 格挡。每有 2 层困意，再得 1 格挡。|基础格挡 4 → 7。|self|
+ C18|数羊|1|技能|物理/持续|抽 2 张，获得 1 层困意。|困意 1 → 3 层。|self|
+-C19|晚间点心|0|技能|持续|获得 4 格挡。困意不足 6 层时，额外获得 1 层困意。|格挡 4 → 6。|self|
++C19|晚间点心|0|技能|持续|获得 3 格挡。困意不足 6 层时，额外获得 1 层困意。|格挡 3 → 5。|self|
+ C20|听故事|1|技能|催眠|获得 7 格挡。若有敌人入眠，抽 2 张。|格挡 7 → 10。|self|
+-U01|物理入眠|2|攻击|物理|造成 12 伤害。可清空困意，每层额外打 4。|基础伤害 12 → 16。|enemy|
++U01|物理入眠|2|攻击|物理|造成 12 伤害。可清空困意，每层额外打 3。|基础伤害 12 → 16。|enemy|
+ U02|天使扣杀|1|攻击|物理|造成 9 伤害。本回合清空过困意时，再加最近一次清空的层数。|基础伤害 9 → 12。|enemy|
+-U03|小声叫醒|1|攻击|催眠/持续|造成 8 伤害。对入眠目标多打 8，再加当前困意层数。|基础伤害 8 → 12。|enemy|
++U03|小声叫醒|1|攻击|催眠/持续|造成 8 伤害。对入眠目标，额外打当前困意层数的两倍。|基础伤害 8 → 12。|enemy|
+ U04|高难度深蹲|2|攻击|物理/持续|造成 15 伤害，获得 4 层困意。达到 12 层时，获得 1 能量。|伤害 15 → 20。|enemy|
+ U05|录音棚回声|1|攻击|催眠|对全体造成 6 伤害。场上每有一名入眠敌人，再对全体打一次。|每次伤害 6 → 9。|all|
+ U06|脆响|0|攻击|持续|造成 4 伤害。至少 10 层困意时再打一次。|每次伤害 4 → 6。|enemy|
+ U07|关掉麦克风|1|攻击|物理|对全体造成 5 伤害。可清空困意，每层对全体多打 1。|基础伤害 5 → 8。|all|
+ U08|翻页声|1|攻击|催眠/持续|造成 7 伤害。若目标已入眠或困意满 12 层，抽 2 张。|伤害 7 → 11。|enemy|
+ U09|夜间训练|1|攻击|物理/持续|造成 7 伤害。获得 2 层困意，再获得等同于本次溢出层数三倍的格挡。|困意 2 → 4 层。|enemy|
+-U10|温柔一击|1|攻击|催眠/物理|造成 11 伤害。若目标未倒下，可清空困意让它入眠。|伤害 11 → 16。|enemy|
++U10|温柔一击|1|攻击|催眠/物理|造成 8 伤害。若目标未倒下，可清空困意让它入眠。|伤害 8 → 13。|enemy|
+ U11|低声倒数|1|攻击|催眠|造成 6 伤害。若目标已入眠，给予 2 层易伤。否则获得 3 层困意。|伤害 6 → 10。|enemy|
+ U12|蘑菇伞|1|攻击|物理/持续|造成 8 伤害。至少 6 层困意或本回合清空过时，获得 7 格挡。|伤害 8 → 11。|enemy|
+ U13|安眠曲|1|技能|催眠|清空困意，使一名敌人入眠。抽 1 张。困意不足或无可入眠目标时不能打出。|抽牌 1 → 2。|enemy|
+--- a/data/Uru.txt
++++ b/data/Uru.txt
+@@ -8,18 +8,18 @@
+ C04|偷瞄|0|攻击|自动|造成 3 伤害。宠物种类至少两种时，抽 1 张。同名牌的抽牌效果每回合最多触发 2 次。|伤害 3 → 5。|enemy|
+ C05|换人上场|1|攻击|轮换|造成 7 伤害。本回合已激发过时，再造成 6 伤害。|首段伤害 7 → 10。|enemy|
+ C06|飞扑|1|攻击|自动/蓄力|造成 6 伤害，令最右一只额外行动一次。|伤害 6 → 9。|enemy|
+-C07|被窝突袭|1|攻击|蓄力|造成 7 伤害，召唤 1 只蓄力型。|伤害 7 → 10。|enemy|
++C07|被窝突袭|1|攻击|蓄力|造成 4 伤害，召唤 1 只蓄力型。|伤害 4 → 7。|enemy|
+ C08|尾巴甩击|1|攻击|蓄力|造成 7 伤害，再加场上最高的蓄力型攻击力。|基础伤害 7 → 10。|enemy|
+ C09|小熊座|2|攻击|自动/轮换|造成 11 伤害，依次召唤 1 只护卫型和 1 只攻击型。|伤害 11 → 15。|enemy|
+-C10|拔线|0|攻击|轮换/蓄力|造成 6 伤害，激发最左一只，抽 1 张。|伤害 6 → 9。|enemy|
++C10|拔线|0|攻击|轮换/蓄力|造成 4 伤害，激发最左一只。|伤害 4 → 7。|enemy|
+ C11|扑空|1|攻击|轮换|造成 6 伤害。每有一个空位，额外打 3。|基础伤害 6 → 9。|enemy|
+ C12|排好队|1|技能|自动|获得 5 格挡。每有一只 MKK，再获得 2 格挡。|基础格挡 5 → 8。|self|
+-C13|紧急出击|0|技能|轮换|须有宠物。激发最左一只，获得 6 格挡。|格挡 6 → 9。|self|
++C13|紧急出击|0|技能|轮换|须有宠物。激发最左一只，获得 3 格挡。|格挡 3 → 5。|self|
+ C14|轮班|1|技能|轮换/自动|召唤 1 只攻击型，获得 4 格挡。|格挡 4 → 7。|self|
+ C15|叫醒毛绒绒|1|技能|蓄力|召唤 1 只蓄力型，获得 3 格挡。|格挡 3 → 6。|self|
+ C16|加餐|1|技能|自动/蓄力|令指定的一只额外行动一次，获得 5 格挡。|格挡 5 → 8。|self|
+ C17|星际快递|1|技能|轮换|抽 2 张。本回合已激发过时，再获得 5 格挡。|格挡 5 → 9。|self|
+-C18|盖毯子|1|技能|蓄力|获得 6 格挡。最左一只蓄力型的攻击力加 5。|格挡 6 → 9。|self|
++C18|盖毯子|1|技能|蓄力|获得 6 格挡。最左一只蓄力型的攻击力加 2。|格挡 6 → 9。|self|
+ C19|熊团子|0|技能|自动/轮换|召唤 1 只护卫型。消耗。|额外获得 4 格挡。|self|exhaust
+ C20|不许插队|1|技能|自动/蓄力|获得 7 格挡，将最左一只移到最右。|格挡 7 → 10。|self|
+ U01|集中火力|1|攻击|轮换/蓄力|造成 7 伤害，再激发指定的一只攻击该敌人。|伤害 7 → 10。|enemy|
+--- a/data/heroes.json
++++ b/data/heroes.json
+@@ -1,9 +1,9 @@
+ {
+- "Nano": ["椎名菜羽",66,"E4B84E","牵丝发箍","开战有两只 3 血蝠。前蝠挡刀，每回合可免费换位一次。回合开始缺蝠就补一只 2 血蝠。每回合首次交替，存活的蝠各加 1 血，有后蝠则按它的血量出击。第二幕起补 4 血蝠，交替改加 3 血，每次离场让本场蝠击再加 3。","B04"],
+- "Komori": ["古守血遊",72,"BBC8DF","双面名牌","古守的格挡牌多挡 2。小森的攻击首段加 4，受到的攻击伤害增加一半。每回合可免费切换一次，首次切换攒 1 点，满 5 点可变企鹅一回合。第二幕起，每回合第二次切换抽 1 张、回 1 能量，变企鹅获得 2 力量。","B03"],
+- "Rin": ["鈴宮鈴",80,"D84941","交叉的天使环","每战储存 6 治疗。每回合首次付血获得 1 力量。付血后当回合命中 3 段，取回 2 治疗，每回合一次，胜利回复余量。第二幕起，每回合首次实际回血获得 2 力量，半血及以下时专属攻击每段多打 5。","B03"],
+- "Aine": ["紫桃爱音",72,"B466BA","使徒的料理台","打出最左的牌获得 3 格挡，最右的牌造成 3 伤害，每端每回合各两次。每回合首次换边制造温差。第二幕起，以冷端完成温差获得 1 敏捷，热端获得 2 力量，每场每端各限 3 次。","B04"],
+- "Oto": ["乙女音",71,"D68A28","龙宫存折","胜利先收 6 金利息，余额每满 100 金再收 3 金。开战每 40 金亮 1 鳞，最多 6 鳞。第二幕起，每回合首次加购或零费攻击获得 1 力量，两者共用。每回合首笔加购另亮 1 鳞、挡 4、回 1 能量。","B03"],
+- "Uru": ["星熊uru",74,"42B898","MKK 宠物箱","开战有 3 个宠物位和 1 只攻击型 MKK。回合结束全员自动行动。满员再召唤，激发最左一只并送走。第二幕起，蓄力型行动时多挡 1，本场每激发 3 只，自动伤害加 1，激发伤害加 2。","B04"],
+- "Shiori": ["夢乃栞",70,"6677C9","助眠麦克风","每回合开始获得 3 层困意，上限 12。满 6 层可用牌清空。每回合首次清空回 1 能量。第二幕起，首次清空另抽 1 张，每层挡 1、对全体打 2。满层结束回合挡 12、打全体 12。入眠附加 3 易伤。","B03"]
++ "Nano":   ["椎名菜羽",66,"E4B84E","牵丝发箍","开战有两只 3 血蝠。前蝠挡刀，后蝠出击。每回合可免费换位一次，有空位时回合开始补一只 1 血蝠。","B04"],
++ "Komori": ["古守血遊",72,"BBC8DF","双面名牌","古守加格挡，小森增强攻击但也更易受伤。每回合可免费切换一次，首次切换攒 1 点。满 5 点可变企鹅一回合。","B03"],
++ "Rin":    ["鈴宮鈴",80,"D84941","交叉的天使环","每战储存 6 治疗。付血后攻击命中 3 段，提前回复 2，每回合限一次。胜利时回复余量。","B03"],
++ "Aine":   ["紫桃爱音",72,"B466BA","使徒的料理台","打出最左的牌获得 3 格挡，最右的牌造成 3 伤害，每端每回合各两次。首次换边制造温差。","B04"],
++ "Oto":    ["乙女音",71,"D68A28","龙宫存折","开战每 40 金亮 1 鳞，最多 6 鳞，本场花钱不会熄灭。胜利先收 6 金利息，余额每满 100 金再收 3 金。","B03"],
++ "Uru":    ["星熊uru",74,"42B898","MKK 宠物箱","开战有 3 个宠物位和 1 只攻击型 MKK。回合结束全员自动行动。满员时再召唤，激发并送走最左的 MKK。","B04"],
++ "Shiori": ["夢乃栞",70,"6677C9","助眠麦克风","回合开始获得 2 层困意，最多 12 层。攒够 6 层可用牌清空，让敌人跳过行动或一次打出高伤害。","B03"]
+ }
+--- a/tests/Cards/Kit.cs
++++ b/tests/Cards/Kit.cs
+@@ -69,7 +69,6 @@
+     protected Creature Highest => Enemies.MaxBy(e => e.CurrentHp)!;
+     protected Creature Aim => Target ?? Lowest;
+     public int Damage => Enemies.Sum(e => DummyHp - e.CurrentHp);
+-    public int EnemyPower(string name)=>Enemies[0].Powers.GetValueOrDefault(name);
+     public readonly List<CardModel> hand = [], deck = [], discard = [];
+     protected CardModel[] Hand => hand.ToArray();
+     protected CardModel[] Deck => deck.ToArray();
+@@ -84,7 +83,6 @@
+     protected int V(int a, int b) => Up ? b : a;
+     protected string Key(CardModel c) => c.Id;
+     protected int Index, HandSize;
+-    public bool Late {get;set;}
+     public bool EnhancedStarter {get;set;}
+     public int TurnNo, Gold = 99, MaxHP = 80;
+     public int Energy => Me.Energy;
+--- a/tests/Cards/Program.cs
++++ b/tests/Cards/Program.cs
+@@ -87,100 +87,8 @@
+                     }
+             Console.WriteLine($"{key} · {Rows.Count} × 2 × 3");
+             await Regression(make());
+-            await Growth(make());
+-            await Tuning(make());
+         }
+         Console.WriteLine($"通过 {total} 次单卡冒烟测试和 {checks} 项专项断言。");
+-    }
+-
+-    // These are isolated checks on the printed numbers. The engine tests
+-    // separately exercise the same interactions with the game's combat rules.
+-    static async Task Tuning(Kit k)
+-    {
+-        if(k is OtoKit) k.Gold=240;
+-        await k.Start();
+-        await k.Begin();
+-        switch(k)
+-        {
+-            case NanoKit:
+-                await k.Use("C14"); await k.Use("C16"); await k.Use("R02");
+-                Check(k.Damage==38 && k.Block==7 && k.Me.Draws==2,"归队后的合奏对两名敌人分别造成 21 和 17");
+-                await k.End();await k.Begin();
+-                int damage=k.Damage;
+-                await k.Use("C08");
+-                Check(k.Damage-damage==26,"双蝠齐唱对两个敌人各打 13");
+-                await k.Use("U27"); await k.Use("C14");
+-                Check(k.Damage-damage==42,"返场券在本轮首次离场时每人再打 8");
+-                await k.End();await k.Begin();
+-                Check(k.Status.Contains("后蝠 2 /"),"第一幕自动补一只 2 血蝠");
+-                break;
+-            case KomoriKit:
+-                await k.Use("C01");await k.Use("B04");await k.Use("R01");
+-                Check(k.Damage==30 && k.Block==8 && k.Buttons.Length>0,"两次牌面切换不消耗免费切换");
+-                break;
+-            case RinKit:
+-                k.Me.CurrentHp=79;
+-                await k.Use("C12");
+-                Check(k.Damage==15 && k.HP==80 && k.Me.Draws==1,"急救演练只回 1 点也能追打 6");
+-                await k.Use("C12");await k.Use("U17");
+-                Check(k.Damage==24 && k.Me.Draws==3 && !k.Me.Powers.ContainsKey("tempStr"),"满血仍抽牌，无追击和临时力量");
+-                await k.Use("R03");
+-                Check(k.Damage==52,"满场欢呼只计算实回的 1 点，不计算溢出");
+-                await k.Begin();
+-                k.Me.CurrentHp=40;
+-                await k.Use("C07"); await k.Use("C17");
+-                Check(k.EnemyPower("vulnerable")==1 && k.EnemyPower("weak")==2 && k.Block==17,
+-                    "险线内拉开距离和伏低都生效");
+-                await k.Use("U06"); await k.Use("U11"); await k.Use("U17");
+-                Check(k.Damage==91 && k.HP==47 && k.Block==27 && k.Me.Powers["tempStr"]==2,
+-                    "脱离险线后掩体按本回合实际回血结算");
+-                k.Me.CurrentHp=30;
+-                for(int i=0;i<3;i++)await k.Use("C15");
+-                await k.Use("R03");
+-                Check(k.Damage==179,"满场欢呼的额外伤害每名敌人至多 32");
+-                break;
+-            case AineKit:
+-                k.hand.Add(k.Card("B01"));
+-                await k.Use("C03",at:1); await k.Use("C17",at:1); await k.Use("C02",at:1);
+-                Check(k.Block==11 && k.Damage==39 && k.Me.Draws==2,
+-                    "从右侧出隔热垫不消耗热端攻击加成，两次奖励用尽后仍有牌面加成");
+-                await k.Begin();await k.Use("U05",at:1);
+-                Check(k.EnemyPower("vulnerable")==2,"热出群攻施加两层易伤");
+-                await k.Begin(); await k.Use("U28",at:1);
+-                int prevBlock=k.Block, prevDamage=k.Damage;
+-                await k.Begin();await k.Use("U21",at:1);await k.Use("U17",at:1);
+-                Check(k.Block-prevBlock==19 && k.EnemyPower("weak")==2 && k.Damage-prevDamage==32,
+-                    "第二次热出，锅盖计两次且油锅起火同时提供 4 格挡和群攻");
+-                prevDamage=k.Damage;
+-                await k.Use("C09",at:1);
+-                Check(k.Damage-prevDamage==28,"第三次热出只结算铁板烧的两段");
+-                break;
+-            case OtoKit:
+-                await k.Use("U01");
+-                Check(k.Damage==15,"六鳞龙王点兵打五次");
+-                await k.Use("U30");await k.Use("U34");await k.Use("R19");
+-                await k.Begin();await k.Use("C03");await k.Use("C03");
+-                Check(k.Block==13 && k.Me.Powers["dex"]==2,"六鳞提供 2 敏捷，保险 3、龙鳞甲 6、鳞片反光只给 4");
+-                var partial=await Dragon(120);
+-                partial.Late=true;
+-                await partial.Use("U30");await partial.Use("U34");await partial.Use("R19");
+-                partial.Choices.Enqueue(1); await partial.Use("B03");
+-                await partial.Begin();await partial.Use("C03");
+-                Check(partial.Block==14 && partial.Me.Powers["dex"]==1,
+-                    "加购新鳞不追溯已打出的三张能力牌");
+-                break;
+-            case UruKit:
+-                await k.Use("C01");await k.Use("C15");await k.Use("C06");await k.End();
+-                Check(k.Damage==22 && k.Block==3 && k.Status.Contains("蓄7"),
+-                    "蓄力型提前行动和回合末行动各长 3");
+-                break;
+-            case ShioriKit:
+-                await k.Use("C19");await k.Use("C13");await k.Use("C03");
+-                Check(k.Block==4 && k.Damage==13,"晚间点心未满 6 层补 1，熟睡打 13 且不消耗");
+-                k.Choices.Enqueue(1); await k.Use("B03");await k.Use("C04");
+-                Check(k.Damage==19 && k.Status.Contains("困意 2/12"),"入眠后捏捏耳朵打两次并补 2 层困意");
+-                break;
+-        }
+     }
+ 
+     static async Task Regression(Kit k)
+@@ -200,9 +108,9 @@
+                 break;
+             case RinKit:
+                 await k.Use("B03"); await k.Use("C01");
+-                Check(k.HP==70 && k.Me.Powers["str"]==1,"首次付血 2 得 1 力量，三段命中取回 2");
++                Check(k.HP==69,"付血 3 后三段命中取回 2");
+                 await k.Win();
+-                Check(k.HP==74,"剩余治疗 4 留到胜利");
++                Check(k.HP==73,"剩余治疗 4 留到胜利");
+                 break;
+             case AineKit:
+                 k.hand.Add(k.Card("B01"));
+@@ -215,83 +123,10 @@
+                 break;
+             case ShioriKit:
+                 await k.Use("C13",true); k.Choices.Enqueue(1); await k.Use("B04");
+-                Check(k.Damage==24 && !k.Can("U13",false) && k.Energy==4,"清空 8 层困意追加 16 点并返 1 能量");
++                Check(k.Damage==20 && !k.Can("U13",false),"清空 7 层困意追加 14 点");
+                 break;
+             case OtoKit: await Oto(); break;
+             default: throw new NotSupportedException(k.GetType().Name);
+-        }
+-    }
+-
+-    static async Task Growth(Kit k)
+-    {
+-        k.Late=true;
+-        await k.Start();
+-        await k.Begin();
+-        switch(k)
+-        {
+-            case NanoKit nano:
+-                await k.Use("B02"); await k.Use("B01");
+-                Check(k.Damage==12 && nano.Preview(9,DamagePreviewTiming.None)==3,
+-                    "首次交替两只各加 3 血，后蝠出击");
+-                await nano.Absorb();
+-                await k.Use("C02");
+-                Check(k.Damage==31 && k.Status.Contains("蝠击 +3"),"前蝠离场，空拍吃到蝠击加成");
+-                await k.End();await k.Begin();
+-                Check(k.Status.Contains("后蝠 4 /"),"第二幕起自动补回一只 4 血蝠");
+-                break;
+-            case KomoriKit:
+-                await k.Action(0); await k.Use("B04");
+-                Check(k.Energy==4 && k.Me.Draws==1,"第二次切换获得能量和抽牌");
+-                await k.Use("R09"); await k.Action(1); await k.Use("B01");
+-                Check(k.Me.Powers["str"]==2 && k.Block==12 && k.Status.StartsWith("企鹅"),
+-                    "变身获得力量，企鹅攻击触发格挡");
+-                await k.Begin();
+-                Check(k.Status.StartsWith("古守") && k.Income(10)==10,"变身只持续一回合");
+-                break;
+-            case RinKit:
+-                await k.Use("C15"); await k.Use("C12");
+-                Check(k.HP==76 && k.Me.Powers["str"]==2,"实际治疗触发力量，每回合一次");
+-                k.Me.CurrentHp=40;
+-                int before=k.Damage;
+-                await k.Use("C04");
+-                Check(k.Damage-before==40,"正好半血，双枪四段均获得加成");
+-                k.Me.CurrentHp=k.MaxHP;
+-                await k.Begin();await k.Use("C15");
+-                Check(k.Me.Powers["str"]==2,"满血不算实际治疗");
+-                break;
+-            case AineKit:
+-                k.hand.Add(k.Card("B01"));
+-                for(int i=0;i<5;i++)
+-                {
+-                    if(i!=0)await k.Begin();
+-                    await k.Use("B02");await k.Use("B01",at:1);
+-                }
+-                Check(k.Me.Powers["str"]==6,"以热端完成温差，力量加成每场限 3 次");
+-                await k.Begin(); await k.Use("B01",at:1);await k.Use("B02");
+-                Check(k.Me.Powers["dex"]==1,"以冷端完成温差，计数独立");
+-                break;
+-            case OtoKit:
+-                k.Choices.Enqueue(1);
+-                await k.Use("C03"); await k.Use("B03");
+-                Check(k.Me.Powers["str"]==1 && k.Block==8 && k.Energy==4 && k.Status.Contains("亮鳞 3"),
+-                    "零费攻击和首笔加购共用力量奖励，加购仍点亮一鳞");
+-                k.Choices.Enqueue(1);
+-                await k.Use("B03");
+-                Check(k.Gold==91 && k.Block==12 && k.Me.Powers["str"]==1 && k.Energy==4,
+-                    "第二笔加购按原价结算，没有第二次额外奖励");
+-                break;
+-            case UruKit:
+-                for(int i=0;i<3;i++){await k.Use("C13");await k.Use("C01");}
+-                await k.End();
+-                Check(k.Damage==45 && k.Block==18,"第三次激发立即加 2，下一只自动攻击加 1");
+-                break;
+-            case ShioriKit:
+-                await k.Use("C13"); k.Choices.Enqueue(1); await k.Use("B03");
+-                Check(k.Energy==4 && k.Me.Draws==1 && k.Block==12 && k.Damage==24 && k.EnemyPower("vulnerable")==3,
+-                    "清空 6 层，催眠、易伤和群伤同时结算");
+-                await k.Begin();await k.Use("R12");await k.End();
+-                Check(k.Damage==48 && k.Block==24,"满 12 层过回合，两个目标各受 12 伤害");
+-                break;
+         }
+     }
+ 
+@@ -309,7 +144,7 @@
+         o = await Dragon();
+         await o.Use("B04"); await o.PlayAt(0); await o.Use("C07"); await o.Use("U15");
+         await o.PlayAt(0); await o.PlayAt(0);
+-        Check(o.Damage==20 && o.Block==7 && o.discard.Count==3 && o.Gold==99,"回收两张零费攻击再打");
++        Check(o.Damage==20 && o.Block==6 && o.discard.Count==3 && o.Gold==99,"回收两张零费攻击再打");
+         await o.Begin(); await o.Use("C07"); await o.Use("C03");
+         Check(o.Damage==30,"新回合连击重置，龙爪成长保留");
+         o = await Dragon(160);
+@@ -336,6 +171,6 @@
+         await o.Use("R15"); await o.PlayAt(0); await o.Use("C07");
+         Check(o.Gold==91 && o.Damage==12,"临时零费攻击触发金瞳突刺");
+         o=await Dragon(); await o.Use("B03"); await o.Use("B04",true); await o.PlayAt(0); await o.Win();
+-        Check(o.Gold==105 && o.Damage==11 && o.Block==10,"放弃加购和升级第一桶金");
++        Check(o.Gold==105 && o.Damage==11 && o.Block==9,"放弃加购和升级第一桶金");
+     }
+ }
+--- a/tests/Balance/Kit.cs
++++ b/tests/Balance/Kit.cs
+@@ -76,11 +76,10 @@
+     public virtual int Income(int amount) => amount;
+     public virtual int Price(string id, int amount) => amount;
+ 
+-    int strength;
+     protected Task Hit(int damage, int times = 1, Creature? target = null)
+     {
+         if ((target ?? Target ?? Foe) != Foe) throw new InvalidOperationException();
+-        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - (damage+strength) * times);
++        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - damage * times);
+         return Task.CompletedTask;
+     }
+ 
+@@ -93,9 +92,7 @@
+             events.Primary++;
+             events.Secondary += Math.Min(damage, Foe.CurrentHp);
+         }
+-        if ((target ?? Foe) != Foe) throw new InvalidOperationException();
+-        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - damage);
+-        return Task.CompletedTask;
++        return Hit(damage, 1, target ?? Foe);
+     }
+ 
+     protected Task Guard(int n, Creature? who = null)
+@@ -181,12 +178,7 @@
+ 
+     protected Task Area(int damage, int times = 1) => throw new NotSupportedException();
+     protected Task Splash(int n) => throw new NotSupportedException();
+-    protected Task Buff(string name, int n, Creature? who = null)
+-    {
+-        if (name!="str" || (who??Me)!=Me) throw new NotSupportedException(name);
+-        strength+=n;
+-        return Task.CompletedTask;
+-    }
++    protected Task Buff(string name, int n, Creature? who = null) => throw new NotSupportedException();
+     protected Task Add(string id, int n = 1, bool up = false)
+     {
+         if (this is not OtoKit || id != "C03" || up) throw new NotSupportedException();
+--- a/tests/Balance/NoBonuses.cs
++++ b/tests/Balance/NoBonuses.cs
+@@ -1,7 +1,7 @@
+ namespace Tea;
+ 
+ // No mid-run relics or potion use in a starter-only comparison.
+-abstract partial class Kit { protected bool EnhancedStarter => false; protected bool Late => false; }
++abstract partial class Kit { protected bool EnhancedStarter => false; }
+ internal sealed partial class NanoKit { void RewardFreeSwap() { } }
+ internal sealed partial class KomoriKit { Task IssueBadgeCards() => Task.CompletedTask; }
+ internal sealed partial class RinKit { Task RewardKey() => Task.CompletedTask; }
+--- a/tests/Engine/Examples.cs
++++ /dev/null
+@@ -1,138 +0,0 @@
+-// Deterministic teaching examples, isolated from every scored campaign. These
+-// fixtures supply a chosen hand, then use actual card play and starter actions.
+-using Godot;
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.CardSelection;
+-using MegaCrit.Sts2.Core.Combat;
+-using MegaCrit.Sts2.Core.Commands;
+-using MegaCrit.Sts2.Core.Entities.Cards;
+-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+-using MegaCrit.Sts2.Core.Models;
+-using MegaCrit.Sts2.Core.Multiplayer;
+-using MegaCrit.Sts2.Core.Rooms;
+-using MegaCrit.Sts2.Core.Saves;
+-using MegaCrit.Sts2.Core.TestSupport;
+-using Tea;
+-
+-internal sealed partial class Campaign
+-{
+-    // Prompts are 0-indexed. @0 and @1 press that character's combat buttons.
+-    // Damage counts only the selected, lower-health enemy, including attacks
+-    // redirected there by summons. The other enemy's health is also logged.
+-    record Example(string Hero,string Title,string Start,string Steps,int Dmg,int Guard,int Energy,
+-        int StartHp=0,int FinalHp=0,int Gold=99,int Spend=0,int Other=0);
+-    static readonly Example[] Examples=[
+-        new("Nano","带血谢幕","C13 C06","C13:1 C06:1",21,3,0),
+-        new("Nano","补位合奏","C14 C16 R02","C14:0 C16 R02",21,7,0,Other:17),
+-        new("Nano","轮流喂食","C13 C05 C13","C13:1 C05:1 C13:1",15,6,0),
+-        new("Nano","四张普通牌","C14 C07 C18 C01","C14:0 C07 C18:1 C01",27,7,0),
+-        new("Komori","情绪切换","C01 B04 R01","C01 B04 R01",30,8,0),
+-        new("Komori","肉肉上门","C03 U18","C03 @0 T01 U18",15,11,1),
+-        new("Komori","肉肉变企鹅","C14 C15 B02 U04 U16","C14 @0 C15:00 T01 U04 @1 U16 T01 T01",37,20,1),
+-        new("Rin","越塔连击","B03 C02 B01","B03 C02 B01",43,0,0,42,42),
+-        new("Rin","保住险线","B03 C02 B02","B03 C02 B02",36,5,0,42,40),
+-        new("Rin","先付再回","C13 C01 C03","C13 C01 C03",37,0,2,50,49),
+-        new("Rin","双追击","R19 R15 U04","R19 R15 U04",42,0,0,38,44),
+-        new("Aine","左边冷出","B04 B03 B02","B04",7,7,2),
+-        new("Aine","右边热出","B04 B03 B02","B03:01 B04",14,2,2),
+-        new("Aine","冷藏群攻","C13 U07 R01","C13:0 R01",18,9,0,Other:15),
+-        new("Aine","冷热交替","C13 B02 U01 B03 C03","C03 C13:0 B03:11 U01",37,11,0),
+-        new("Oto","利息门槛","B03","B03:1",11,4,2,Gold:202,Spend:4),
+-        new("Oto","重复龙爪","B04 C07 U15","B04 C03 C07 U15:00 C03 C07",20,7,2),
+-        new("Oto","三路合用","B03 C03 C07 R01","B03:1 C03 C07 R01",50,4,0,Gold:160,Spend:4),
+-        new("Uru","自动蓄力","C01 C15 C06","C01 C15 C06",22,3,0),
+-        new("Uru","轮换蓄力","C15 C16 U01","C15 C16:1 U01:1",19,8,0),
+-        new("Uru","满员轮班","B03 C15 C14","B03 C15 C14",13,14,0),
+-        new("Shiori","先攒再睡","C13 C12 B03 C01","C13 C12 B03:1 C01",23,13,1),
+-        new("Shiori","物理入眠","C13 C02 B04 U02","C13 C02 B04:1 U02",49,0,1),
+-        new("Shiori","持续助眠","C13 C12 C03 C14","C13 C12 C03 C14",15,13,0)
+-    ];
+-
+-    public static async Task CheckExamples(IReadOnlyList<TeaHero> heroes)
+-    {
+-        SaveManager.Instance.SetFtuesEnabled(false);
+-        TestMode.IsOn=true;
+-        Engine.MaxFps=450;
+-        int failures=0;
+-        foreach(var step in Examples)
+-        {
+-            var hero=heroes.Single(c=>c.Info.Key==step.Hero);
+-            Current=new(hero,routes.Keys.First(k=>k.Item1==step.Hero).Item2,"TEAGUIDE");
+-            using var selector=CardSelectorStack.SetTestSelector(Current);
+-            try { await Current.ExampleFight(step); }
+-            catch(Exception problem)
+-            {
+-                GD.Print($"TEAEXAMPLE failed {step.Hero} {step.Title} {problem}");
+-                failures++;
+-            }
+-            finally
+-            {
+-                RM.CleanUp(false);
+-                Current=null;
+-            }
+-        }
+-        if(failures>0)throw new Exception($"examples failed {failures}/{Examples.Length}");
+-        GD.Print($"TEATEST PASS examples {Examples.Length}");
+-    }
+-    async Task ExampleFight(Example spec)
+-    {
+-        RM.SetUpTest(run,new NetSingleplayerGameService());
+-        RM.GenerateRooms();
+-        await RM.FinalizeStartingRelics();
+-        RM.Launch();
+-        await RM.EnterAct(0,false);
+-        if(p.Gold!=spec.Gold)await PlayerCmd.GainGold(spec.Gold-p.Gold,p);
+-        if(spec.StartHp>0)self.SetCurrentHpInternal(spec.StartHp);
+-        await RM.EnterRoomDebug(RoomType.Elite,model:ModelDb.Encounter<TeaGate>().ToMutable(),showTransition:false);
+-        await Wait(()=>p.PlayerCombatState?.Phase==PlayerTurnPhase.Play && !CM.PlayerActionsDisabled,"example opening");
+-        var state=p.PlayerCombatState!;
+-        var combat=self.CombatState!;
+-        var kit=LiveKit(p);
+-        var ctx=new BlockingPlayerChoiceContext();
+-        var enemies=combat.HittableEnemies.OrderBy(e=>e.CurrentHp).ToArray();
+-        var hp0=enemies.Select(e=>e.CurrentHp).ToArray();
+-        var target=enemies.First();
+-        var db=hero.CardPool.AllCards.OfType<TeaCard>().ToDictionary(c=>c.D.Id);
+-        foreach(var card in state.Hand.Cards.ToArray())
+-            await CardPileCmd.Add(card,PileType.Draw,CardPilePosition.Bottom);
+-        foreach(var id in spec.Start.Split(' '))
+-            await CardPileCmd.AddGeneratedCardToCombat(combat.CreateCard(db[id],p),PileType.Hand,p);
+-        if(state.Energy!=3||p.Gold!=spec.Gold||hp!=(spec.StartHp>0?spec.StartHp:self.MaxHp))
+-            throw new Exception($"starting state {state.Energy} {p.Gold} {hp}");
+-        foreach(string step in spec.Steps.Split(' '))
+-        {
+-            string[] cmd=step.Split(':');
+-            intents.Clear();
+-            if(cmd.Length>1)foreach(char c in cmd[1])intents.Enqueue(c-'0');
+-            if(cmd[0].StartsWith('@'))
+-            {
+-                AccessTools.Field(KitType,"Ctx").SetValue(kit,ctx);
+-                await (Task)AccessTools.Method(KitType,"Action").Invoke(kit,[int.Parse(cmd[0][1..])])!;
+-            }
+-            else
+-            {
+-                var c=state.Hand.Cards.FirstOrDefault(c=>Key(c)==cmd[0]);
+-                if(c==null||!c.TryManualPlay(c.TargetType==TargetType.AnyEnemy?target:null))
+-                    throw new Exception($"play {step} refused, hand {string.Join(',',state.Hand.Cards.Select(Key))}");
+-            }
+-            await RM.ActionExecutor.FinishedExecutingActions();
+-            if(intents.Count>0)throw new Exception("unconsumed choice "+step);
+-        }
+-        if(spec.Hero=="Uru")
+-        {
+-            // Resolve just the actual end-of-turn pet effects before the
+-            // enemy gets a chance to attack or remove the block under test.
+-            AccessTools.Field(KitType,"Ctx").SetValue(kit,ctx);
+-            await (Task)AccessTools.Method(KitType,"End").Invoke(kit,[])!;
+-        }
+-        var hit=hp0[0]-target.CurrentHp;
+-        int other=hp0[1]-enemies[1].CurrentHp;
+-        var current=Traverse.Create(kit).Property("Status").GetValue<string>();
+-        GD.Print($"TEAEXAMPLE {spec.Hero} {spec.Title} attack={hit} other={other} guard={self.Block} energy={state.Energy} hp={hp} gold={p.Gold} {current}");
+-        if(hit!=spec.Dmg || other!=spec.Other || self.Block!=spec.Guard || state.Energy!=spec.Energy ||
+-           hp!=(spec.FinalHp==0?self.MaxHp:spec.FinalHp) || p.Gold!=spec.Gold-spec.Spend)
+-            throw new Exception("guide differs from game");
+-        if(spec.Title=="先攒再睡"&&!target.IsStunned)throw new Exception("awake");
+-        if(spec.Title=="物理入眠"&&target.IsStunned)throw new Exception("unexpected sleep");
+-    }
+-}
+--- a/tests/Engine/Probe.cs
++++ b/tests/Engine/Probe.cs
+@@ -1,10 +1,8 @@
+ using Godot;
+ using HarmonyLib;
+ using MegaCrit.Sts2.Core.Modding;
+-using MegaCrit.Sts2.Core.HoverTips;
+ using MegaCrit.Sts2.Core.Models;
+ using MegaCrit.Sts2.Core.Models.Acts;
+-using FurCoat = MegaCrit.Sts2.Core.Models.Relics.FurCoat;
+ using MegaCrit.Sts2.Core.Models.Encounters;
+ using MegaCrit.Sts2.Core.Commands;
+ using MegaCrit.Sts2.Core.Nodes;
+@@ -26,7 +24,6 @@
+ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+ using MegaCrit.Sts2.Core.ValueProps;
+ using MegaCrit.Sts2.Core.Nodes.Rooms;
+-using MegaCrit.Sts2.Core.Nodes.Combat;
+ using MegaCrit.Sts2.Core.Saves;
+ 
+ [ModInitializer(nameof(Install))]
+@@ -59,28 +56,6 @@
+         var atlas=sprite.Texture as AtlasTexture;
+         Check(atlas!=null && atlas.Atlas.GetSize()==new Vector2(1254,1254),"missing battle sprite "+c);
+         return atlas!.Region;
+-    }
+-    static void CheckSupport(Player p, bool first, bool asleep=false)
+-    {
+-        var room=NCombatRoom.Instance!;
+-        var icons=room.FindChildren("TeaCompanion*","Node2D",true,false)
+-            .OfType<Node2D>().Where(n=>n.Visible&&!n.IsQueuedForDeletion()).ToArray();
+-        var count=Hero switch {
+-            "Nano"=>2, "Uru"=>Flag("UPGRADE")?2:1,
+-            "Aine"=>2, "Oto"=>1, "Shiori" when asleep=>1, _=>0
+-        };
+-        Check(icons.Length==count,$"{Hero} indicators {icons.Length} expected {count}");
+-        foreach(var icon in icons)
+-            Check(icon.GetNode<Sprite2D>("Art").Texture is AtlasTexture t && t.Atlas.GetSize()==new Vector2(1254,1254),
+-                "missing indicator sprite "+icon.Name);
+-        if(Hero=="Aine")
+-        {
+-            var cards=p.PlayerCombatState!.Hand.Cards;
+-            var hand=NPlayerHand.Instance!;
+-            Check(icons.Single(x=>x.Position.X<0).GetParent()==hand.GetCardHolder(cards[0]),"cold edge");
+-            Check(icons.Single(x=>x.Position.X>0).GetParent()==hand.GetCardHolder(cards[^1]),"hot edge");
+-        }
+-        GD.Print($"TEATEST indicators {Hero} {count} first={first} sleep={asleep}");
+     }
+     static void CheckForeignPools(List<TeaHero> heroes)
+     {
+@@ -259,8 +234,6 @@
+         var boss=combat.HittableEnemies.Single();
+         Check(boss.Monster is Paryi,"incorrect boss");
+         int max=boss.MaxHp;
+-        Check(max==700 && boss.CurrentHp==max,"unexpected initial Paryi HP "+boss.CurrentHp);
+-        if(Flag("GATE"))GD.Print("TEATEST Paryi hp 700");
+         int weakened=max/2-5;
+         Check(Frame(boss).Position==Vector2.Zero,"projection sprite");
+         await Capture("paryi");
+@@ -291,10 +264,8 @@
+         {
+             await Play(p,await Give(p,ModelDb.Card<ShioriC16>()),boss);
+             Check(boss.IsStunned,"not asleep");
+-            CheckSupport(p,false,true);
+             await Round();
+             Check(boss.Monster.NextMove.Id=="DRAFT_MOVE","did not return to solar phase");
+-            CheckSupport(p,false);
+         }
+         await Round();
+         Check(combat.HittableEnemies.Any(e=>e.Monster is Sketch && e.CurrentHp==e.MaxHp),"missing sketch");
+@@ -352,17 +323,6 @@
+         Check(originals.Length==3,"unexpected automatic act");
+         if(Flag("A10"))Accept(p);
+         await rm.EnterAct(2,false);
+-        FurCoat? coat=null;
+-        if(full)
+-        {
+-            coat=(FurCoat)await RelicCmd.Obtain<FurCoat>(p);
+-            Check(coat.FurCoatActIndex==2 && coat.GetMarkedCoords() is {Count:>0},"native marks missing");
+-            // Reproduce an overlap on both fourth-act coordinates without
+-            // relying on the seed of this separate UI test.
+-            AccessTools.PropertySetter(typeof(FurCoat),"FurCoatCoordCols").Invoke(coat,[new[]{3,3}]);
+-            AccessTools.PropertySetter(typeof(FurCoat),"FurCoatCoordRows").Invoke(coat,[new[]{2,3}]);
+-            Check(coat.GetMarkedCoords() is {Count:2},"third-act marks lost");
+-        }
+         if(Flag("A10"))
+         {
+             Check(run.Act.HasSecondBoss && run.Map.SecondBossMapPoint!=null,"missing double boss");
+@@ -377,11 +337,6 @@
+         if(full)Check(p.Creature.CurrentHp==p.Creature.MaxHp-(Flag("A10")?3:0),"inter-act healing "+p.Creature.CurrentHp);
+         GD.Print("TEATEST arrival "+p.Creature.CurrentHp+"/"+p.Creature.MaxHp);
+         Check(run.CurrentActIndex==3 && run.Act.BossEncounter is TeaFinale,"no fourth act");
+-        if(coat!=null)
+-        {
+-            Check(coat.GetMarkedCoords()==null,"third-act marks active at tea party");
+-            GD.Print("TEATEST fur coat scoped");
+-        }
+         GD.Print("TEATEST last act "+run.Act.BossEncounter.Title.GetFormattedText());
+         await Delay(.65);
+         var save=rm.ToSave(null);
+@@ -424,8 +379,6 @@
+             for(int i=0;i<100 && p.PlayerCombatState?.Phase!=PlayerTurnPhase.Play;i++) await Delay(.1);
+             var guards=p.Creature.CombatState!.HittableEnemies.ToArray();
+             Check(guards.Length==2 && guards[0].Monster is PaperKnife && guards[1].Monster is Palette,"wrong gate");
+-            Check(guards[0].CurrentHp==185 && guards[1].CurrentHp==165,"gate initial HP");
+-            GD.Print("TEATEST gate hp 185 165");
+             Check(Frame(guards[0]).Position==new Vector2(0,627) && Frame(guards[1]).Position==new Vector2(627,627),"gate sprites");
+             await CreatureCmd.Kill(guards,true);
+             await cm.CheckWinCondition();
+@@ -472,11 +425,6 @@
+             await Delay(2);
+             var heroes=ModelDb.AllCharacters.OfType<TeaHero>().ToList();
+             Check(heroes.Count==7,"hero count "+heroes.Count);
+-            if(Flag("EXAMPLES"))
+-            {
+-                await Campaign.CheckExamples(heroes);
+-                Tree.Quit();return;
+-            }
+             if(Flag("GLASS"))
+             {
+                 CheckForeignPools(heroes);
+@@ -500,7 +448,7 @@
+                 Tree.Quit();
+                 return;
+             }
+-            int illustrated=0,withTips=0,tipsCount=0;
++            int illustrated=0;
+             foreach(var h in heroes)
+             {
+                 var cards=h.CardPool.AllCards.OfType<TeaCard>().ToList();
+@@ -514,13 +462,6 @@
+                     var copy=card.ToMutable();
+                     if(card.Portrait is AtlasTexture) illustrated++;
+                     Check(card.Portrait!=null,card.Title+" no portrait");
+-                    var expected=card.Localization.Where(e=>e.Item1.StartsWith("help")).Select(e=>e.Item2).ToArray();
+-                    if(expected.Length>0)
+-                    {
+-                        var tips=card.HoverTips.OfType<HoverTip>().Where(t=>t.Id.Contains(".help")).ToArray();
+-                        Check(expected.SequenceEqual(tips.SelectMany(t=>new[]{t.Title,t.Description})),"missing help "+card.Title);
+-                        withTips++; tipsCount+=tips.Length;
+-                    }
+                     var initial=copy.GetDescriptionForPile(PileType.None);
+                     Check(initial.Contains(card.D.Text),"wrong description "+card.Title+" "+initial);
+                     copy.UpgradeInternal(true);
+@@ -535,26 +476,10 @@
+                 .Concat(ModelDb.CardPool<EventCardPool>().AllCards).OfType<NeutralTeaCard>().ToList();
+             Check(neutral.Count==7 && neutral.All(c=>c.Portrait!=null),"neutral portraits");
+             illustrated+=neutral.Count(c=>c.Portrait is AtlasTexture);
+-            GD.Print($"TEATEST tips cards={withTips} tips={tipsCount}");
+-            Check(withTips>=350 && tipsCount>=400,"missing glossary");
+             GD.Print($"TEATEST illustrated cards {illustrated}");
+-            Check(illustrated==64,"missing custom portraits "+illustrated);
++            Check(illustrated==40,"missing custom portraits "+illustrated);
+             var visits=ModelDb.AllSharedEvents.OfType<TeaVisit>().ToArray();
+             Check(visits.Length==7,"events: "+visits.Length);
+-            List<Texture2D> goods=[
+-                ModelDb.Potion<WakeUpTea>().Image,ModelDb.Potion<RainbowSoda>().Image,
+-                ModelDb.Relic<SeventhChair>().Icon,ModelDb.Relic<SparePlug>().Icon,ModelDb.Relic<ChocolateRadio>().Icon,
+-                ModelDb.Relic<TeaSleepy>().Icon,ModelDb.Relic<TeaReceipt>().Icon,ModelDb.Relic<TeaPackedCake>().Icon,
+-                ModelDb.Relic<TeaHotDish>().Icon,ModelDb.Relic<TeaPetErrand>().Icon
+-            ];
+-            foreach(var h in heroes)
+-            {
+-                goods.Add(h.PotionPool.AllPotions.OfType<TeaDrink>().Single().Image);
+-                goods.Add(h.RelicPool.AllRelics.OfType<TeaKeepsake>().Single().Icon);
+-            }
+-            Check(goods.Count==24 && goods.OfType<AtlasTexture>().Select(t=>(t.Atlas,t.Region)).Distinct().Count()==24,
+-                "duplicate inventory icons");
+-            GD.Print("TEATEST 24 item icons");
+             Check(ModelDb.CardPool<ColorlessCardPool>().AllCards.OfType<NeutralTeaCard>().Count()==5,"neutral pool");
+             Check(ModelDb.CardPool<EventCardPool>().AllCards.OfType<NeutralTeaCard>().Count()==2,"event pool");
+             foreach(var h in heroes)
+@@ -583,28 +508,9 @@
+                     var panel=screen.GetNode<TextureRect>("AnimatedBg/TeaRoom");
+                     var seal=panel.GetNode<TextureRect>("TeaSeal");
+                     Check(seal.Texture!=null && panel.Texture!=null && choice.IsSelected,"cannot select "+hero.Info.Key);
+-                    var relic=screen.GetNode<RichTextLabel>("InfoPanel/VBoxContainer/Relic/Description");
+-                    var details=relic.GetNode<Control>("TeaRelicDetails");
+-                    Check(relic.Text.Split('\n') is {Length:2} teaser && teaser.All(t=>t.Length<=26) && details.GetNode<Label>("Overlay/Panel/Text/Rules").Text.Replace("\n","")==hero.Info.Description,
+-                        "relic selection "+hero.Info.Key);
+-                    GD.Print($"TEATEST short relic {hero.Info.Key} {relic.Text.Length} {details.Size}");
+-                    if(hero.Info.Key=="Oto" && Flag("RENDER"))
+-                    {
+-                        await Capture("selection");
+-                        details.GetViewport().WarpMouse(details.GetGlobalRect().GetCenter());
+-                        await Delay(1.3);
+-                        GD.Print("TEATEST at relic "+details.GetViewport().GuiGetHoveredControl()?.Name);
+-                        Check(details.GetNode<PanelContainer>("Overlay/Panel").IsVisibleInTree(),"relic details hidden");
+-                        await Capture("details");
+-                    }
++                    if(hero.Info.Key=="Oto")await Capture("selection");
+                     GD.Print($"TEATEST menu {hero.Info.Key} visible={choice.IsVisibleInTree()} x={choice.GlobalPosition.X} size={panel.Size} seal={seal.Size} art={panel.Texture?.GetSize()}");
+                 }
+-                var native=screen.FindChildren("*","",true,false).OfType<NCharacterSelectButton>()
+-                    .First(b=>!b.IsRandom&&!b.IsLocked&&b.Character is not TeaHero);
+-                native.Select();await Delay(.45);
+-                Check(screen.GetNodeOrNull<Control>("InfoPanel/VBoxContainer/Relic/Description/TeaRelicDetails")==null,
+-                    "hover on a base character");
+-                GD.Print("TEATEST native relic restored");
+                 GD.Print("TEATEST PASS select 7/7");
+                 Tree.Quit();
+                 return;
+@@ -628,7 +534,7 @@
+                 await visit.BeginEvent(p,null,false);
+                 Check(visit.CurrentOptions.Count==3,original.Title.GetFormattedText());
+                 Check(visit.CurrentOptions.All(o=>o.Title.GetFormattedText().Length>0),"option text");
+-                Check(visit.CreateInitialPortrait() is AtlasTexture t && t.Region.Size==new Vector2(608,304),"event icon");
++                Check(visit.CreateInitialPortrait()!=null,"event icon");
+                 await visit.CurrentOptions.Last().Chosen();
+             }
+             GD.Print("TEATEST visits 7/7");
+@@ -698,7 +604,6 @@
+             Check(restored.Acts[^1].BossEncounter.Id==p.RunState.Acts[^1].BossEncounter.Id,"save roundtrip route");
+             GD.Print("TEATEST inventory + route restored");
+             if(Flag("FORMS")) {await CheckForms(p);return;}
+-            CheckSupport(p,true);
+             await Capture("battle");
+             var card1=state.Hand.Cards.OfType<TeaCard>().First(c=>c.D.Id=="B01");
+             var hp=target.CurrentHp;
+@@ -706,7 +611,6 @@
+             await Delay(2);
+             GD.Print($"TEATEST damage {hp-target.CurrentHp} mana {state.Energy} hp {p.Creature.CurrentHp}");
+             Check(target.CurrentHp<hp && state.Energy==2,"no attack");
+-            CheckSupport(p,false);
+             var room=NCombatRoom.Instance!;
+             var hud=room.GetNodeOrNull<CanvasLayer>("TeaCombat");
+             Check(hud!=null,"no HUD");
+--- a/tests/Engine/run.py
++++ b/tests/Engine/run.py
+@@ -25,7 +25,6 @@
+ ROOT = Path(__file__).resolve().parents[2]
+ HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
+ FLAGS = {
+-    "examples": ("TEA_EXAMPLES",),
+     "glass": ("TEA_GLASS",),
+     "forms": ("TEA_FORMS",),
+     "cards": ("TEA_CARDS",),
+@@ -34,7 +33,7 @@
+     "gate": ("TEA_BOSS", "TEA_GATE"), "select": ("TEA_SELECT",), "normal": (), "boss": ("TEA_BOSS",), "upgraded": ("TEA_UPGRADE",),
+     "spend": ("TEA_SPEND",), "combo": ("TEA_COMBO",), "sleep": ("TEA_BOSS", "TEA_SLEEP"),
+ }
+-SPECIAL = {"examples":"Nano","glass":"Nano","forms":"Komori","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
++SPECIAL = {"glass":"Nano","forms":"Komori","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
+ EXE = "SlayTheSpire2"
+ DATA = "data_sts2_linuxbsd_x86_64"
+ BIN = Path("bin/Release/net9.0")
+@@ -141,11 +140,11 @@
+     mod = compile_mod(args.project, main)
+     probe = main / "tests/Engine"
+     probe.mkdir(parents=True)
+-    for path in (args.project / "tests/Engine").iterdir():
++    for path in (ROOT / "tests/Engine").iterdir():
+         if path.suffix in (".cs", ".csproj"):
+             shutil.copyfile(path, probe / path.name)
+     (probe.parent / "Campaign").mkdir()
+-    shutil.copyfile(args.project / "tests/Campaign/routes.txt", probe.parent / "Campaign/routes.txt")
++    shutil.copyfile(ROOT / "tests/Campaign/routes.txt", probe.parent / "Campaign/routes.txt")
+     compile_project(probe, "TeaProbe.csproj")
+     return mod, probe / BIN / "TeaProbe.dll"
+ 
+@@ -154,7 +153,7 @@
+     mod, probe = build(args, tmp)
+     files = {
+         "TeaParty": (args.project / "TeaParty.json", mod),
+-        "TeaProbe": (args.project / "tests/Engine/TeaProbe.json", probe),
++        "TeaProbe": (ROOT / "tests/Engine/TeaProbe.json", probe),
+         "BaseLib": tuple(args.base / ("BaseLib." + ext) for ext in ("json", "dll", "pck")),
+     }
+     for name, sources in files.items():
+@@ -206,7 +205,7 @@
+                 if not number.isdecimal(): raise RuntimeError("Xvfb 启动失败")
+                 env.update(DISPLAY=":"+number,TEA_RENDER="1",LIBGL_ALWAYS_SOFTWARE="1",LP_NUM_THREADS="4")
+                 cmd[2:3]=["--rendering-method","gl_compatibility","--display-driver","x11",
+-                          "--windowed","--resolution","1280x720"]
++                          "--windowed","--resolution","1280x720","--fixed-fps","16"]
+             with stdout.open("wb") as stream:
+                 result = subprocess.run(cmd, cwd=game, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                         timeout=args.timeout)
+--- a/scripts/generate.py
++++ b/scripts/generate.py
+@@ -2,7 +2,6 @@
+ from pathlib import Path
+ import json, re
+ from upgrade import upgraded_text
+-from terms import hints
+ ROOT=Path(__file__).resolve().parents[1]
+ DATA=ROOT/'data'
+ heroes=json.loads((DATA/'heroes.json').read_text(encoding='utf8'))
+@@ -63,14 +62,6 @@
+     out.append('internal static readonly Dictionary<(string,string),string> Tags = new() {')
+     for key in heroes:
+         out.extend(f'[("{key}","{row[0]}")]={q(row[4])},' for row in read(key))
+-    out.append('};')
+-    out.append('internal static readonly Dictionary<(string,string),(string Title,string Text)[]> Hints = new() {')
+-    for key in heroes:
+-        for row in read(key):
+-            notes=hints(key, row[1], row[5])
+-            if not notes:continue
+-            pairs=','.join(f'({q(a)},{q(b)})' for a,b in notes)
+-            out.append(f'[("{key}","{row[0]}")]=[{pairs}],')
+     out.append('}; }')
+     dest=ROOT/'obj/TeaModels.g.cs'
+     dest.parent.mkdir(exist_ok=True)

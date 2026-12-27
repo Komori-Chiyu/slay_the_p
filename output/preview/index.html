@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小菜茶会 · 实机画面</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fcf2dd;--mist:#a7bebd;--ink:#112329;--gold:#f3cb87;--line:#3c5052}
+body{margin:0;background:radial-gradient(ellipse at 12% -18%,#294650,transparent 62%),var(--ink);color:var(--paper);
+ font:15px/1.7 system-ui,"Noto Sans CJK SC",sans-serif;min-height:100vh}
+main{max-width:1392px;margin:auto;padding:0 4vw 24px}
+header,header div,.control,.browse,footer,.links,nav{display:flex;align-items:center;gap:16px}
+header,.control,footer{justify-content:space-between}
+header{padding:21px 0 17px;border-bottom:1px solid var(--line)}
+h1,h2{font-family:"Noto Serif CJK SC","Songti SC",serif;line-height:1.4;margin:0;letter-spacing:.06em}
+h1{font-size:23px}h2{font-size:clamp(21px,2.25vw,27px)}
+header svg,.accent{color:var(--gold)}
+header span,footer,small{font-size:13px;color:var(--mist)}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--gold);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#b499635a}
+a:hover{text-decoration-color:currentColor}
+button{background:transparent;border:1px solid transparent;padding:5px 13px;border-radius:6px;min-height:38px}
+button:hover,.browse button:hover{background:#ffffff10;border-color:var(--mist)}
+button:focus-visible,a:focus-visible{outline:3px solid #ffe2a8;outline-offset:3px}
+.links{font-size:14px}.links a{white-space:nowrap}
+section{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4vw;padding:24px 0}
+nav{align-content:flex-start;gap:6px;flex-wrap:wrap}
+nav button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:700}
+#chapters{display:grid;align-items:start;gap:6px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#chapters button{text-align:left;display:flex;align-items:center;gap:12px}
+#chapters i{font:13px Georgia,serif;opacity:.8;letter-spacing:.08em}
+#scenes{margin-top:16px;display:grid}
+#scenes button{text-align:left;display:flex;gap:11px;align-items:center;color:#c6d9d8}
+#scenes button::before{display:block;content:"";width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--tone,#91aaa7)}
+#scenes button[aria-pressed=true]{background:#ffffff0c;color:var(--paper);border-color:#ffffff24}
+#scenes button[aria-pressed=true]::before{background:var(--tone,var(--gold));border-color:var(--tone,var(--gold))}
+.control{margin-bottom:15px}.browse{gap:7px;flex-shrink:0}
+.browse button{border-color:var(--line);display:grid;place-content:center;height:39px;min-width:40px;line-height:1}
+.browse span{margin-right:10px;color:var(--mist);font-size:13px;font-variant-numeric:tabular-nums}
+figure{margin:0}
+#raw{display:block;background:#091619;box-shadow:0 0 0 1px #d8c08040,0 18px 42px #030c1030;border-radius:5px;
+ overflow:hidden;cursor:zoom-in}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+figcaption{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-top:16px}
+p{margin:0;max-width:48em;line-height:1.85;color:#d6e3df}
+#play{margin-top:12px;border-left:2px solid var(--gold);padding:6px 14px;background:#ffffff06;line-height:1.85}
+#result{color:var(--gold);margin-right:15px;white-space:nowrap}
+figcaption a{flex-shrink:0;line-height:1.85}
+footer{border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:6px 18px}
+@media(min-width:961px){main{max-width:min(1450px,calc(166vh + 100px))}article{min-width:0}}
+@media(max-width:960px){
+ main{padding:0 3.5vw 20px}section{display:block;padding:14px 0 22px}
+ header{padding:16px 0}header div,.links{gap:12px}
+ #chapters,#scenes{display:flex;gap:6px;border:0;padding:0;margin:0;flex-wrap:wrap}
+ #chapters{margin-bottom:8px}#chapters i{display:none}#scenes{margin-bottom:16px}
+ #scenes button,#chapters button{gap:8px;padding:4px 10px}figcaption{flex-wrap:wrap;gap:7px}
+}
+@media(max-width:580px){
+ body{font-size:14px}header{gap:8px;flex-wrap:wrap}header span{display:none}header div,.links{gap:10px}
+ h1{font-size:19px}header svg{width:25px;height:25px}header .links{font-size:13px}
+ #chapters,#scenes{gap:4px}#chapters button,#scenes button{padding:4px 7px;letter-spacing:0}
+ #scenes button::before{width:5px;height:5px}
+ .control{margin-bottom:10px;gap:6px}.browse span{font-size:12px;margin:0}
+ .browse{gap:5px}.browse button{min-width:34px;height:36px;min-height:36px;padding:4px 8px}
+ h2{font-size:19px;letter-spacing:.02em}figcaption{padding-top:12px}
+}
+</style>
+<main>
+<header>
+ <div>
+ <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+  <path d="M4 15h22v3c0 7-4 11-11 11S4 25 4 18zM26 16h2a4 4 0 1 1-1 8h-2M3 32h25M10 11c4-4-3-4 1-8m5 8c4-4-3-4 1-8"/><path d="m27 2 1.7 4.2L33 8l-4.3 1.5L27 14l-1.6-4.5L21 8l4.4-1.8z"/>
+ </svg>
+ <h1>小菜茶会</h1><span>实机画面　v0.2.4</span>
+ </div>
+ <div class="links"><a href="../../小菜茶会图鉴.html">卡牌图鉴</a><a href="../茶会爬塔实测.html">逐局战报</a><a href="../pdf/小菜茶会.pdf">手册</a></div>
+</header>
+<section>
+ <aside>
+  <nav id="chapters" aria-label="所在章节"></nav>
+  <nav id="scenes" aria-label="选择画面"></nav>
+ </aside>
+ <article>
+ <div class="control"><h2 id="heading" aria-live="polite"></h2>
+ <div class="browse"><span id="pos"></span>
+ <button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button>
+ </div></div>
+ <figure>
+  <a id="raw" title="在新标签页查看原图" target="_blank" rel="noopener"><img id="photo" width="1280" height="720" alt=""></a>
+  <div id="play" hidden><b id="result"></b><span id="steps"></span></div>
+  <figcaption><p id="note"></p><a id="detail"></a></figcaption>
+ </figure>
+ </article>
+</section>
+<footer><span>Linux · 简体中文单人模式 · 游戏 v0.115.0 · BaseLib 3.4.10</span><span>隔离测试存档截图，部分场景指定了手牌或伤害。用方向键翻页，点画面看原图。</span></footer>
+<noscript>浏览本页需要 JavaScript。也可以直接打开同目录的 PNG 文件。</noscript>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const book=['查看手册','../pdf/小菜茶会.pdf#page=11'];
+const report=['看通关记录','../茶会爬塔实测.html#after/17/TEACUP144'];
+const cards=hero=>['查看卡池','../../小菜茶会图鉴.html#'+hero];
+const color={Nano:'#E4B84E',Komori:'#BBC8DF',Rin:'#ED6762',Aine:'#D989DE',Oto:'#E7A850',Uru:'#42B898',Shiori:'#98A6F6'};
+const plays={
+ Nano:[20,5,'《听我指挥》打 5＋5，接《防御》触发交替，后蝠再打 4，最后《打击》打 6。'],
+ Komori:[20,8,'免费切到小森，连出两张《打击》各打 10，最后用《拉上兜帽》回古守。'],
+ Rin:[12,8,'《天使落地》挡 8，连出两张《打击》。这手没抽到付血牌，光环里的 6 点治疗留给后面。'],
+ Aine:[23,8,'右边《防御》先打 3、挡 5。补到最右的《两面煎》打 14。换到左边出《打击》打 6、挡 3，制造温差。'],
+ Oto:[15,7,'《第一桶金》挡 7，生成的零费《龙爪》打 3，再出两张《打击》。下一张《龙爪》能打 5。'],
+ Uru:[15,5,'《指定目标》接《打击》再出《防御》。牌打了 12，交回合后红色 MKK 会再打 3。'],
+ Shiori:[14,5,'《枕头重击》打 8，再出《打击》和《防御》。这手只有 3 层困意，留到下回合正好 6 层。']
+};
+const groups=[
+ ['入场',[
+  ['select','选角','遗物说明','七位茶会成员','在单人标准模式的选角栏里横向滚动，点击角色头像。初始遗物下方列出两行要点，把鼠标移到遗物图标上就能查看完整规则。',cards('Oto')],
+  ['invite','邀请','参加茶会','怎样去第四幕','前三幕的出牌阶段，点左上角「参加茶会」。确认后按钮会变成「已约帕里」。可以先选「暂不决定」。进阶 10 建议在第三幕第一位首领倒下前确认，以免错过它的战后奖励。',book]
+ ]],
+ ['七人开局',[
+  ['Nano','Nano','椎名菜羽','两只牵丝蝠','前蝠举盾替你挡刀，后蝠负责出击。先打出攻击再出技能，触发首次交替，两只蝠各长 1 血，后蝠按当前生命攻击。每回合可免费换位一次。',cards('Nano')],
+  ['Komori','Komori','古守血遊','翻一次名牌','开局为古守，格挡牌多挡 2。这手共切换两次，第一次切换攒了 1 点变身值。凑够 5 点后，点状态栏右侧的按钮变企鹅。',cards('Komori')],
+  ['Rin','Rin','鈴宮鈴','光环里的 6 点治疗','每回合第一次付血能加 1 力量。付血后当回合命中三段，可以提前取回 2 点治疗，每回合限一次。胜利后回复光环余量。',cards('Rin')],
+  ['Aine','Aine','紫桃爱音','左冷右热','从最左出牌多挡 3，从最右出牌多打 3。每端每回合各两次。《锅铲》可以把手牌移到一端。想让《两面煎》帮你挡刀就送到左边，想打伤害就送到右边。',cards('Aine')],
+  ['Oto','Oto','乙女音','99 金和 100 金','开局 99 金亮 2 鳞。战斗胜利先收 6 金利息，余额每满 100 金再收 3 金，不封顶。若结算时仍有 99 金，先变成 105 金，再领房间奖励。',cards('Oto')],
+  ['Uru','Uru','星熊uru','第一只 MKK','宠物箱有三个位置，开场的攻击型每回合结束打 3。召唤护卫型补格挡，或让蓄力型留在场上成长。满员后再召唤，最左一只会激发后离开。',cards('Uru')],
+  ['Shiori','Shiori','夢乃栞','困意攒到 6 层','每回合开始加 3 层。满 6 层就能用《晚安》让敌人跳过行动，或用《枕头重击》把困意换成伤害。每回合第一次清空返还 1 能量。',cards('Shiori')]
+ ]],
+ ['变身与宠物',[
+  ['base','古守','古守','从古守开始','左上角能看到变身值、本回合的切换次数和肉肉的出勤次数。第一次切换形态攒 1 点变身值。这组图用指定手牌展示变身过程。',cards('Komori')],
+  ['mori','小森','小森','小森的进攻回合','每张攻击牌的首段多打 4，敌人的攻击也会让你多受一半伤害。免费切换用掉后，想在这回合回古守，需要留一张能切换的牌。',cards('Komori')],
+  ['penguin','企鹅','企鹅','攻守兼备的一回合','攒满 5 点后点「变企鹅」，立即获得 1 能量。每张攻击牌首段多打 5，打完再得 4 格挡。下个自己的回合开始时自动回到古守。',cards('Komori')],
+  ['box','MKK','升级宠物箱','两只 MKK 一起行动','升级初始遗物后，开局有四个位置和两只宠物。红色攻击型打 3，蓝色护卫型打 1、挡 3。交回合后会从左到右自动行动，指定集火也能改变目标。',report]
+ ]],
+ ['第四幕',[
+  ['map','云上茶会','地图','云上茶会','接过请柬、打完第三幕后，沿着唯一一条路走到帕里。换幕时先按本体规则回复生命。休息处和商店过后就是连续两战，中间没有第二处营火。',book],
+  ['fire','休息处','休息处','最后一次锻造','这一站可休息回血，也可升级关键牌。双精英之后还要面对帕里。普通难度下，打赢双精英的 1,505 局里，有 738 局净失血至少 20 点。',book],
+  ['shop','商店','商店','进门前补给','留意药水、删牌和便宜的补强。乙女音开战时每 40 金点亮 1 鳞，最多 6 鳞。购物前先算算余额。商店和营火暂用本体战士的场景形象。',cards('Oto')],
+  ['guard','双精英','双精英','裁纸刀与调色盘','裁纸刀 185 血、调色盘 165 血。如果第二轮两只都还在，合计会打 40。尽早处理调色盘，可以少挨三段各 9 点的攻击。',book],
+  ['paryi','帕里','帕里','第八个座位','帕里有 700 血，每个玩家回合的首段伤害会被投影挡掉。先用小攻击破投影，再集中输出。下个玩家回合开始时若他只剩 350 血或更少，就会变成太阳神。',book],
+  ['sun','太阳神帕里','太阳神帕里','太阳神的画稿','投影消失。起稿后，场中多一张 22 血的画稿。此时菜羽若没能阻止完稿，帕里会再打两段各 4 点。能当回合击败帕里时，可以直接打本体。',report]
+ ]]
+];
+const shots=groups.flatMap(([title,list],group)=>list.map(([id,png,name,heading,note,detail])=>({id,png,name,heading,note,detail,group})));
+let index=0;
+function option(text,id,tone){
+ const b=document.createElement('button');b.textContent=text;b.dataset.id=id;
+ if(tone)b.style.setProperty('--tone',tone);
+ b.onclick=()=>jump(id);return b;
+}
+groups.forEach(([title,list],i)=>{
+ const b=option(title,list[0][0]);const n=document.createElement('i');
+ n.textContent='0'+(i+1);n.setAttribute('aria-hidden','true');b.prepend(n);$('chapters').append(b);
+});
+for(const s of shots)$('scenes').append(option(s.name,s.id,color[s.id]));
+function show(){
+ index=Math.max(0,shots.findIndex(s=>s.id===location.hash.slice(1)));
+ const s=shots[index],focus=document.activeElement;
+ [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===s.group));
+ [...$('scenes').children].forEach((b,i)=>{
+  b.hidden=shots[i].group!==s.group;b.style.display=b.hidden?'none':'flex';b.setAttribute('aria-pressed',i===index);
+ });
+ if(focus.parentElement===$('scenes'))$('scenes').children[index].focus({preventScroll:true});
+ const path=s.png+'.png';
+ $('heading').textContent=s.group===1?s.name+' · '+s.heading:s.heading;$('note').textContent=s.note;
+ $('play').hidden=s.group!==1;
+ if(s.group===1){
+  const [hit,guard,steps]=plays[s.id];
+  $('result').textContent='3 费　打 '+hit+'　挡 '+guard;
+  $('steps').textContent=steps;
+ }
+ $('photo').alt=groups[s.group][0]+' · '+s.name+' · '+s.heading;
+ $('photo').src=path;$('raw').href=path;
+ $('detail').textContent=s.detail[0]+' ↗';$('detail').href=s.detail[1];
+ $('pos').textContent=String(index+1).padStart(2,'0')+' / '+shots.length;
+ document.title=s.name+' · 小菜茶会实机画面';
+}
+function jump(id){if(location.hash!=='#'+id)location.hash=id}
+function step(n){jump(shots[(index+n+shots.length)%shots.length].id)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+show();
+</script>
+</html>
