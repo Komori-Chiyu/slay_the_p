@@ -1,6 +1,8 @@
 // Temporary probe extension. Deliver the pointer events to Godot's viewport
 // so the usual hit testing and event consumption still apply.
 using Godot;
+using MegaCrit.Sts2.Core.Events;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 
 public static partial class Probe
 {
@@ -29,8 +31,19 @@ public static partial class Probe
             GD.Print($"TEAPOINTER wheel {wheel} {Center(c)}");
             await Delay(.45);
         }
-        await Point(c,Center(c));
-        var pos=Center(c);
+        // A hand card can rise while hovered. Move to the final hitbox, then
+        // validate the same position we will actually press and release.
+        // Cards can hang off the bottom of the hand, and the confirm button
+        // extends beyond the right edge. Use a point inside the visible part.
+        var inner=bounds.Grow(-28f);
+        Vector2 VisiblePoint()=>Center(c).Clamp(inner.Position,inner.End);
+        var pos=VisiblePoint();
+        await Point(c,pos);
+        if(pos.DistanceTo(VisiblePoint())>4f)
+        {
+            pos=VisiblePoint();
+            await Point(c,pos);
+        }
         Check(bounds.HasPoint(pos),$"{action} at {pos} outside {bounds}");
         var hover=v.GuiGetHoveredControl();
         GD.Print($"TEAPOINTER click {action} at {pos} hover={hover?.Name}");
@@ -47,16 +60,9 @@ public static partial class Probe
         }
     }
 
-    static async Task Answer(Button route,bool yes)
+    internal static Task ClickEventOption(EventOption option,string action)
     {
-        await Click(route,"open");
-        await Delay(.45);
-        var options=Hud.FindChildren("*","GridContainer",true,false).OfType<GridContainer>().Single();
-        var answer=options.GetChild<Button>(yes?1:0);
-        Check(answer.Text==(yes?"参加茶会":"暂不决定"),"invitation answer");
-        if(!yes)await Capture("invite");
-        await Click(answer,yes?"accept":"later");
-        await Delay(.45);
-        Check(!Hud.FindChildren("*","GridContainer",true,false).OfType<GridContainer>().Any(),"modal left open");
+        var button=NEventRoom.Instance!.Layout!.OptionButtons.Single(b=>b.Option==option);
+        return Click(button,action);
     }
 }

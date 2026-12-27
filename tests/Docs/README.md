@@ -1,6 +1,6 @@
 # 文档与离线页面检查
 
-[玩法简案](../../小菜茶会.md)　·　[图文手册](../../output/pdf/小菜茶会.pdf)　·　[七人图鉴](../../小菜茶会图鉴.html)　·　[爬塔战报](../../output/茶会爬塔实测.html)　·　[实机画面](../../output/preview/index.html)
+[玩法简案](../../小菜茶会.md)　·　[图文手册](../../output/pdf/P塔高手.pdf)　·　[七人图鉴](../../小菜茶会图鉴.html)　·　[爬塔战报](../../output/茶会爬塔实测.html)　·　[实机画面](../../output/preview/index.html)
 
 浏览这些成品不需要安装开发工具。图鉴使用项目中的 assets 目录，战报则可以单独复制到别处离线打开。以下步骤供改牌或重新排版时复查用。
 
@@ -37,13 +37,13 @@ node tests/Docs/catalog.cjs
 node tests/Docs/report.cjs
 node tests/Docs/gallery.cjs
 python3 tests/Docs/check.py --current-only
-pdfinfo output/pdf/小菜茶会.pdf
-pdftoppm -png -scale-to 960 output/pdf/小菜茶会.pdf "$DOC_SCREENSHOTS/page"
+pdfinfo output/pdf/P塔高手.pdf
+pdftoppm -png -scale-to 960 output/pdf/P塔高手.pdf "$DOC_SCREENSHOTS/page"
 ```
 
 `DOC_SCREENSHOTS` 可省略，省略时页面脚本只做断言。最后两条命令需安装 Poppler 工具。检查手册每一页的边距、表格、插画和导航。页面脚本只使用本地文件和临时浏览器环境。
 
-- 图鉴核对 639 张角色与衍生牌、7 张无色牌、98 个附录样例和 64 个插画入口。检查费用、牌型、效果与升级、搜索和流派筛选，并测试无色牌直达链接、事件来源、用途筛选和切回角色。
+- 图鉴核对 643 张角色与衍生牌、7 张无色牌、98 个附录样例和 64 个插画入口。检查费用、牌型、效果与升级、搜索和流派筛选，并测试无色牌直达链接、事件来源、用途筛选和切回角色。
 - 战报覆盖全部组别、21 条路线、九种基础结果筛选、同种子切换、通关示例、候选牌、牌面详情及指定记录的链接。新版普通难度还检查画稿对照、三种目标选择与交回合后 MKK 的实际伤害。两套网页都检查 360、390、768、1024、1400 像素宽度。
 - 逐局核对第四幕四站记录、生命曲线和战斗入口。双精英落败的局会保留路径，并标出帕里尚未抵达。
 - 图集检查 19 张本机截图的尺寸、说明、翻页、按章节切换和直达链接。截图来自[窗口操作测试](../Pointer/README.md)，手册、战报和图鉴链接保留项目内的相对路径。

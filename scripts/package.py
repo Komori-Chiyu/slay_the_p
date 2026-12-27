@@ -48,11 +48,16 @@ def package(source,output,check=None):
             if z.testzip() or {n:z.read(n) for n in z.namelist()}!=files:
                 raise RuntimeError("安装包回读失败")
         stage.replace(archive)
+        # Keep the stable ID-based path for historical verification tools.
+        if metadata["name"] == "P塔高手":
+            named=output/f"P塔高手-{version}.zip"
+            stage.write_bytes(archive.read_bytes())
+            stage.replace(named)
     print(f"{archive} · {len(dll):,} bytes · DLL SHA-256 {fingerprint(dll)}")
     return archive
 
 def main():
-    parser=argparse.ArgumentParser(description="生成小菜茶会单人试玩包")
+    parser=argparse.ArgumentParser(description="生成 P塔高手 单人试玩包")
     parser.add_argument("--output",type=Path,default=ROOT/"output")
     parser.add_argument("--dotnet",default="dotnet")
     parser.add_argument("--game-data",type=Path)
@@ -68,6 +73,6 @@ def main():
     subprocess.run([args.dotnet,"build","Tea.csproj","-c","Release",*flags],cwd=ROOT,check=True)
     package(ROOT,output,args.check)
     (output/"SHA256SUMS").write_text("".join(
-        f"{fingerprint(p.read_bytes())}  {p.name}\n" for p in sorted(output.glob("TeaParty-*.zip"))))
+        f"{fingerprint(p.read_bytes())}  {p.name}\n" for p in sorted([*output.glob("TeaParty-*.zip"), *output.glob("P塔高手-*.zip")])))
 
 if __name__=="__main__": main()

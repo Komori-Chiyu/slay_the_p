@@ -5,7 +5,6 @@ internal sealed partial class OtoKit : Kit
     int scales, deals, totalDeals, groupOrders;
     int clawBonus, zeroAttacks;
     bool clawPlayed;
-    int nextEnergy, nextDraw;
     int savings, dragonSpeech, dailySharpen, insurance, customers, zeroGuard, scaleGuard, comboDraw;
     int scaleArmor, membership, glitter, awakening, pearl, miserCards, miserSharpen;
     int rebate, rebatePlus, practice, practicePlus, fund, guild;
@@ -37,8 +36,6 @@ internal sealed partial class OtoKit : Kit
     {
         groupOrders = deals = zeroAttacks = 0;
         paidScales = false; clawPlayed = false;
-        if (nextEnergy > 0) await Mana(nextEnergy);
-        nextEnergy = 0;
         if (insurance > 0) await Guard(insurance);
         if (scaleArmor > 0) await Guard(scaleArmor);
         Sharpen(dailySharpen);
@@ -46,18 +43,12 @@ internal sealed partial class OtoKit : Kit
         if (practicePlus > 0) await Add("C03", practicePlus, true);
     }
 
-    public override async Task Drawn()
-    {
-        if (nextDraw > 0) await Draw(nextDraw);
-        nextDraw = 0;
-    }
-
     public override async Task End()
     {
         if (deals == 0)
         {
             if (savings > 0) await Guard(savings);
-            nextDraw += miserCards;
+            if (miserCards > 0) await Buff("nextDraw", miserCards);
             Sharpen(miserSharpen);
         }
         if (pearl > 0 && zeroAttacks > 0 && Highest != null)
@@ -227,7 +218,7 @@ internal sealed partial class OtoKit : Kit
             case "U14": await Guard(V(6, 10)); if (scales >= 2) await Retrieve(1, fromDeck: true); break;
             case "U15": await Retrieve(V(2, 3)); break;
             case "U16": await Guard(V(12, 17) + 2 * scales); break;
-            case "U17": await Guard(V(9, 12)); if (await Buy(4)) nextEnergy++; break;
+            case "U17": await Guard(V(9, 12)); if (await Buy(4)) await Buff("nextEnergy", 1); break;
             case "U18": await GiftClaw(up); if (await Buy(8)) await Draw(3); break;
             case "U19": await Draw(V(2, 3)); await Retrieve(1, clawOnly: true); break;
             case "U20": await Guard(V(6, 10)); await Retrieve(1); break;

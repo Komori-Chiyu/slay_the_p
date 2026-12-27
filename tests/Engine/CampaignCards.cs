@@ -53,7 +53,7 @@ internal sealed partial class Campaign
                 Current=null;
             }
         }
-        if(count!=2*(key switch {"Nano"=>93,"Komori"=>88,_=>86}))throw new Exception("coverage "+count);
+        if(count!=2*(key switch {"Nano"=>94,"Komori"=>90,"Aine"=>87,_=>86}))throw new Exception("coverage "+count);
         GD.Print($"TEATEST PASS cards {key} {count}");
     }
     async Task CardCombat(CardModel subject,bool upgraded,Dictionary<string,TeaCard> cards)

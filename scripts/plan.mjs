@@ -19,25 +19,38 @@ const roster=heroes.map(([key,[name,hp,color,starter,text]],i)=>{
     if(!md.includes(expected))throw new Error(key+' data out of sync. '+expected);
   const cards=read('data/'+key+'.txt').trim().split('\n').map(r=>r.split('|'));
   if(cards.filter(([id])=>'CUR'.includes(id.slice(0,1))).length!==80)throw Error('pool size');
+  const tokens=cards.filter(([id])=>id.startsWith('T')).length;
+  if(cards.length-tokens!==91)throw Error('wrong card count for '+key);
   const samples=['C13 C01 C01 C13 C04 C12 C16','C06 C02 C02 C02 C02 C13 C06','C08 C15 C12 C06 C07 C07 C03']
     .map((line,n)=>{const card=cards.find(row=>row[0]===line.split(' ')[i]);return [n+1,card[1],card[2],card[3]]});
-  return {key,name,color:'#'+color,cell:[0,1,4,5,6,7,8][i],samples};
+  return {key,name,color:'#'+color,tokens,samples};
 });
+if(roster.reduce((n,r)=>n+r.tokens,0)!==6)throw Error('wrong number of generated cards');
 const png = name=>'../../assets/'+name+'.png';
 // Use source atlas regions without baking derivatives into the repository.
 function sprite(name,cell,cols,rows=cols){
   let x=cell%cols,y=Math.floor(cell/cols);
   let box=[x/cols,y/rows,1/cols,1/rows];
-  if(name==='tea-guests'){
-    const X=[0,410,826,1254],Y=[0,405,812,1254];
-    box=[X[x],Y[y],X[x+1]-X[x],Y[y+1]-Y[y]].map(n=>n/1254);
-  }else if(rows===4)box=[9+x*627,[4,317,631,945][y],608,304].map(n=>n/1254);
+  if(rows===4)box=[9+x*627,[4,317,631,945][y],608,304].map(n=>n/1254);
   const [u,v,w,h]=box;
   const size=(100/w)+'% '+(100/h)+'%';
   const pos=(100*u/(1-w))+'% '+(100*v/(1-h))+'%';
   return '<i class="art" style="background-image:url('+png(name)+');background-position:'+pos+';background-size:'+size+'"></i>';
 }
-const guest=i=>sprite('tea-guests',roster[i].cell,3);
+// Character portraits share the game HUD's face framing. CSS crops the
+// originals for print without writing a second set of images.
+const frames={
+  Nano:[.480,.016,.182],Komori:[.463,.025,.197,1488],Rin:[.503,.062,.188],
+  Aine:[.491,.030,.184,1586,992],Oto:[.529,.052,.179],Uru:[.486,.010,.185,1502],
+  Shiori:[.486,.065,.183],'Komori.mori':[.472,.025,.197,1488],
+  'Komori.penguin':[.491,.049,.225],'Oto.mask':[.529,.024,.209]
+};
+function guest(i,suffix=''){
+  const key=roster[i].key+suffix;
+  const [center,top,size,h=1536,w=1024]=frames[key],side=size*h;
+  const x=100*(center*w-side/2)/(w-side),y=100*top*h/((w===992?1586:1536)-side);
+  return '<i class="art face" style="background-image:url('+png('portraits/'+key)+');background-position:'+x+'% '+y+'%;background-size:'+100*w/side+'% auto"></i>';
+}
 const opponent=i=>sprite('tea-finale',i,2);
 const anchor=(n,body)=>'<a href="#p'+n+'">'+body+'</a>';
 const names=['入席','选角色','茶会事件','第四幕','帕里'];
@@ -45,8 +58,9 @@ const tabs=active=>[1,2,10,11,12].map((p,i)=>anchor(p,active===p?'<b>'+names[i]+
 const dots=active=>roster.map(({color,name},i)=>anchor(i+3,'<span style="color:'+color+'">◆ </span>'+(active===i+3?'<b>'+name+'</b>':name))).join('');
 const centerDigits=n=>String(n).padStart(2,'0');
 const cover=pages[0].split('\n').filter(Boolean).map(s=>s.replace(/^(#|>) /,''));
+const title=cover[0].replace(/ (v[.\d]+)$/,' <small>$1</small>');
 const coverPage='<section id="p1" class="cover"><div class="border"></div>'+
-  '<div class="topline"><i>✦</i> '+cover[2]+' <i>✦</i></div><h1>'+cover[0]+'</h1><div class="subtitle">─　'+cover[1]+'　─</div>'+
+  '<div class="topline"><i>✦</i> '+cover[2]+' <i>✦</i></div><h1>'+title+'</h1><div class="subtitle">─　'+cover[1]+'　─</div>'+
   '<div class="bottom"><p>'+cover[4]+'</p><div class="icons">'+
   roster.map(({color,name},i)=>anchor(i+3,'<span style="--light:'+color+'">'+guest(i)+'</span>'+name)).join('')+
   '</div><div class="links">'+tabs(1)+'</div><div class="meta"><span>'+cover[3]+'</span><span>'+cover[5]+'</span></div></div></section>';
@@ -64,23 +78,23 @@ function normal(content,k){
   if(lead)body=body.slice(lead.length).trim();
   const title=heading.replace(/^## /,'').replace(/^\d+　/,'');
   const idx=hero?'角色　'+centerDigits(i+1)+' ／ 07':({2:'入门',10:'奇遇',11:'路线',12:'终战'}[n]);
-  const art=hero?guest(i):n===11?opponent(2)+opponent(3):n===12?opponent(0)+opponent(1):'';
+  const forms=hero?.key==='Komori'?guest(i,'.mori')+guest(i,'.penguin'):hero?.key==='Oto'?guest(i,'.mask'):'';
+  const art=hero?guest(i)+forms:n===11?opponent(2)+opponent(3):n===12?opponent(0)+opponent(1):'';
   const sub=lead || ({2:'七份邀请　·　任选一位出发',10:'一杯热茶换来的意外',11:'一条短路，四个房间',12:'第一阶段 · 帕里　 /　 第二阶段 · 太阳神帕里'})[n];
   const color=hero?.color||({2:'#42B898',10:'#D68A28',11:'#6385b0',12:'#cf7345'})[n];
   let rendered=marked.parse(body).replace(/<a href="(?!https?:)[^"]+">([^<]+)<\/a>/g,'<span class="doc">$1</span>');
   if(n===2)roster.forEach(({name},j)=>{rendered=rendered.replace('<td>'+name+'</td>','<td>'+anchor(j+3,guest(j)+'<b>'+name+'</b>')+'</td>')});
-  if(n===2)rendered=rendered.replace('查卡牌和升级数值可打开','项目目录里的卡牌和升级数值见');
   return '<section class="inner '+(hero?'hero':'chapter')+'" id="p'+n+'" style="--accent:'+color+'">'+
-    '<header><div>'+anchor(1,'✦　小菜茶会　')+'<span>／　第八只茶杯</span></div><nav>'+tabs(n)+'</nav></header>'+
+    '<header><div>'+anchor(1,'✦　P塔高手　')+'<span>／　'+cover[1]+'</span></div><nav>'+tabs(n)+'</nav></header>'+
     '<div class="heading"><div><div class="kind">'+idx+'</div><h2>'+title+'</h2><p>'+sub+'</p></div><div class="guest">'+art+'</div></div>'+
     '<div class="fit"><main>'+rendered+'</main></div>'+belt(n,i)+
     '<footer><div>'+dots(n)+'</div><span>'+centerDigits(n)+'　/　12</span></footer></section>';
 }
-const output=path.join(root,'output/pdf/小菜茶会.pdf');
+const output=path.join(root,'output/pdf/P塔高手.pdf');
 const staging=path.join(root,'tmp/pdfs/plan.html');
 fs.mkdirSync(path.dirname(staging),{recursive:true});
 fs.mkdirSync(path.dirname(output),{recursive:true});
-fs.writeFileSync(staging,'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>小菜茶会 · 第八只茶杯　单人试玩版策划案</title><style>'+read('scripts/plan.css')+'</style><body>'+coverPage+pages.slice(1).map(normal).join('')+'</body></html>');
+fs.writeFileSync(staging,'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+cover[0]+' · '+cover[1]+'</title><style>'+read('scripts/plan.css')+'</style><body>'+coverPage+pages.slice(1).map(normal).join('')+'</body></html>');
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--disable-gpu','--disable-background-networking','--disable-extensions']});
 try{
   const page=await browser.newPage({locale:'zh-CN',offline:true,viewport:{width:800,height:1130}});

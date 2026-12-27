@@ -56,7 +56,7 @@ internal sealed partial class AineKit { Task<(bool, bool, bool)> GloveChoice() =
 internal sealed partial class UruKit { Task RewardFirstEvoke() => Task.CompletedTask; }
 internal sealed partial class ShioriKit { Task RestoreHeadphones() => Task.CompletedTask; }
 
-abstract class Kit
+abstract partial class Kit
 {
     const int DummyHp = 10000;
     protected object Ctx => this;
@@ -99,9 +99,6 @@ abstract class Kit
     public virtual bool Can(string id, bool up) => true;
     public abstract Task Play(string id, bool up);
     public virtual Task After() => Task.CompletedTask;
-    public virtual string[] Buttons => [];
-    public virtual Task Action(int i) => Task.CompletedTask;
-    public virtual int Income(int amount) => amount;
     public virtual int Price(string id,int amount) => amount;
 
     public Queue<int> Choices = new();
@@ -112,7 +109,7 @@ abstract class Kit
         if (n < 0 || n >= options.Length) throw new InvalidOperationException(prompt);
         return Task.FromResult(n);
     }
-    protected async Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional=false)
+    protected async Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false, bool revealOrder = false)
     {
         var a = cards.ToArray();
         if (a.Length == 0) return null;
@@ -120,13 +117,20 @@ abstract class Kit
         if (optional) ids.Add("跳过");
         return a.ElementAtOrDefault(await Choose(prompt, ids.ToArray()));
     }
+    protected Task<CardModel?> PickGenerated(string prompt, params string[] ids) =>
+        Pick(prompt, ids.Select(id=>Card(id)), optional:true);
+    protected Task AddGenerated(CardModel card) { Give(card); return Task.CompletedTask; }
 
     public CardModel Card(string id, bool up = false) => new(Program.Rows[id], up);
     public async Task Begin()
     {
         TurnNo++;
         Me.Energy = 3;
+        if (this is KomoriKit k) k.ExpireDex();
+        await BeginTurnPowers();
         await Turn();
+        // Fixtures supply their own opening hand. Draw just the extras.
+        await Draw(AdjustHandDraw(0));
         await Drawn();
     }
     public async Task Use(string id, bool up = false, int at = 0)
@@ -161,13 +165,20 @@ abstract class Kit
     {
         var e = target ?? Aim;
         if (!Enemies.Contains(e) || n < 0 || times < 0) throw new InvalidOperationException("伤害参数错误");
-        e.CurrentHp -= n * times;
+        e.CurrentHp -= AttackDamage(n) * times;
         return Task.CompletedTask;
     }
-    protected Task Fixed(int n, Creature? target = null) => Hit(n, 1, target);
-    protected async Task Area(int n, int times=1) { foreach(var e in Enemies) await Hit(n,times,e); }
-    protected Task Splash(int n) => Area(n);
-    protected Task Guard(int n, Creature? who=null) { (who ?? Me).Block += n; return Task.CompletedTask; }
+    protected Task Fixed(int n, Creature? target = null) { (target ?? Aim).CurrentHp -= n; return Task.CompletedTask; }
+    private int AttackDamage(int n) => this is KomoriKit k ?
+        k.AttackAmount(n+Me.Powers.GetValueOrDefault("str")) : n;
+    protected Task Area(int n, int times=1) => Splash(AttackDamage(n)*times);
+    protected Task Splash(int n) { foreach(var e in Enemies) e.CurrentHp -= n; return Task.CompletedTask; }
+    protected Task Guard(int n, Creature? who=null)
+    {
+        if (n > 0 && (who ?? Me) == Me && Playing != null && this is KomoriKit k) n += k.TempDex;
+        (who ?? Me).Block += n;
+        return Task.CompletedTask;
+    }
     protected Task Mana(int n, Creature? who=null) { (who ?? Me).Energy += n; return Task.CompletedTask; }
     protected Task Heal(int n, Creature? who=null)
     {
@@ -190,6 +201,8 @@ abstract class Kit
     protected Task Earn(int n) { Gold += n; return Task.CompletedTask; }
     protected Task Buff(string name, int n, Creature? who=null)
     {
+        if ((who ?? Me) == Me && ApplyTurnPower(name,n)) return Task.CompletedTask;
+        if (this is KomoriKit k && (who ?? Me) == Me && k.ApplyFormPower(name,n)) return Task.CompletedTask;
         if (name is not ("str" or "dex" or "tempStr" or "tempDex" or "thorns" or "weak" or
             "vulnerable" or "artifact" or "regen" or "plated" or "stun" or "poison"))
             throw new NotSupportedException(name);

@@ -4,25 +4,16 @@ namespace Tea;
 internal sealed partial class NanoKit : Kit
 {
     int front=3, rear, limit=12, swaps, left, departed, guardOnce, pending;
-    int chain, duets, nextBlock, nextDraw, nextEnergy, choir, discount;
+    int chain, duets, choir, discount;
     int encore, pedal, melody, echo, rescue, resonance, practice, hair, improv;
     int nextSinger, recall, tune, piano, endHit, wings, anniversary, score, chorus;
-    bool free=true, attacked, sync, switched, newSong, doubleBat;
+    bool attacked, sync, switched, newSong, doubleBat;
     CardType? previous;
     bool Pair=>rear>0;
     bool Gone=>left>0;
     bool Manual=>Playing is {IsAutoPlay:false, IsFirstInSeries:true};
     public override string Status=>$"前蝠 {front} · 后蝠 {rear} / {limit}　离场 {left}（共 {departed}）　交替 {chain}"+(echo>0?$" · 蝠击 +{echo}":"")+(doubleBat?" · 下次双击":"");
-    public override string[] Buttons=>Pair&&free ? ["换位"] : [];
     public override Task Start() { front=rear=3; return Task.CompletedTask; }
-    public override async Task Action(int i)
-    {
-        if(i!=0 || !Pair || !free) return;
-        free=false;
-        if(EnhancedStarter) doubleBat=true;
-        await Switch();
-        RewardFreeSwap();
-    }
     async Task Switch()
     {
         if(!Pair) return;
@@ -83,7 +74,7 @@ internal sealed partial class NanoKit : Kit
             if(rescue>0) Stitch(front==0?0:1,rescue);
             if(resonance>0)await Guard(resonance*(hp>=6?2:1));
             if(encore>0)await Splash(encore);
-            nextDraw+=nextSinger; nextEnergy+=nextSinger;
+            if(nextSinger>0) {await Buff("nextDraw",nextSinger);await Buff("nextEnergy",nextSinger);}
         }
         return hp;
     }
@@ -105,16 +96,15 @@ internal sealed partial class NanoKit : Kit
     public override async Task Turn()
     {
         swaps=guardOnce=chain=duets=choir=discount=0;
-        previous=null; free=true; attacked=doubleBat=false;
+        previous=null; attacked=doubleBat=false;
         if(!Pair) Stitch(front==0?0:1,Late?4:2);
-        if(nextBlock>0)await Guard(nextBlock);
-        if(nextEnergy>0)await Mana(nextEnergy);
-        if(nextDraw>0)await Draw(nextDraw);
-        nextBlock=nextEnergy=nextDraw=0;
         if(anniversary>0) {await Buff("str",anniversary);await Buff("dex",anniversary);}
     }
     public override async Task Drawn()
     {
+        await Add("T01");
+        // Resolve each copy after the swap is in hand. Tools of the Trade
+        // would draw all copies together before the starter generated T01.
         for(int i=0;i<improv;i++)
         {
             await Draw(1);
@@ -129,6 +119,7 @@ internal sealed partial class NanoKit : Kit
     }
     public override bool Can(string id,bool up)=>id switch
     {
+        "T01"=>Pair,
         "C14" or "U16" or "R04" or "R11" or "M02"=>front>0, "R03"=>Pair, "M05" or "R15"=>Gone||up,
         "R17"=>chain>=(up?1:2), _=>true
     };
@@ -144,6 +135,12 @@ internal sealed partial class NanoKit : Kit
         int hp=enemy?.CurrentHp??0;
         switch(id)
         {
+            case "T01":
+                if(EnhancedStarter)doubleBat=true;
+                await Switch();
+                RewardFreeSwap();
+                if(up)await Draw(1);
+                break;
             case "B01":await Hit(V(6,9));break;
             case "B02":await Guard(V(5,8));break;
             case "B03":await Guard(3);await Thread(V(3,5));break;
@@ -193,10 +190,10 @@ internal sealed partial class NanoKit : Kit
             case "U20":await Mana(Gone?2:1);if(Gone)await Draw(2);break;
             case "U21":
                 var top=Deck.Take(4).ToList();
-                if(await Pick("可拿一张攻击",top.Where(x=>x.Type==CardType.Attack),true) is {} take) {top.Remove(take);await ToHand(take);}
+                if(await Pick("可拿一张攻击",top.Where(x=>x.Type==CardType.Attack),true,revealOrder:true) is {} take) {top.Remove(take);await ToHand(take);}
                 for(int i=0;top.Count>1;i++)
                 {
-                    if(await Pick($"选择从上往下第 {i+1} 张",top) is not {} next)break;
+                    if(await Pick($"选择从上往下第 {i+1} 张",top,revealOrder:true) is not {} next)break;
                     top.Remove(next);ReorderDeck(next,i);
                 }
                 break;
@@ -207,7 +204,7 @@ internal sealed partial class NanoKit : Kit
             case "U23":choir+=V(2,3);break;
             case "U24":foreach(var e in Enemies) await Buff("weak",V(1,2),e);if(!attacked)await Guard(6);break;
             case "U25":await Draw(V(2,3));if(await Pick("可消耗 1 张手牌",Hand,true) is {} burn)await Remove(burn);break;
-            case "U26":await Guard(V(12,16));nextBlock+=8;break;
+            case "U26":await Guard(V(12,16));await Buff("nextBlock",8);break;
             case "U27":encore+=V(8,11);break;
             case "U28":pedal+=V(3,4);break;
             case "U29":melody+=V(2,3);break;

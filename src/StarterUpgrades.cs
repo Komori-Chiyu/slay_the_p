@@ -38,21 +38,22 @@ public abstract class RefinedTeaRelic(HeroData hero, string extra) : TeaRelic
     public override bool IsAllowedAtNeow(Player player) => false;
     public override List<(string,string)> Localization => new RelicLoc(Info.Relic + "＋",
         Info.Description.Replace("每战储存 6 治疗", "每战储存 9 治疗")
-            .Replace("开战有 3 个宠物位", "开战有 4 个宠物位") + extra, "小菜茶会 · " + Info.Name);
+            .Replace("1 费、保留的《翻面》", "0 费、保留的《翻面＋》")
+            .Replace("开战有 3 个宠物位", "开战有 4 个宠物位") + extra, "P塔高手 · " + Info.Name);
 }
 
 [Pool(typeof(NanoRelics))]
 public sealed class RefinedNano() : RefinedTeaRelic(HeroCatalog.Nano,
-    "每回合免费换位后，若两只蝠都在，下一次蝠击额外结算 1 次。");
+    "打出《交换位置》后，若两只蝠都在，下一次蝠击额外结算 1 次。");
 [Pool(typeof(KomoriRelics))]
 public sealed class RefinedKomori() : RefinedTeaRelic(HeroCatalog.Komori,
-    "进入企鹅时抽 2 张。退出时，将一张《肉肉掩护》加入手牌。");
+    "");
 [Pool(typeof(RinRelics))]
 public sealed class RefinedRin() : RefinedTeaRelic(HeroCatalog.Rin,
-    "每次满足连击条件时，可以将本次治疗推迟至回合结束。");
+    "满足连击条件时，若治疗会使生命超过半血，自动推迟至回合结束。");
 [Pool(typeof(AineRelics))]
 public sealed class RefinedAine() : RefinedTeaRelic(HeroCatalog.Aine,
-    "每回合可以免费将最左一张牌移到最右，或将最右一张移到最左。");
+    "每回合抽牌后获得一张 0 费的《转盘》。");
 [Pool(typeof(OtoRelics))]
 public sealed class RefinedOto() : RefinedTeaRelic(HeroCatalog.Oto,
     "开战时每 2 枚亮鳞使本场所有《龙爪》伤害增加 1，至少增加 1。");

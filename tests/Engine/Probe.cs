@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Models.Powers;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
@@ -31,7 +32,7 @@ using MegaCrit.Sts2.Core.Saves;
 
 [ModInitializer(nameof(Install))]
 [HarmonyPatch(typeof(NMainMenu),"_Ready")]
-public static class Probe
+public static partial class Probe
 {
     static string? Hero=>System.Environment.GetEnvironmentVariable("TEA_TEST_HERO");
     public static void Install()
@@ -144,27 +145,64 @@ public static class Probe
     }
     static async Task CheckForms(Player p)
     {
-        async Task Press(string title)
-        {
-            var button=Hud.FindChildren("*","Button",true,false).OfType<Button>()
-                .Single(b=>b.Text==title);
-            Check(!button.Disabled,title+" disabled");
-            button.EmitSignal(Button.SignalName.Pressed);
-            await Delay(.4);
-        }
         var self=p.Creature;
         var normal=PlayerFrame(self);
         var combat=self.CombatState!;
+        var state=p.PlayerCombatState!;
+        var enemy=combat.HittableEnemies.First();
+        enemy.SetMaxHpInternal(600);
+        enemy.SetCurrentHpInternal(600);
+        var flip=state.Hand.Cards.OfType<KomoriT03>().Single();
+        Check(flip.Keywords.Contains(CardKeyword.Retain) && flip.EnergyCost.GetResolved()==1,"retained flip");
+        Check(self.HasPower<TeaHomeStance>() && self.GetPowerAmount<DexterityPower>()==0,"opening stance");
+        void Preview(CardModel card, int value, bool damage=true)
+        {
+            var target=damage?enemy:null;
+            card.UpdateDynamicVarPreview(CardPreviewMode.Normal,target,card.DynamicVars);
+            var result=card.DynamicVars[damage?"Damage":"Block"].PreviewValue;
+            GD.Print($"TEATEST preview {card.Title} {result} {card.GetDescriptionForPile(PileType.Hand,target)}");
+            Check(result==value,"preview "+card.Title+" wanted "+value+" got "+result);
+        }
+        var strike=state.Hand.Cards.OfType<KomoriB01>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB01>());
+        var defend=state.Hand.Cards.OfType<KomoriB02>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB02>());
+        Preview(strike,6);Preview(defend,5,false);
         await Capture("komori");
-        await Press("切到小森");
+        await Play(p,flip,null);
+        Check(state.Energy==2 && self.HasPower<TeaMoriStance>() && !self.HasPower<TeaHomeStance>(),"flip cost and power");
         var mori=PlayerFrame(self);
         Check(mori!=normal && Readout().Contains("小森"),"mori");
+        Preview(strike,9);
+        var hood=state.Hand.Cards.OfType<KomoriB04>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB04>());
+        Preview(hood,9,false);
         await Capture("mori");
-        await Play(p,await Give(p,ModelDb.Card<KomoriR09>()),null);
-        await Press("变企鹅");
+        await Play(p,strike,enemy);
+        Check(enemy.CurrentHp==591,"Mori hit");
+        await Play(p,hood,null);
+        Check(self.Block==9 && self.GetPowerAmount<DexterityPower>()==3,"return block");
+        Preview(defend,8,false);
+        await PlayerCmd.GainEnergy(8,p);
+        await Play(p,await Give(p,ModelDb.Card<KomoriB04>()),null);
+        Check(self.GetPowerAmount<DexterityPower>()==3,"same form cannot stack");
+        await Play(p,await Give(p,ModelDb.Card<KomoriC14>()),null);
+        await Play(p,await Give(p,ModelDb.Card<KomoriC19>()),null);
+        var ticket=state.Hand.Cards.OfType<KomoriT04>().Single();
+        Check(ticket.Keywords.Contains(CardKeyword.Retain) && self.HasPower<TeaHomeStance>(),"manual penguin");
+        await Play(p,ticket,null);
         var penguin=PlayerFrame(self);
         Check(penguin!=normal && penguin!=mori && Readout().Contains("企鹅"),"penguin");
+        Check(self.GetPowerAmount<SlipperyPower>()==3 && self.GetPowerAmount<GigantificationPower>()==1,"penguin buffs");
+        var dance=await Give(p,ModelDb.Card<KomoriU07>());
+        Preview(dance,15);
         await Capture("penguin");
+        var handCount=state.Hand.Cards.Count;
+        await Play(p,state.Hand.Cards.OfType<KomoriT02>().Single(),null);
+        Check(state.Hand.Cards.Count==handCount && self.HasPower<GigantificationPower>(),"helper draws, triple stays");
+        await Play(p,dance,enemy);
+        Check(enemy.CurrentHp==561 && !self.HasPower<GigantificationPower>(),"triple both hits only");
+        await Play(p,await Give(p,ModelDb.Card<KomoriB01>()),enemy);
+        Check(enemy.CurrentHp==555,"next attack normal");
+        await CreatureCmd.Damage(new BlockingPlayerChoiceContext(),self,9,ValueProp.Unblockable|ValueProp.Unpowered,enemy,null,null);
+        Check(self.GetPowerAmount<SlipperyPower>()==2 && self.CurrentHp==self.MaxHp-1,"one slippery");
         int turn=combat.RoundNumber;
         PlayerCmd.EndTurn(p,false);
         for(int i=0;i<250;i++)
@@ -175,6 +213,7 @@ public static class Probe
         }
         await Delay(.5);
         Check(combat.RoundNumber>turn && PlayerFrame(self)==normal && Readout().Contains("古守"),"restore komori");
+        Check(self.GetPowerAmount<DexterityPower>()==3 && self.HasPower<TeaHomeStance>(),"one temporary dex on return");
         GD.Print("TEATEST PASS forms Komori");
         Tree.Quit();
     }
@@ -569,7 +608,7 @@ public static class Probe
             {
                 var cards=h.CardPool.AllCards.OfType<TeaCard>().ToList();
                 GD.Print($"TEATEST pool {h.Title.GetFormattedText()} {cards.Count} starters {h.StartingDeck.Count()}");
-                Check(cards.Count==(h.Info.Key=="Komori"?93:91),"unexpected pool size");
+                Check(cards.Count==(h.Info.Key switch {"Komori"=>95,"Nano" or "Aine"=>92,_=>91}),"unexpected pool size");
                 Check(UnlockState.none.Characters.Contains(h),"locked");
                 Check(h.StartingDeck.Count()==10 && h.StartingRelics.Single() is TeaRelic,"inventory");
                 foreach(var card in cards)
@@ -588,6 +627,7 @@ public static class Probe
                     var initial=copy.GetDescriptionForPile(PileType.None);
                     Check(initial.Contains(card.D.Text),"wrong description "+card.Title+" "+initial);
                     copy.UpgradeInternal(true);
+                    copy.FinalizeUpgradeInternal();
                     var upgraded=copy.GetDescriptionForPile(PileType.None);
                     Check(copy.IsUpgraded&&upgraded.Contains(card.D.Final),"upgrade "+card.Title+" "+upgraded);
                     if(card.D.Cost>=0)Check(copy.EnergyCost.GetResolved()==card.D.Cost+card.D.Delta,"cost "+card.Title);
@@ -712,6 +752,7 @@ public static class Probe
                 await visit.CurrentOptions.Last().Chosen();
             }
             GD.Print("TEATEST visits 7/7");
+            if(Flag("ARCHITECT")){await ArchitectChecks.Run(p,Flag("DECLINE"),Capture);return;}
             if(Flag("MASK")||Flag("UNMASKED"))await PlayerCmd.SetGold(Flag("MASK")?240:239,p);
             if(Flag("SPEND"))
             {
@@ -747,6 +788,9 @@ public static class Probe
             var state=p.PlayerCombatState!;
             GD.Print("TEATEST initial hand "+string.Join(",",state.Hand.Cards.Select(c=>c.Title)));
             Check(state.Hand.Cards.Count>=5,"no cards drawn");
+            if(Flag("NATIVE")){await NativeHand(p);return;}
+            var nativeChoices=new ProbeChoices();
+            using var selection=RunManager.Instance.CardSelectorStack.UseLocalSelector(nativeChoices);
             PlayerFrame(p.Creature);
             if (Flag("RESUME"))
             {
@@ -760,18 +804,8 @@ public static class Probe
             if(boss) {await CheckBoss(p);return;}
             if(Flag("SPEND")) {await CheckSpending(p,target);return;}
             if(Flag("COMBO")) {await CheckClaw(p,target);return;}
-            var route=Hud.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="参加茶会");
-            Check(!route.Disabled && p.RunState.Acts[^1].BossEncounter is not TeaFinale,"premature join");
-            var third=p.RunState.Acts[2].BossEncounter.Id;
-            route.EmitSignal(Button.SignalName.Pressed);
-            await Delay(.25);
-            var decision=Hud.FindChildren("*","GridContainer",true,false).OfType<GridContainer>().Single();
-            var selected=decision.GetChild<Button>(Flag("UPGRADE")?0:1);
-            selected.EmitSignal(Button.SignalName.Pressed);
-            await Delay(.35);
-            Check((p.RunState.Acts[^1].BossEncounter is TeaFinale)!=Flag("UPGRADE"),"route selection");
-            Check(p.RunState.Acts[2].BossEncounter.Id==third && p.RunState.Acts.Count==(Flag("UPGRADE")?3:4),"third act overwritten");
-            GD.Print("TEATEST route "+p.RunState.Acts[^1].BossEncounter.Title.GetFormattedText());
+            Check(!Hud.FindChildren("*","Button",true,false).OfType<Button>().Any(),"combat action button");
+            Check(p.RunState.Acts.Count==3 && p.RunState.Acts[^1].BossEncounter is not TeaFinale,"premature join");
             var restored=RunState.FromSerializable(RunManager.Instance.ToSave(null));
             var rp=restored.Players.Single();
             Check(rp.Character.Id==p.Character.Id && rp.Deck.Cards.Select(c=>c.Id).SequenceEqual(p.Deck.Cards.Select(c=>c.Id)) &&
@@ -805,11 +839,6 @@ public static class Probe
                 var enemies=combat.HittableEnemies;
                 if(enemies.Count==0) break;
                 if(cm.IsExecutingCardOrPotionEffect(p)) {await Delay(.15);continue;}
-                if(Hero=="Komori")
-                {
-                    var swap=hud!.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text=="切到小森"&&!b.Disabled);
-                    if(swap!=null)swap.EmitSignal(Button.SignalName.Pressed);
-                }
                 var next=state.Hand.Cards.OfType<TeaCard>().Where(c=>c.CanPlay()).OrderByDescending(c=>c.D.Id is "B03" or "B04"? 2:c.Type==CardType.Attack?1:0).FirstOrDefault();
                 if(next==null)
                 {
@@ -850,7 +879,7 @@ public static class Probe
                 samples+=3;
             }
             GD.Print("TEATEST reward cards "+samples);
-            GD.Print($"TEATEST PASS {Hero} hp={p.Creature.CurrentHp} gold={p.Gold} actions={actions} turns={ends+1} choices={choices}");
+            GD.Print($"TEATEST PASS {Hero} hp={p.Creature.CurrentHp} gold={p.Gold} actions={actions} turns={ends+1} choices={choices+nativeChoices.Count}");
         }
         catch(Exception e) {GD.Print("TEATEST FAIL "+e);}
         await Delay(.5);

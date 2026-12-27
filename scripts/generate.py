@@ -9,7 +9,7 @@ heroes=json.loads((DATA/'heroes.json').read_text(encoding='utf8'))
 def q(x): return json.dumps(x,ensure_ascii=False)
 def read(key):
     rows=[s.split('|') for s in (DATA/(key+'.txt')).read_text(encoding='utf8').splitlines() if s.strip()]
-    expected={f'{p}{i:02d}' for p,n in dict(B=4,C=20,U=35,R=25,A=2,M=5,T=2 if key=='Komori' else 0).items() for i in range(1,n+1)}
+    expected={f'{p}{i:02d}' for p,n in dict(B=4,C=20,U=35,R=25,A=2,M=5,T={'Komori':4,'Nano':1,'Aine':1}.get(key,0)).items() for i in range(1,n+1)}
     assert {r[0] for r in rows}==expected and len(rows)==len(expected)==len(set(r[1] for r in rows)),key
     for row in rows:
         assert len(row)==9 and all(row[:8]),row
@@ -39,7 +39,7 @@ public sealed class {key}Relic : TeaRelic {{ public override HeroData Info => He
             final=upgraded_text(key,[i,n,c,t,tags,text,up,target,flags])
             # Godot renders these from Keywords on separate lines and adds the
             # localized tooltip. Keep the words in the offline compendium.
-            for kwd,term in (('exhaust','消耗。'),('retain','保留。')):
+            for kwd,term in (('exhaust','消耗。'),('retain','保留。'),('ethereal','虚无。')):
                 if kwd in flags.split(','):
                     text=text.removesuffix(term)
                     final=final.removesuffix(term)

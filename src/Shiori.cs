@@ -4,7 +4,7 @@ namespace Tea;
 
 internal sealed partial class ShioriKit : Kit
 {
-    int sleepy, spent, lastSpent, totalSpent, slept, overflow, attacks, warm, energyNext;
+    int sleepy, spent, lastSpent, totalSpent, slept, overflow, attacks, warm;
     int noise, extra, guardSleep, regainSleep, strength, highDraw, night, spendDraw, rain;
     int loop, dreamDamage, spring, bookmark, birthday, stage, stageDraw, breeze, workout;
     int contract, contractDamage, allyBlock, breezeCards;
@@ -30,7 +30,6 @@ internal sealed partial class ShioriKit : Kit
     {
         spent = lastSpent = slept = overflow = attacks = warm = 0;
         bookmarkDraws = countingDraws = 0;
-        if (energyNext > 0) { await Mana(energyNext); energyNext = 0; }
         await Gain(3 + extra);
         if (highDraw > 0 && sleepy >= 8) await Draw(highDraw);
     }
@@ -38,7 +37,7 @@ internal sealed partial class ShioriKit : Kit
     public override async Task End()
     {
         if (night > 0 && Sleeping) await Gain(night);
-        if (sleepy == 12) energyNext += birthday;
+        if (sleepy == 12 && birthday > 0) await Buff("nextEnergy", birthday);
         if (Late && sleepy==12) { await Splash(12); await Guard(12); }
         if (noise > 0 && sleepy >= 2) await Guard(noise * (sleepy / 2));
         if (dreamDamage > 0)

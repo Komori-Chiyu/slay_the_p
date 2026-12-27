@@ -6,43 +6,26 @@ internal sealed partial class AineKit : Kit
     readonly List<CardModel> frozen = [];
     CardModel[] kept = [];
     int coldPlays, hotPlays, middlePlays, coldRewards, hotRewards, nextAttack;
-    int trainingCold, trainingHot, kitchenBonus, nextEnergy, nextBlock;
-    bool contrast, movedByRelic;
+    int trainingCold, trainingHot, kitchenBonus;
+    bool contrast;
 
     // Passive effects store the combined value of the powers actually played.
     int freezeBlock, fryingPan, panGuard, soda, coldDraw, butter, coldPlate, peach, contrastBlock, stars;
     int queenDraw, queenEnergy, slowCook, preheat, cycle, quench, refill, spatula, spatulaPlus;
-    int extraDraw, menu, dinner;
+    int menu, dinner;
 
     public override string Status =>
         $"冷 {coldRewards}/2 · 热 {hotRewards}/2 · 冷藏 {frozen.Count} · 温差{(contrast ? "√" : "×")}"
         + (nextAttack > 0 ? $" · 热攻+{nextAttack}" : "")
         + (kitchenBonus > 0 ? $" · 台+{kitchenBonus}" : "");
 
-    public override string[] Buttons => EnhancedStarter && !movedByRelic && Hand.Length >= 2
-        ? ["左移到右", "右移到左"] : [];
-
-    public override async Task Action(int i)
-    {
-        if (!EnhancedStarter || movedByRelic || i is not (0 or 1)) return;
-        var hand = Hand;
-        if (hand.Length < 2) return;
-        movedByRelic = true;
-        if (i == 0) await Move(hand[0], hand.Length - 1);
-        else await Move(hand[^1], 0);
-    }
-
     public override async Task Turn()
     {
-        movedByRelic = false;
         coldPlays = hotPlays = middlePlays = coldRewards = hotRewards = nextAttack = 0;
         contrast = false;
         var hand = Hand;
         kept = frozen.Where(c => hand.Contains(c)).ToArray();
         frozen.Clear();
-        if (nextEnergy > 0) await Mana(nextEnergy);
-        if (nextBlock > 0) await Guard(nextBlock);
-        nextEnergy = nextBlock = 0;
         if (kept.Length > 0)
         {
             if (coldPlate > 0) await Guard(coldPlate);
@@ -52,8 +35,8 @@ internal sealed partial class AineKit : Kit
 
     public override async Task Drawn()
     {
-        if (extraDraw > 0) await Draw(extraDraw);
         if (spatula > 0) await Add("B03", spatula);
+        if (EnhancedStarter) await Add("T01");
         if (spatulaPlus > 0) await Add("B03", spatulaPlus, true);
         foreach (var c in kept.Reverse())
             if (Hand.Contains(c)) await Move(c, 0);
@@ -158,6 +141,10 @@ internal sealed partial class AineKit : Kit
 
         switch (id)
         {
+            case "T01":
+                await Arrange();
+                if (up) await Draw(1);
+                break;
             case "B01": await Strike(V(6, 9)); break;
             case "B02": await Guard(V(5, 8)); break;
             case "B03": await Guard(V(2, 4)); await Arrange(); break;
@@ -239,7 +226,7 @@ internal sealed partial class AineKit : Kit
                 await Guard(V(8, 12));
                 if (madeContrast) { await Draw(1); await Freeze(1); }
                 break;
-            case "U23": nextEnergy++; await Freeze(V(1, 2)); break;
+            case "U23": await Buff("nextEnergy", 1); await Freeze(V(1, 2)); break;
             case "U24": await Guard(V(7, 10)); await SwapEnds(); if (contrast) await Guard(7); break;
             case "U25": await Guard(V(15, 20)); await AllDebuff("weak", 1); break;
             case "U26":
@@ -287,7 +274,7 @@ case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
                 break;
             case "R14":
                 await Guard(V(10, 13));
-                if (contrast) nextBlock += V(10, 13);
+                if (contrast) await Buff("nextBlock", V(10, 13));
                 break;
             case "R15": coldRewards = hotRewards = 0; await Draw(V(1, 2)); break;
             case "R16": await Heal(V(4, 6)); await Guard(7); break;
@@ -385,7 +372,7 @@ case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
             case "R22": quench += V(5, 7); break;
             case "R23": refill++; break;
             case "R24": if (up) spatulaPlus++; else spatula++; break;
-            case "R25": extraDraw++; break;
+            case "R25": await Buff("machineLearning", 1); break;
             case "A02": menu++; if (up) kitchenBonus++; break;
             case "M05": dinner++; break;
         }

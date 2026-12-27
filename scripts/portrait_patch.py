@@ -5,7 +5,9 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PATTERNS = ("Tea.csproj", "TeaParty.json", "src/**/*.cs", "tests/Engine/*.cs", "tests/Engine/run.py")
+PATTERNS = ("Tea.csproj", "TeaParty.json", "src/**/*.cs", "tests/Engine/*.cs", "tests/Engine/run.py",
+            "data/*.txt", "data/heroes.json", "scripts/generate.py", "scripts/terms.py", "scripts/upgrade.py",
+            "tests/Cards/*.cs", "tests/Cards/*.csproj", "tests/Balance/*.cs", "tests/Balance/*.csproj")
 
 
 def files(root):
@@ -16,14 +18,16 @@ def generate(current, archived):
     if json.loads((archived / "TeaParty.json").read_text(encoding="utf8"))["version"] != "v0.2.4":
         raise ValueError("请提供 v0.2.4 的源码备份")
     originals = files(archived)
-    if not {Path(p) for p in ("Tea.csproj", "src/BattleArt.cs", "tests/Engine/Probe.cs", "tests/Engine/run.py")} <= originals:
+    if not {Path(p) for p in ("Tea.csproj", "src/BattleArt.cs", "tests/Engine/Probe.cs", "tests/Engine/run.py",
+            "data/Komori.txt", "data/heroes.json", "scripts/generate.py", "scripts/terms.py", "scripts/upgrade.py",
+            "tests/Cards/Kit.cs", "tests/Balance/Kit.cs")} <= originals:
         raise ValueError("请提供包含 src 和 tests/Engine 的完整备份")
     pieces = []
     for rel in sorted(files(current) | originals):
         new, old = current / rel, archived / rel
         left = "a/" + rel.as_posix() if new.is_file() else "/dev/null"
         right = "b/" + rel.as_posix() if old.is_file() else "/dev/null"
-        result = subprocess.run(["diff", "-u", "--label", left, "--label", right,
+        result = subprocess.run(["diff", "-u", "--suppress-blank-empty", "--label", left, "--label", right,
                                  new if new.is_file() else "/dev/null", old if old.is_file() else "/dev/null"],
                                 stdout=subprocess.PIPE)
         if result.returncode not in (0, 1):

@@ -73,7 +73,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小菜茶会 · 七人立绘</title>
+<title>P塔高手 · 七人立绘</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#f7d396;--line:#40565d;--ink:#102127;--mist:#afc5c6}
@@ -131,7 +131,7 @@ button:hover{border-color:var(--gold)}
 </head>
 <body id="top">
 <main>
-<header><h1>小菜茶会<span>七人立绘</span></h1>
+<header><h1>P塔高手<span>七人立绘</span></h1>
 <small>@VERSION@　选角与战斗实机对照　·　点画面看大图</small></header>
 <nav aria-label="跳到角色">@NAV@</nav>
 @SCENES@

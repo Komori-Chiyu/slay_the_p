@@ -102,6 +102,16 @@ internal sealed partial class Campaign
     public Task<IEnumerable<CardModel>> GetSelectedCards(IEnumerable<CardModel> cards,int minSelect,int maxSelect)
     {
         var list=cards.ToArray();
+        if(nativePrompt is {} prompt && maxSelect==1 && list.Length>0)
+        {
+            var options=list.Select(c=>c.Title).ToList();
+            if(minSelect==0)options.Add("跳过");
+            int index=intents.TryDequeue(out int intent)?intent:Decide(prompt,[..options],null);
+            index=Math.Clamp(index,0,options.Count-1);
+            Log($"native choice {prompt} => {options[index]}");
+            NoteChoice(prompt,options[index]);
+            return Task.FromResult<IEnumerable<CardModel>>(index<list.Length?[list[index]]:[]);
+        }
         bool favor=upgrading||!remove && list.Any(c=>!p.Deck.Cards.Contains(c) && p.PlayerCombatState?.Hand.Cards.Contains(c)!=true);
         int n=Math.Min(list.Length,Math.Clamp(favor?1:minSelect,minSelect,maxSelect));
         var picks=list.OrderByDescending(c=>upgrading?Upgrade(c):Quality(c)*(favor?1:-1)).Take(n).ToList();

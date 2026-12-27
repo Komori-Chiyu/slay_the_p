@@ -21,13 +21,11 @@ static class Program
         {
             string key = entry.Name;
             string[] rows = File.ReadAllLines(Path.Combine(dir, key + ".txt"));
-            var deck = new[] { 1,1,1,1, 2,2,2,2, 3,4 }.Select(i =>
-            {
-                var row = rows.Single(s => s.StartsWith($"B0{i}|", StringComparison.Ordinal)).Split('|');
-                return new CardModel(row[0], int.Parse(row[2]),
-                    row[3] == "攻击" ? CardType.Attack : CardType.Skill, row[7]);
-            }).ToArray();
-            return new Hero(key, entry.Value[0].GetString()!, entry.Value[1].GetInt32(), deck,
+            var cards = rows.Select(s=>s.Split('|'))
+                .Where(r=>r[0][0] is 'B' or 'T' || key=="Oto" && r[0]=="C03")
+                .Select(CardModel.Read).ToDictionary(c=>c.Id);
+            var deck = new[] { 1,1,1,1, 2,2,2,2, 3,4 }.Select(i => cards[$"B0{i}"] with { }).ToArray();
+            return new Hero(key, entry.Value[0].GetString()!, entry.Value[1].GetInt32(), deck, cards,
                 key switch
                 {
                     "Nano" => () => new NanoKit(),
@@ -49,7 +47,7 @@ static class Program
         return key switch
         {
             "Nano" => $"挡刀 {a} 次，共挡 {b}",
-            "Komori" => $"免费切换 {a} 次，企鹅 {b} 次",
+            "Komori" => $"形态切换 {a} 次，企鹅 {b} 次",
             "Rin" => $"提前回血 {a} 次，共回 {b}",
             "Aine" => $"冷奖 {a} 次，热奖 {b} 次",
             "Oto" => $"成交 {a} 次，花 {b} 金，净 {results.Average(x=>x.Coins-99):+0.00;-0.00;0} 金",

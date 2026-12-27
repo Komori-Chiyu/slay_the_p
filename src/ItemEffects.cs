@@ -24,10 +24,10 @@ internal sealed partial class KomoriKit
 {
     bool badgeIssued;
 
-    internal Task PenguinSoda()
+    internal async Task PenguinSoda()
     {
-        Gain(3);
-        return Draw(1);
+        await Gain(3);
+        await Draw(1);
     }
 
     async Task IssueBadgeCards()
@@ -72,13 +72,12 @@ internal sealed partial class AineKit
             await Flip();
     }
 
-    async Task<(bool, bool, bool)> GloveChoice()
+    Task<(bool, bool, bool)> GloveChoice()
     {
-        if (gloveOffered || P.GetRelic<OvenGloves>() is not { } gloves) return (false, false, true);
+        if (gloveOffered || P.GetRelic<OvenGloves>() is not { } gloves) return Task.FromResult((false, false, true));
         gloveOffered = true;
         gloves.Flash();
-        int pick = await Choose("隔热手套 · 这张牌从哪里打出？", "中央", "最左 · 冷出", "最右 · 热出");
-        return (pick == 1, pick == 2, pick is not (1 or 2));
+        return Task.FromResult((!Attack, Attack, false));
     }
 }
 

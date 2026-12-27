@@ -11,6 +11,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Entities.Relics;
@@ -26,7 +27,7 @@ public static class TeaMain
     public static void Load()
     {
         new Harmony("local.slayspire.teaparty").PatchAll(typeof(TeaMain).Assembly);
-        GD.Print($"[TeaParty] 小菜茶会 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
+        GD.Print($"[TeaParty] P塔高手 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
     }
 }
 
@@ -38,7 +39,7 @@ public sealed class HeroData
     internal string Introduction => Key switch
     {
         "Nano" => "吸血姬的两只牵丝蝠，一只挡刀，一只出击。换位保护它们，或让它们离场再登台。",
-        "Komori" => "古守善守，小森善攻。切换形态积攒变身值，还可以请肉肉来帮忙。",
+        "Komori" => "用牌在古守与小森间切换，切回古守获得临时敏捷。每次切换攒 1 点，满 5 点获得《企鹅登场》。",
         "Rin" => "好胜的天使把生命押在下一次连击上。压低血线打出重拳，再靠命中回血。",
         "Aine" => "料理台左边冷藏，右边加热。调整手牌顺序，左右开弓制造温差。",
         "Oto" => "想攒五千兆的龙女。存钱养鳞，花钱加购，也可以靠越打越强的零费龙爪解决对手。",
@@ -79,7 +80,7 @@ public abstract class TeaHero : PlaceholderCharacterModel
     public override List<(string,string)> Localization => new CharacterLoc(
         Info.Name, Info.Name, Info.Introduction, "她","她","她的","她的","红茶",
         "轮到你了。","先替我喝杯茶吧。","再来一局！","茶点钱够了。",Info.Name+"的牌",
-        "加入"+Info.Name+"的牌。",("shortTitle",Info.Name),("bestiaryQuote","第八只茶杯是谁的？"),("unlockText","加入茶会。"));
+        "加入"+Info.Name+"的牌。",("shortTitle",Info.Name),("bestiaryQuote","谁来挑战太阳神？"),("unlockText","加入茶会。"));
     public override bool AllowInVanillaRandomCharacterSelect => false;
 }
 
@@ -102,11 +103,22 @@ public sealed record Definition(HeroData Hero,string Id,string Name,int Cost,Car
 public abstract class TeaCard : CustomCardModel
 {
     public Definition D { get; }
-    protected TeaCard(Definition d) : base(Math.Max(0,d.Cost),d.Type,d.Rarity,d.Target,d.Rarity!=CardRarity.Token) { D=d; }
+    private readonly TeaPreview preview;
+    // Non-zero only for the duration of an engine preview, never for resolution.
+    internal int PreviewSegment { get; set; }
+    protected TeaCard(Definition d) : base(Math.Max(0,d.Cost),d.Type,d.Rarity,d.Target,d.Rarity!=CardRarity.Token)
+    {
+        D=d;
+        preview=new(d);
+    }
+    protected override IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar> CanonicalVars =>
+        preview.Variables();
     protected override bool HasEnergyCostX => D.Cost<0;
     public override CardMultiplayerConstraint MultiplayerConstraint => D.Id[0]=='M' ? CardMultiplayerConstraint.MultiplayerOnly : CardMultiplayerConstraint.None;
     public override IEnumerable<CardKeyword> CanonicalKeywords => D.Keywords;
-    protected override HashSet<CardTag> CanonicalTags => D.Id switch { "B01"=>[CardTag.Strike], "B02"=>[CardTag.Defend], "T01" or "T02"=>[CardTag.Minion], _=>[] };
+    protected override IEnumerable<string> ExtraRunAssetPaths => D.Hero.Key=="Komori" && D.Id=="R25"
+        ? MegaCrit.Sts2.Core.Nodes.Vfx.Forms.NDemonFormVfx.AssetPaths : base.ExtraRunAssetPaths;
+    protected override HashSet<CardTag> CanonicalTags => D.Id switch { "B01"=>[CardTag.Strike], "B02"=>[CardTag.Defend], "T01" or "T02" when D.Hero.Key=="Komori"=>[CardTag.Minion], _=>[] };
     public override bool GainsBlock => D.Text.Contains("格挡");
     public override bool CanBeGeneratedInCombat => D.Id[0] is 'C' or 'U' or 'R' or 'M';
     public override bool CanBeGeneratedByModifiers => CanBeGeneratedInCombat;
@@ -118,8 +130,7 @@ public abstract class TeaCard : CustomCardModel
     {
         get
         {
-            List<(string,string)> result=new CardLoc(D.Name,
-                D.Final == D.Text ? D.Text : "{IfUpgraded:show:"+D.Final+"|"+D.Text+"}");
+            List<(string,string)> result=new CardLoc(D.Name,preview.Description);
             var tips=Hints;
             for(int i=0;i<tips.Length;i++)
             {
@@ -133,6 +144,11 @@ public abstract class TeaCard : CustomCardModel
     {
         get
         {
+            if(D.Hero.Key == "Komori" && D.Id == "T04")
+            {
+                yield return HoverTipFactory.FromPower<SlipperyPower>(3);
+                yield return HoverTipFactory.FromPower<GigantificationPower>(1);
+            }
             for(int i=0;i<Hints.Length;i++)
             {
                 string loc=$"{Id.Entry}.help{i}.";
@@ -142,6 +158,7 @@ public abstract class TeaCard : CustomCardModel
     }
     protected override void OnUpgrade()
     {
+        preview.Upgrade(DynamicVars);
         if(D.Delta!=0) EnergyCost.UpgradeBy(D.Delta);
         if(D.Upgrade.Contains("移除消耗")) RemoveKeyword(CardKeyword.Exhaust);
     }
@@ -161,7 +178,7 @@ public abstract partial class TeaRelic : CustomRelicModel
     public abstract HeroData Info { get; }
     public override RelicRarity Rarity => RelicRarity.Starter;
     public override List<(string,string)> Localization => new RelicLoc(Info.Relic, Info.Description,
-        "小菜茶会 · "+Info.Name, ("glass",Info.Name+"的海玻璃"));
+        "P塔高手 · "+Info.Name, ("glass",Info.Name+"的海玻璃"));
     public override string PackedIconPath => TeaIcons.Path(Info);
     protected override string PackedIconOutlinePath => TeaIcons.Path(Info);
     protected override string BigIconPath => TeaIcons.Path(Info);
@@ -218,24 +235,12 @@ public abstract partial class TeaRelic : CustomRelicModel
     public override decimal ModifyDamageAdditive(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? cardPlay)
     {
         if (dealer == null || cardSource?.Type != CardType.Attack || Live is not { } k) return 0;
-        int bonus = k.allyHits.GetValueOrDefault(dealer);
-        if (k is KomoriKit komori && dealer == Owner.Creature && IsForeign(cardSource) && IsMove(props))
-            bonus += komori.ForeignAttackBonus(cardSource, cardPlay);
-        return bonus;
+        return k.allyHits.GetValueOrDefault(dealer);
     }
     public override Task AfterDamageGiven(PlayerChoiceContext ctx,Creature? dealer,DamageResult result,ValueProp props,Creature target,CardModel? source)
     {
-        if (dealer == null || source?.Type != CardType.Attack || Live is not { } k) return Task.CompletedTask;
-        k.allyHits.Remove(dealer);
-        if (k is KomoriKit komori && dealer == Owner.Creature && IsForeign(source) && IsMove(props))
-            komori.NoteForeignHit(source);
+        if (dealer != null && source?.Type == CardType.Attack && Live is { } k) k.allyHits.Remove(dealer);
         return Task.CompletedTask;
-    }
-    public override decimal ModifyDamageMultiplicativeLate(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? cardPlay)
-    {
-        if (dealer?.IsMonster==true && target==Owner.Creature && props.HasFlag(ValueProp.Move) && Live is KomoriKit k && k.Income(10)>10)
-            return 1.5m;
-        return 1m;
     }
     public override decimal ModifyHpLostBeforeOsty(Creature target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,DamagePreviewTiming timing)
     {

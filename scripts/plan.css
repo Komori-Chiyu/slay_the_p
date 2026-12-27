@@ -13,6 +13,9 @@ a{color:inherit;text-decoration:none}
 .topline{margin-top:20mm;font-size:15px;letter-spacing:.2em;color:#ffe6b5}
 .topline i{font-style:normal;color:#e7b975;padding:0 3mm}
 h1{font:900 80px/1.3 var(--serif);letter-spacing:.16em;padding-left:.16em;margin:7mm auto 3mm;text-shadow:0 2px 11px #0e132e}
+h1 small{font:600 22px/1.5 "Noto Sans CJK SC",sans-serif;color:#ffe6b5;letter-spacing:.045em}
+.face{border-radius:50%}
+.inner .face{background-color:var(--pale);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
 .subtitle{font:600 24px/1.5 var(--serif);letter-spacing:.18em;color:#ffd899}
 .bottom{position:absolute;bottom:15mm;left:15mm;right:15mm}
 .bottom>p{font:500 18px/1.6 var(--serif);letter-spacing:.06em}
@@ -37,6 +40,8 @@ h2{font:800 30px/1.5 var(--serif);color:var(--deep);margin:1mm 0 1.5mm}
 .heading p{font-size:14px;line-height:1.5;color:var(--muted);letter-spacing:.04em}
 .guest{display:flex;align-items:center;justify-content:flex-end}
 .guest .art{width:32mm;height:32mm}
+.hero .guest{gap:1.5mm}
+.hero .guest:has(.art+.art) .art{width:24.5mm;height:24.5mm}
 .chapter .guest .art{width:34mm;height:34mm}
 .fit{flex:auto;min-height:0}
 main{font-size:15px;line-height:1.57;text-wrap:pretty;line-break:strict;display:flow-root}

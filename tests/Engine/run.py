@@ -25,6 +25,8 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
 FLAGS = {
+    "native": ("TEA_NATIVE",),
+    "architect": ("TEA_ARCHITECT",), "ending": ("TEA_ARCHITECT","TEA_DECLINE"), "architect10": ("TEA_ARCHITECT","TEA_A10"),
     "examples": ("TEA_EXAMPLES",),
     "glass": ("TEA_GLASS",),
     "forms": ("TEA_FORMS",),
@@ -36,7 +38,7 @@ FLAGS = {
     "gate": ("TEA_BOSS", "TEA_GATE"), "select": ("TEA_SELECT",), "normal": (), "boss": ("TEA_BOSS",), "upgraded": ("TEA_UPGRADE",),
     "spend": ("TEA_SPEND",), "combo": ("TEA_COMBO",), "sleep": ("TEA_BOSS", "TEA_SLEEP"),
 }
-SPECIAL = {"examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
+SPECIAL = {"native":"Komori","architect":"Komori","ending":"Aine","architect10":"Rin","examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
 EXE = "SlayTheSpire2"
 DATA = "data_sts2_linuxbsd_x86_64"
 BIN = Path("bin/Release/net9.0")

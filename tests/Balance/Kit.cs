@@ -12,8 +12,15 @@ readonly record struct SimEnergy(int Base)
 }
 enum DamagePreviewTiming { None }
 record CardPlay(bool IsAutoPlay = false, bool IsFirstInSeries = true);
-record CardModel(string Id, int Cost, CardType Type, string Target)
+record CardModel(string Id, int Cost, CardType Type, string Target, bool Retain, bool Exhaust, bool Ethereal)
 {
+    public static CardModel Read(string[] row)
+    {
+        var keywords=row[8].Split(',');
+        return new CardModel(row[0],int.Parse(row[2]),
+            row[3]=="攻击" ? CardType.Attack : CardType.Skill,row[7],
+            keywords.Contains("retain"),keywords.Contains("exhaust"),keywords.Contains("ethereal"));
+    }
     public SimEnergy EnergyCost => new(Cost);
     public int ResolveEnergyXValue() => throw new NotSupportedException();
 }
@@ -71,16 +78,15 @@ abstract partial class Kit
     public virtual bool Can(string id, bool up) => true;
     public abstract Task Play(string id, bool up);
     public virtual Task After() => Task.CompletedTask;
-    public virtual string[] Buttons => [];
-    public virtual Task Action(int i) => Task.CompletedTask;
-    public virtual int Income(int amount) => amount;
     public virtual int Price(string id, int amount) => amount;
 
     int strength;
     protected Task Hit(int damage, int times = 1, Creature? target = null)
     {
         if ((target ?? Target ?? Foe) != Foe) throw new InvalidOperationException();
-        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - (damage+strength) * times);
+        int amount = damage + strength;
+        if (this is KomoriKit k) amount = k.AttackAmount(amount);
+        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - amount * times);
         return Task.CompletedTask;
     }
 
@@ -103,12 +109,13 @@ abstract partial class Kit
         if (who != null && who != Me) throw new NotSupportedException();
         // With five drawn and at most four starter plays there is no singleton.
         // Left rewards resolve before printed block, even on skills.
-        if (this is AineKit && Index == 0 && firstGuard && coldRewards < 2)
+        if (Playing != null && this is AineKit && Index == 0 && firstGuard && coldRewards < 2)
         {
             coldRewards++;
             events.Primary++;
         }
         firstGuard = false;
+        if (n > 0 && Playing != null && this is KomoriKit k) n += k.TempDex;
         Me.Block += n;
         return Task.CompletedTask;
     }
@@ -154,11 +161,19 @@ abstract partial class Kit
         return Task.FromResult(result);
     }
 
-    protected Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false)
+    protected Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false, bool revealOrder = false)
     {
         var list = cards.ToArray();
         int i = path.Next(list.Length + (optional ? 1 : 0));
         return Task.FromResult(list.ElementAtOrDefault(i));
+    }
+    private CardModel Create(string id) => cards[id] with { };
+    protected Task<CardModel?> PickGenerated(string prompt, params string[] ids) =>
+        Pick(prompt,ids.Select(Create),optional:true);
+    protected Task AddGenerated(CardModel card)
+    {
+        (hand.Count<10 ? hand : discard).Add(card);
+        return Task.CompletedTask;
     }
     protected Task Move(CardModel card, int index)
     {
@@ -179,25 +194,29 @@ abstract partial class Kit
         return Task.CompletedTask;
     }
 
-    protected Task Area(int damage, int times = 1) => throw new NotSupportedException();
+    protected Task Area(int damage, int times = 1) => Hit(damage,times,Foe);
     protected Task Splash(int n) => throw new NotSupportedException();
     protected Task Buff(string name, int n, Creature? who = null)
     {
+        if ((who??Me)==Me && ApplyTurnPower(name,n)) return Task.CompletedTask;
+        if ((who??Me)==Me && this is KomoriKit k && k.ApplyFormPower(name,n)) return Task.CompletedTask;
         if (name!="str" || (who??Me)!=Me) throw new NotSupportedException(name);
         strength+=n;
         return Task.CompletedTask;
     }
-    protected Task Add(string id, int n = 1, bool up = false)
+    protected async Task Add(string id, int n = 1, bool up = false)
     {
-        if (this is not OtoKit || id != "C03" || up) throw new NotSupportedException();
-        for(int i=0; i<n; i++)
-            (hand.Count<10 ? hand : discard).Add(new CardModel("C03",0,CardType.Attack,"enemy"));
-        return Task.CompletedTask;
+        if (up) throw new NotSupportedException("起手模拟不允许生成升级牌");
+        for(int i=0; i<n; i++) await AddGenerated(Create(id));
     }
     protected Task Keep(CardModel c) => throw new NotSupportedException();
     protected Task Toss(CardModel c) => throw new NotSupportedException();
     protected Task ToHand(CardModel c) => throw new NotSupportedException();
-    protected Task Remove(CardModel c) => throw new NotSupportedException();
+    protected Task Remove(CardModel c)
+    {
+        hand.RemoveAt(hand.FindIndex(item=>ReferenceEquals(item,c)));
+        return Task.CompletedTask;
+    }
     protected Task Free(CardModel c) => throw new NotSupportedException();
     protected Task PutOnTop(CardModel c) => throw new NotSupportedException();
     protected void ReorderDeck(CardModel c, int i) => throw new NotSupportedException();

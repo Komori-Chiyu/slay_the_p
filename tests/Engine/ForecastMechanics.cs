@@ -20,6 +20,8 @@ internal sealed partial class NanoKit
 }
 internal sealed partial class KomoriKit
 {
+    Task ShowForm()=>Task.CompletedTask;
+    internal bool MoriAttack=>form==Form.Mori;
     Task IssueBadgeCards()=>Task.CompletedTask;
     internal override void ReadLists(object kit)=>form=Enum.Parse<Form>(Field(kit,"form")!.ToString()!);
     internal override double Resources=>points*(Game.Route=="企鹅"?3.6:3.0)+(form==Form.Mori?-.1:0);
@@ -82,5 +84,5 @@ internal sealed partial class ShioriKit
                 foe.CanSleep=TurnNo-turn>(Game.Hard?2:0);
             }
     }
-    internal override double Resources=>energyNext*7+sleepy*(Game.Route=="持续"?1.6:1.25)+warm;
+    internal override double Resources=>nextEnergy*7+sleepy*(Game.Route=="持续"?1.6:1.25)+warm;
 }

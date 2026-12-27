@@ -4,7 +4,7 @@
      <TargetFramework>net9.0</TargetFramework>
      <AssemblyName>TeaParty</AssemblyName>
      <RootNamespace>Tea</RootNamespace>
--    <Version>0.2.6</Version>
+-    <Version>0.3.0</Version>
 +    <Version>0.2.4</Version>
      <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty</PathMap>
      <ImplicitUsings>enable</ImplicitUsings>
@@ -21,21 +21,398 @@
      <Reference Include="GodotSharp" HintPath="$(GameData)/GodotSharp.dll" Private="false"/>
 --- a/TeaParty.json
 +++ b/TeaParty.json
-@@ -3,7 +3,7 @@
-   "name": "小菜茶会 · 第八只茶杯",
+@@ -1,9 +1,9 @@
+ {
+   "id": "TeaParty",
+-  "name": "P塔高手",
++  "name": "小菜茶会 · 第八只茶杯",
    "author": "小菜茶会同人企划",
    "description": "七位茶会成员、独立牌池和开局遗物。单人试玩版，可选第四幕「云上茶会」。请勿用于联机。",
--  "version": "v0.2.6",
+-  "version": "v0.3.0",
 +  "version": "v0.2.4",
    "min_game_version": "0.115.0",
    "has_dll": true,
    "has_pck": false,
+--- a/data/Aine.txt
++++ b/data/Aine.txt
+@@ -89,4 +89,3 @@
+ M03|碰杯|1|技能|温差|你与一名队友各抽 1 张。若本回合已出现温差，双方各获得 5 格挡。|格挡 5 → 8。|ally|
+ M04|茶会外卖|1|技能|冷藏/热端|一名队友获得 1 能量。冷出再给其 10 格挡，热出再让其抽 2 张。消耗。|费用 1 → 0。|ally|exhaust
+ M05|同桌开饭|1|能力|温差|每回合制造温差时，其他队友各抽 1 张。|费用 1 → 0。|self|
+-T01|转盘|0|技能|温差|可将一张手牌移到最左或最右。虚无。消耗。|额外抽 1 张。|self|ethereal,exhaust
+--- a/data/Komori.txt
++++ b/data/Komori.txt
+@@ -1,42 +1,42 @@
+ B01|打击|1|攻击|通用|造成 6 伤害。|伤害 6 → 9。|enemy|
+ B02|防御|1|技能|通用|获得 5 格挡。|格挡 5 → 8。|self|
+-B03|咬一小口|1|攻击|情绪|先切到小森，再造成 6 伤害。|伤害 6 → 9。|enemy|
+-B04|拉上兜帽|1|技能|情绪|切回古守。获得 6 格挡。|格挡 6 → 9。|self|
++B03|咬一小口|1|攻击|情绪|造成 8 伤害。|伤害 8 → 11。|enemy|
++B04|拉上兜帽|1|技能|情绪|先回到古守，再获得 6 格挡。|格挡 6 → 9。|self|
+ C01|小森登场|1|攻击|情绪|先切到小森，再造成 8 伤害。|伤害 8 → 11。|enemy|
+ C02|企鹅滑行|0|攻击|企鹅|造成 4 伤害。若是企鹅，抽 1 张。同名牌每回合合计最多抽 2 张。|伤害 4 → 6。|enemy|
+ C03|肉肉上门|1|攻击|肉肉|造成 7 伤害。把一张《肉肉进攻》加入手牌。|伤害 7 → 10。|enemy|
+ C04|躲回家里|1|攻击|情绪|造成 8 伤害，再回到古守。|伤害 8 → 11。|enemy|
+ C05|换班|1|攻击|情绪/企鹅|造成 8 伤害。本回合切换过形态时，获得 1 点变身值。|伤害 8 → 11。|enemy|
+ C06|扇动翅膀|1|攻击|企鹅|对全体造成 7 伤害。若是企鹅，额外加 5。|基础伤害 7 → 10。|all|
+-C07|磨牙|1|攻击|情绪|切到小森。造成 5 伤害，给予 1 层易伤。|易伤 1 → 2。|enemy|
++C07|磨牙|1|攻击|通用|造成 7 伤害，给予 1 层易伤。|易伤 1 → 2。|enemy|
+ C08|关上门|2|攻击|通用|造成 13 伤害，获得 7 格挡。|伤害 13 → 18。|enemy|
+-C09|夜班打卡|1|攻击|情绪|造成 7 伤害。本回合切换过形态时，获得一张《翻面＋》。|伤害 7 → 10。|enemy|
++C09|夜班打卡|1|攻击|情绪|造成 7 伤害。本回合切换过形态时，抽 1 张。|伤害 7 → 10。|enemy|
+ C10|背后偷袭|1|攻击|肉肉/情绪|造成 7 伤害。本回合打出过肉肉牌时，额外加 8。|基础伤害 7 → 10。|enemy|
+ C11|打工鬼出勤|2|攻击|肉肉|对全体造成 9 伤害。将一张《肉肉掩护》加入手牌。|伤害 9 → 13。|all|
+ C12|冰上冲刺|1|攻击|企鹅/情绪|造成 6 伤害。每点变身值额外加 2，企鹅时按 5 点算。|基础伤害 6 → 9。|enemy|
+ C13|回家休息|1|技能|情绪|先回到古守，抽 1 张，获得 4 格挡。|抽牌 1 → 2。|self|
+ C14|猜动作|1|技能|企鹅|获得 5 格挡和 2 点变身值。|格挡 5 → 8。|self|
+-C15|召集肉肉|0|技能|肉肉|指挥 1 张。可消耗手牌换取肉肉。|指挥 1 → 2。|self|
++C15|召集肉肉|0|技能|肉肉|指挥 1 张。|指挥 1 → 2。|self|
+ C16|换上睡衣|1|技能|情绪/肉肉|回到古守。获得 4 格挡，将一张《肉肉进攻》加入手牌。|格挡 4 → 7。|self|
+ C17|生日排练|1|技能|企鹅/肉肉|获得 1 点变身值，将一张《肉肉掩护》加入手牌，抽 1 张。|变身值 1 → 2。|self|
+ C18|深夜杂谈|1|技能|通用|抽 2 张，获得 3 格挡。|格挡 3 → 6。|self|
+-C19|袖子里躲躲|1|技能|企鹅/情绪|获得 7 格挡。若是古守，获得 1 点变身值。|格挡 7 → 10。|self|
++C19|袖子里躲躲|1|技能|通用|获得 9 格挡。|格挡 9 → 12。|self|
+ C20|别吵醒我|1|技能|通用|给予目标 2 层虚弱，获得 4 格挡。|格挡 4 → 7。|enemy|
+ U01|双重身份|1|攻击|情绪|造成 7 伤害。本回合每切换一次形态额外加 3，最多加 9。|基础伤害 7 → 10。|enemy|
+ U02|新人问候|2|攻击|情绪/肉肉|切到小森，对全体造成 8 伤害，将一张《肉肉进攻》加入手牌。|伤害 8 → 12。|all|
+-U03|跳台俯冲|2|攻击|企鹅|造成 11 伤害。若是企鹅，改为打两次。保留。|每段伤害 11 → 14。|enemy|retain
++U03|跳台俯冲|2|攻击|企鹅|造成 14 伤害。企鹅时再造成 10 伤害。|首段伤害 14 → 19。|enemy|
+ U04|追着队长跑|1|攻击|企鹅/肉肉|造成 7 伤害，获得 1 点变身值。若本回合打出过肉肉牌，额外获得 1 点。|伤害 7 → 10。|enemy|
+ U05|半夜开饭|1|攻击|肉肉|造成 6 伤害，指挥 1 张。|指挥 1 → 2。|enemy|
+-U06|五秒化妆|0|攻击|情绪|切到小森。造成 4 伤害。消耗。|伤害 4 → 6。|enemy|exhaust
++U06|五秒化妆|0|攻击|情绪|切换一次形态，造成 4 伤害。消耗。|伤害 4 → 8。|enemy|exhaust
+ U07|双人冰舞|1|攻击|企鹅/情绪|造成 5 伤害两次。若是企鹅，获得 1 点变身值。|每段伤害 5 → 6。|enemy|
+ U08|放下手柄|1|攻击|情绪|造成 9 伤害。处于古守时，给予目标 2 层虚弱。|伤害 9 → 12。|enemy|
+ U09|站成一排|1|攻击|肉肉|对全体造成 5 伤害。本回合每打出一张肉肉牌，额外加 3，最多加 9。|基础伤害 5 → 8。|all|
+ U10|通宵加班|2|攻击|通用|造成 15 伤害，抽 2 张。|伤害 15 → 20。|enemy|
+ U11|藏在身后|0|攻击|肉肉/情绪|造成 4 伤害，将一张《肉肉掩护》加入手牌。消耗。|伤害 4 → 7。|enemy|exhaust
+-U12|冰面裂开|1|攻击|企鹅|造成 8 伤害。若是企鹅或手握《企鹅登场》，给予目标 2 层易伤。|伤害 8 → 11。|enemy|
++U12|冰面裂开|1|攻击|企鹅|造成 8 伤害。若是企鹅或变身值已满，给予目标 2 层易伤。|伤害 8 → 11。|enemy|
+ U13|后排掩护|1|技能|肉肉|获得 5 格挡，把两张《肉肉掩护》加入手牌。|格挡 5 → 8。|self|
+ U14|双面翻译|0|技能|情绪|切换一次形态，抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+-U15|换下外套|1|技能|情绪/企鹅|若是小森，先切回古守并获得 2 点变身值。获得 7 格挡。|格挡 7 → 10。|self|
++U15|换下外套|1|技能|情绪/企鹅|获得 7 格挡。若是小森，回到古守并获得 2 点变身值。|格挡 7 → 10。|self|
+ U16|企鹅抱团|1|技能|企鹅/肉肉|获得 5 格挡，若是企鹅，将两张《肉肉进攻》加入手牌。|格挡 5 → 9。|self|
+ U17|夜宵外卖|1|技能|肉肉|抽 2 张，再指挥 1 张。|抽牌 2 → 3。|self|
+ U18|一起下班|1|技能|肉肉/情绪|回到古守。获得 6 格挡，本回合每打出一张肉肉牌再加 3，最多加 12。|基础格挡 6 → 9。|self|
+@@ -45,7 +45,7 @@
+ U21|冰上换班|0|技能|企鹅/情绪|本回合若已切换过形态，获得 1 能量。获得 1 点变身值。消耗。|额外抽 1 张。|self|exhaust
+ U22|兔耳睡衣|2|技能|通用|获得 17 格挡，抽 1 张。|格挡 17 → 22。|self|
+ U23|休息申请|1|技能|通用|使全体敌人获得 1 层虚弱，自己获得 5 格挡。|虚弱 1 → 2。|all|
+-U24|请假条|0|技能|情绪|获得 5 格挡和一张《翻面》。消耗。|格挡 5 → 8。|self|exhaust
++U24|请假条|0|技能|通用|获得 5 格挡。消耗。|格挡 5 → 9。|self|exhaust
+ U25|观众席|1|技能|肉肉|将一张《肉肉进攻》和一张《肉肉掩护》加入手牌。|再抽 1 张。|self|
+ U26|临时演员|1|技能|企鹅/肉肉|获得 2 点变身值，指挥 1 张。|指挥 1 → 2。|self|
+ U27|双份片尾|1|能力|情绪|每回合前 1 次切换形态后，抽 1 张。|次数 1 → 2。|self|
+@@ -53,19 +53,19 @@
+ U29|租来的手柄|1|能力|肉肉|每回合开始时，将一张《肉肉进攻》加入手牌。|费用 1 → 0。|self|
+ U30|夜班津贴|1|能力|情绪/肉肉|每回合首次切到古守时，将一张《肉肉掩护》加入手牌。|额外获得 3 格挡。|self|
+ U31|欢迎新人|1|能力|情绪/企鹅|每回合首次切到小森时，额外获得 1 点变身值。|变身值 1 → 2。|self|
+-U32|集体猜词|1|能力|肉肉/企鹅|每回合打出第 2 张肉肉牌后，额外获得 1 点变身值。|变身值 1 → 2。|self|
++U32|集体猜词|1|能力|肉肉/企鹅|每回合打出第 2 张肉肉牌后，获得 1 点变身值。|变身值 1 → 2。|self|
+ U33|小森的片头|1|能力|情绪|每回合首次切到小森时，获得 1 临时力量。|临时力量 1 → 2。|self|
+ U34|厚厚的外套|1|能力|企鹅/情绪|回合结束时，若是古守或企鹅，获得 4 格挡。|格挡 4 → 6。|self|
+ U35|替我挡一下|1|能力|肉肉|每回合前 3 张肉肉牌打出后，各获得 2 格挡。|格挡 2 → 3。|self|
+ R01|再次出道|1|攻击|情绪|造成 8 伤害。本回合每次切换形态加 5，最多加 15。|基础伤害 8 → 11。|enemy|
+ R02|肉肉大游行|2|攻击|肉肉|造成 13 伤害。本场每打出一张肉肉牌额外加 2，最多加 30。|每张加 2 → 3，最多加 45。|enemy|
+-R03|第五题的答案|2|攻击|企鹅|造成 9 伤害。本场每变为一次企鹅，多打一次，最多打三次。|每段伤害 9 → 12。|enemy|
++R03|第五题的答案|2|攻击|企鹅|造成 15 伤害。本场每变为一次企鹅再造成 6 伤害，最多追加 3 段。|追加伤害 6 → 8。|enemy|
+ R04|冰山崩塌|2|攻击|企鹅/情绪|对全体造成 13 伤害。若是企鹅或本回合切换过两次，给予全体 2 层易伤。|伤害 13 → 18。|all|
+ R05|全员出动|1|攻击|肉肉/企鹅|造成 9 伤害。将一张《肉肉进攻》加入手牌。若是企鹅，改为加入两张。|伤害 9 → 13。|enemy|
+ R06|守子哥上班|2|攻击|肉肉/情绪|先切到小森，造成 15 伤害，指挥 2 张。|伤害 15 → 21。|enemy|
+ R07|封印解除|2|攻击|情绪|造成 20 伤害，再回到古守。保留。|伤害 20 → 26。|enemy|retain
+ R08|舞台谢幕|1|攻击|通用|造成 10 伤害，使目标本场失去 2 力量。消耗。|伤害 10 → 14。|enemy|exhaust
+-R09|第五题|1|技能|企鹅|将一张《企鹅登场》加入手牌。抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
++R09|第五题|1|技能|企鹅|补满变身值，抽 1 张。消耗。|抽牌 1 → 2。|self|exhaust
+ R10|自动字幕|0|技能|情绪|切换一次形态。抽 2 张，获得 1 能量。消耗。|抽牌 2 → 3。|self|exhaust
+ R11|手里的零食|1|技能|肉肉|将三张《肉肉进攻》加入手牌。消耗。|张数 3 → 4。|self|exhaust
+ R12|后勤支援|1|技能|肉肉/情绪|先回到古守，获得 10 格挡，指挥 2 张。消耗。|费用 1 → 0。|self|exhaust
+@@ -73,10 +73,10 @@
+ R14|双人主持|1|技能|情绪/企鹅|本回合切换过形态或处于企鹅时，获得 2 能量。抽 2 张。消耗。|费用 1 → 0。|self|exhaust
+ R15|紧急集合|0|技能|肉肉|抽 3 张，指挥 1 张。消耗。|指挥 1 → 2。|self|exhaust
+ R16|安全屋|2|技能|通用|获得 24 格挡，给予全体 1 层虚弱。消耗。|格挡 24 → 32。|all|exhaust
+-R17|动作重演|1|技能|企鹅/肉肉|获得 2 点变身值。若是企鹅，获得一张《肉肉掩护》，抽 2 张。保留。|变身值 2 → 3。|self|retain
++R17|动作重演|1|技能|企鹅|获得 2 点变身值。若是企鹅，额外抽 2 张。保留。|变身值 2 → 3。|self|retain
+ R18|肉肉总动员|1|能力|肉肉|所有肉肉牌的基础伤害或格挡加 2。|加成 2 → 3。|self|
+ R19|大伙都来了|2|能力|肉肉/情绪|每回合前两次切换形态后，各将一张《肉肉进攻》加入手牌。|费用 2 → 1。|self|
+-R20|千羽初配信|2|能力|情绪|每回合第 2 次切换形态后，获得 1 能量和 1 力量。|额外抽 1 张。|self|
++R20|千羽初配信|2|能力|情绪|每回合第 2 次切换形态后，获得 1 力量。|额外抽 1 张。|self|
+ R21|生日愿望|2|能力|企鹅|每次变为企鹅时，抽 2 张，获得 1 能量。|费用 2 → 1。|self|
+ R22|冰上巡演|1|能力|企鹅/肉肉|变为企鹅时，将一张《肉肉进攻》和一张《肉肉掩护》加入手牌。|费用 1 → 0。|self|
+ R23|双份工资|2|能力|肉肉/情绪|每回合打出第 2 张肉肉牌后，抽 1 张并获得 1 能量。|费用 2 → 1。|self|
+@@ -91,5 +91,3 @@
+ M05|联动首播|1|技能|情绪/企鹅|切到小森，获得 2 点变身值。所有玩家各抽 2 张。消耗。|费用 1 → 0。|self|exhaust
+ T01|肉肉进攻|0|攻击|肉肉|造成 4 伤害。消耗。|伤害 4 → 6。|enemy|exhaust
+ T02|肉肉掩护|0|技能|肉肉|获得 4 格挡。消耗。|格挡 4 → 6。|self|exhaust
+-T03|翻面|1|技能|情绪|在古守与小森之间切换。保留。|费用 1 → 0。|self|retain
+-T04|企鹅登场|0|技能|企鹅/肉肉|变成企鹅。获得 3 层滑溜、1 层超巨化和 1 张《肉肉掩护》。保留。消耗。|掩护张数 1 → 2。|self|retain,exhaust
+--- a/data/Nano.txt
++++ b/data/Nano.txt
+@@ -89,4 +89,3 @@
+ M03|伴唱|1|能力|合奏|每回合第一次交替后，令其他队友各获得 3 格挡。|格挡 3 → 5。|self|
+ M04|跨服合奏|2|攻击|养蝠/合奏|造成 16 伤害。合奏时，每名队友本回合下一张攻击的首段伤害加上此刻后蝠的生命。|自身伤害 16 → 22。|enemy|
+ M05|一起谢幕|1|技能|离场/合奏|本轮有蝠离场时才能打出。填满空位，每只新蝠有 4 生命。所有玩家各抽 1 张并获得 1 能量。消耗。|移除离场要求。|self|exhaust
+-T01|交换位置|0|技能|养蝠/合奏|两只牵丝蝠换位。虚无。消耗。|额外抽 1 张。|self|ethereal,exhaust
+--- a/data/heroes.json
++++ b/data/heroes.json
+@@ -1,6 +1,6 @@
+ {
+- "Nano": ["椎名菜羽",66,"E4B84E","牵丝发箍","开战有两只 3 血蝠。前蝠挡刀，每回合抽牌后获得一张 0 费《交换位置》。回合开始缺蝠就补一只 2 血蝠。每回合首次交替，存活的蝠各加 1 血，有后蝠则按它的血量出击。第二幕起补 4 血蝠，交替改加 3 血，每次离场让本场蝠击再加 3。","B04"],
+- "Komori": ["古守血遊",72,"BBC8DF","双面名牌","每场战斗开始时，将一张 1 费、保留的《翻面》加入手牌。在古守与小森间切换。","B03"],
++ "Nano": ["椎名菜羽",66,"E4B84E","牵丝发箍","开战有两只 3 血蝠。前蝠挡刀，每回合可免费换位一次。回合开始缺蝠就补一只 2 血蝠。每回合首次交替，存活的蝠各加 1 血，有后蝠则按它的血量出击。第二幕起补 4 血蝠，交替改加 3 血，每次离场让本场蝠击再加 3。","B04"],
++ "Komori": ["古守血遊",72,"BBC8DF","双面名牌","古守的格挡牌多挡 2。小森的攻击首段加 4，受到的攻击伤害增加一半。每回合可免费切换一次，首次切换攒 1 点，满 5 点可变企鹅一回合。第二幕起，每回合第二次切换抽 1 张、回 1 能量，变企鹅获得 2 力量。","B03"],
+  "Rin": ["鈴宮鈴",80,"D84941","交叉的天使环","每战储存 6 治疗。每回合首次付血获得 1 力量。付血后当回合命中 3 段，取回 2 治疗，每回合一次，胜利回复余量。第二幕起，每回合首次实际回血获得 2 力量，半血及以下时专属攻击每段多打 5。","B03"],
+  "Aine": ["紫桃爱音",72,"B466BA","使徒的料理台","打出最左的牌获得 3 格挡，最右的牌造成 3 伤害，每端每回合各两次。每回合首次换边制造温差。第二幕起，以冷端完成温差获得 1 敏捷，热端获得 2 力量，每场每端各限 3 次。","B04"],
+  "Oto": ["乙女音",71,"D68A28","龙宫存折","胜利先收 6 金利息，余额每满 100 金再收 3 金。开战每 40 金亮 1 鳞，最多 6 鳞。第二幕起，每回合首次加购或零费攻击获得 1 力量，两者共用。每回合首笔加购另亮 1 鳞、挡 4、回 1 能量。","B03"],
+--- a/scripts/generate.py
++++ b/scripts/generate.py
+@@ -9,7 +9,7 @@
+ def q(x): return json.dumps(x,ensure_ascii=False)
+ def read(key):
+     rows=[s.split('|') for s in (DATA/(key+'.txt')).read_text(encoding='utf8').splitlines() if s.strip()]
+-    expected={f'{p}{i:02d}' for p,n in dict(B=4,C=20,U=35,R=25,A=2,M=5,T={'Komori':4,'Nano':1,'Aine':1}.get(key,0)).items() for i in range(1,n+1)}
++    expected={f'{p}{i:02d}' for p,n in dict(B=4,C=20,U=35,R=25,A=2,M=5,T=2 if key=='Komori' else 0).items() for i in range(1,n+1)}
+     assert {r[0] for r in rows}==expected and len(rows)==len(expected)==len(set(r[1] for r in rows)),key
+     for row in rows:
+         assert len(row)==9 and all(row[:8]),row
+@@ -39,7 +39,7 @@
+             final=upgraded_text(key,[i,n,c,t,tags,text,up,target,flags])
+             # Godot renders these from Keywords on separate lines and adds the
+             # localized tooltip. Keep the words in the offline compendium.
+-            for kwd,term in (('exhaust','消耗。'),('retain','保留。'),('ethereal','虚无。')):
++            for kwd,term in (('exhaust','消耗。'),('retain','保留。')):
+                 if kwd in flags.split(','):
+                     text=text.removesuffix(term)
+                     final=final.removesuffix(term)
+--- a/scripts/terms.py
++++ b/scripts/terms.py
+@@ -8,10 +8,10 @@
+         ("合奏", "双蝠同时在场即为合奏。同一回合手动连打攻击和技能，无论先后都算一次交替。"),
+     ],
+     "Komori": [
+-        ("古守", "开战时为古守。切回时获得 3 临时敏捷。留在古守不会重复触发。"),
+-        ("小森", "小森的攻击牌伤害提高 50%。每次在古守和小森间切换，获得 1 点变身值。"),
+-        ("企鹅", "每满 5 点获得《企鹅登场》。打出时获得 3 层滑溜，下一张攻击牌造成 3 倍伤害。下回合自动切回古守。"),
+-        ("肉肉", "指挥时可消耗一张非肉肉手牌，换成零费进攻或掩护。每回合第 2 张肉肉给 1 点变身值。企鹅时首张肉肉抽 1 张。"),
++        ("古守", "开战形态。直接给自己格挡的牌额外给 2 格挡。"),
++        ("小森", "攻击牌首段伤害加 4。每段受到的攻击先乘 1.5 并向下取整，再扣格挡。"),
++        ("企鹅", "花 5 点变身值，获得 1 能量。攻击牌首段加 5，打完再得 4 格挡。下个自己的回合开始时恢复古守。"),
++        ("肉肉", "指挥时消耗一张可选手牌，换成零费肉肉牌。进攻打 4，掩护挡 4，都受形态加成。"),
+     ],
+     "Rin": [
+         ("付血", "无视格挡，当前生命必须高于代价。付血攻击自身的段数也计算。每回合首次付血获得 1 力量。"),
+--- a/scripts/upgrade.py
++++ b/scripts/upgrade.py
+@@ -44,9 +44,6 @@
+ # upgrade instruction and the original phrase before replacing it. A change in
+ # the data outside the affected phrase (e.g. base damage) remains intact.
+ _PATCHES = {
+-    "NanoT01": ("额外抽 1 张。", "虚无。", "抽 1 张。虚无。"),
+-    "AineT01": ("额外抽 1 张。", "虚无。", "抽 1 张。虚无。"),
+-    "KomoriT04": ("掩护张数 1 → 2。", "1 张《肉肉掩护》", "2 张《肉肉掩护》"),
+     "NanoU16": ("每失去 1 生命改得 2 格挡。", "获得等同于实际失去生命的格挡", "每实际失去 1 生命，获得 2 格挡"),
+     "NanoU22": ("可保留的牌数 1 → 2。", "保留一张其他手牌", "保留至多 2 张其他手牌"),
+     "NanoR03": ("两次蝠击各加 3。", "按后蝠生命蝠击一次，换位，再按新的后蝠生命蝠击一次。",
+@@ -63,7 +60,7 @@
+     "KomoriU30": ("额外获得 3 格挡。", "加入手牌。", "加入手牌，并获得 3 格挡。"),
+     "KomoriR02": ("每张加 2 → 3，最多加 45。", "额外加 2，最多加 30", "额外加 3，最多加 45"),
+     "KomoriR11": ("张数 3 → 4。", "将三张", "将 4 张"),
+-    "KomoriR20": ("额外抽 1 张。", "获得 1 能量和 1 力量。", "获得 1 能量和 1 力量，抽 1 张。"),
++    "KomoriR20": ("额外抽 1 张。", "获得 1 力量。", "获得 1 力量，抽 1 张。"),
+
+     "RinU23": ("两种格挡各加 4。", "获得 13 格挡，否则获得 6 格挡", "获得 17 格挡，否则获得 10 格挡"),
+     "RinU25": ("再获得 1 能量。", "消耗。", "获得 1 能量。消耗。"),
+--- a/src/Aine.cs
++++ b/src/Aine.cs
+@@ -6,26 +6,43 @@
+     readonly List<CardModel> frozen = [];
+     CardModel[] kept = [];
+     int coldPlays, hotPlays, middlePlays, coldRewards, hotRewards, nextAttack;
+-    int trainingCold, trainingHot, kitchenBonus;
+-    bool contrast;
++    int trainingCold, trainingHot, kitchenBonus, nextEnergy, nextBlock;
++    bool contrast, movedByRelic;
+
+     // Passive effects store the combined value of the powers actually played.
+     int freezeBlock, fryingPan, panGuard, soda, coldDraw, butter, coldPlate, peach, contrastBlock, stars;
+     int queenDraw, queenEnergy, slowCook, preheat, cycle, quench, refill, spatula, spatulaPlus;
+-    int menu, dinner;
++    int extraDraw, menu, dinner;
+
+     public override string Status =>
+         $"冷 {coldRewards}/2 · 热 {hotRewards}/2 · 冷藏 {frozen.Count} · 温差{(contrast ? "√" : "×")}"
+         + (nextAttack > 0 ? $" · 热攻+{nextAttack}" : "")
+         + (kitchenBonus > 0 ? $" · 台+{kitchenBonus}" : "");
+
++    public override string[] Buttons => EnhancedStarter && !movedByRelic && Hand.Length >= 2
++        ? ["左移到右", "右移到左"] : [];
++
++    public override async Task Action(int i)
++    {
++        if (!EnhancedStarter || movedByRelic || i is not (0 or 1)) return;
++        var hand = Hand;
++        if (hand.Length < 2) return;
++        movedByRelic = true;
++        if (i == 0) await Move(hand[0], hand.Length - 1);
++        else await Move(hand[^1], 0);
++    }
++
+     public override async Task Turn()
+     {
++        movedByRelic = false;
+         coldPlays = hotPlays = middlePlays = coldRewards = hotRewards = nextAttack = 0;
+         contrast = false;
+         var hand = Hand;
+         kept = frozen.Where(c => hand.Contains(c)).ToArray();
+         frozen.Clear();
++        if (nextEnergy > 0) await Mana(nextEnergy);
++        if (nextBlock > 0) await Guard(nextBlock);
++        nextEnergy = nextBlock = 0;
+         if (kept.Length > 0)
+         {
+             if (coldPlate > 0) await Guard(coldPlate);
+@@ -35,8 +52,8 @@
+
+     public override async Task Drawn()
+     {
++        if (extraDraw > 0) await Draw(extraDraw);
+         if (spatula > 0) await Add("B03", spatula);
+-        if (EnhancedStarter) await Add("T01");
+         if (spatulaPlus > 0) await Add("B03", spatulaPlus, true);
+         foreach (var c in kept.Reverse())
+             if (Hand.Contains(c)) await Move(c, 0);
+@@ -141,10 +158,6 @@
+
+         switch (id)
+         {
+-            case "T01":
+-                await Arrange();
+-                if (up) await Draw(1);
+-                break;
+             case "B01": await Strike(V(6, 9)); break;
+             case "B02": await Guard(V(5, 8)); break;
+             case "B03": await Guard(V(2, 4)); await Arrange(); break;
+@@ -226,7 +239,7 @@
+                 await Guard(V(8, 12));
+                 if (madeContrast) { await Draw(1); await Freeze(1); }
+                 break;
+-            case "U23": await Buff("nextEnergy", 1); await Freeze(V(1, 2)); break;
++            case "U23": nextEnergy++; await Freeze(V(1, 2)); break;
+             case "U24": await Guard(V(7, 10)); await SwapEnds(); if (contrast) await Guard(7); break;
+             case "U25": await Guard(V(15, 20)); await AllDebuff("weak", 1); break;
+             case "U26":
+@@ -274,7 +287,7 @@
+                 break;
+             case "R14":
+                 await Guard(V(10, 13));
+-                if (contrast) await Buff("nextBlock", V(10, 13));
++                if (contrast) nextBlock += V(10, 13);
+                 break;
+             case "R15": coldRewards = hotRewards = 0; await Draw(V(1, 2)); break;
+             case "R16": await Heal(V(4, 6)); await Guard(7); break;
+@@ -372,7 +385,7 @@
+             case "R22": quench += V(5, 7); break;
+             case "R23": refill++; break;
+             case "R24": if (up) spatulaPlus++; else spatula++; break;
+-            case "R25": await Buff("machineLearning", 1); break;
++            case "R25": extraDraw++; break;
+             case "A02": menu++; if (up) kitchenBonus++; break;
+             case "M05": dinner++; break;
+         }
+--- a/src/ArchitectInvitation.cs
++++ /dev/null
+@@ -1,85 +0,0 @@
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.Entities.Ancients;
+-using MegaCrit.Sts2.Core.Events;
+-using MegaCrit.Sts2.Core.Helpers;
+-using MegaCrit.Sts2.Core.Localization;
+-using MegaCrit.Sts2.Core.Models.Events;
+-using MegaCrit.Sts2.Core.Rooms;
+-using MegaCrit.Sts2.Core.Runs;
+-using MegaCrit.Sts2.Core.Saves;
+-
+-namespace Tea;
+-
+-// The Architect can replace the buttons after each dialogue line. Add the
+-// invitation only on the page with the native victory option.
+-[HarmonyPatch(typeof(EventModel),"SetEventState")]
+-internal static class ArchitectInvitation
+-{
+-    static bool CanOffer(TheArchitect host)
+-    {
+-        var manager=RunManager.Instance;
+-        return host.Owner is {} p && !host.IsFinished && manager.IsSingleplayerOrFakeMultiplayer &&
+-            !manager.IsCleaningUp && !manager.HasRunEnded && TeaRoute.Available(p) &&
+-            p.RunState is RunState {CurrentActIndex:2, CurrentRoom:EventRoom { CanonicalEvent:TheArchitect }} run &&
+-            manager.EventSynchronizer.Events.Contains(host) &&
+-            run.CurrentMapCoord==(run.Map.SecondBossMapPoint??run.Map.BossMapPoint).coord;
+-    }
+-
+-    static void Prefix(EventModel __instance,ref IEnumerable<EventOption> __1)
+-    {
+-        if(__instance is not TheArchitect host || !CanOffer(host))return;
+-        var options=__1.ToList();
+-        string id=ModelDb.Act<TeaAct>().Id.Entry;
+-        string invite=id+".invite";
+-        if(options.FirstOrDefault(o=>o.TextKey=="PROCEED") is not {} end ||
+-            options.Any(o=>o.TextKey==invite))return;
+-        // Preserve the native button, callback and choice history. Its usual
+-        // title "继续" would be ambiguous when a second path is available.
+-        AccessTools.PropertySetter(typeof(EventOption),nameof(EventOption.Title))
+-            .Invoke(end,[new LocString("acts",id+".end.title")]);
+-        options.Add(new EventOption(host,()=>Accept(host),new LocString("acts",invite+".title"),
+-            new LocString("acts",invite+".description"),invite,[]).ThatWontSaveToChoiceHistory());
+-        __1=options;
+-    }
+-
+-    static Task Accept(TheArchitect host)
+-    {
+-        // EventRoom.Exit awaits every pending option callback, including ours.
+-        // Finish this callback before requesting the room change.
+-        TaskHelper.RunSafely(EnterAfterChoice(host));
+-        return Task.CompletedTask;
+-    }
+-
+-    static async Task EnterAfterChoice(TheArchitect host)
+-    {
+-        await Task.Yield();
+-        if(!CanOffer(host))return;
+-        var manager=RunManager.Instance;
+-        var session=manager.EventSynchronizer;
+-        var run=(RunState)host.Owner!.RunState;
+-        TeaRoute.Join(host.Owner);
+-        // Mark the event finished without spawning a second proceed button.
+-        // EventRoom.Exit performs the regular cleanup.
+-        AccessTools.PropertySetter(typeof(EventModel),nameof(EventModel.IsFinished)).Invoke(host,[true]);
+-        manager.WinTime=0; // The third act's final boss stopped the run clock.
+-        await manager.EnterNextAct();
+-        // The next native checkpoint would be the first camp. Save the choice
+-        // even when the player exits while looking at the new map.
+-        if(manager.ShouldSave && !manager.HasRunEnded && manager.EventSynchronizer==session &&
+-            run.Act is TeaAct && run.CurrentRoom is MapRoom && run.CurrentMapCoord==null)
+-            await SaveManager.Instance.SaveRun(null);
+-    }
+-}
+-
+-// The native event handles a missing character dialogue when building options,
+-// but dereferences Dialogue.EndAttackers on victory. Supply the fallback here,
+-// after the dialogue UI is done, for both the original ending and the epilogue.
+-[HarmonyPatch(typeof(TheArchitect),"WinRun")]
+-internal static class ArchitectEnding
+-{
+-    static void Prefix(TheArchitect __instance,ref AncientDialogue? ____dialogue)
+-    {
+-        if(__instance.Owner?.Character is TeaHero)
+-            ____dialogue??=new AncientDialogue(""){EndAttackers=ArchitectAttackers.Architect};
+-    }
+-}
 --- a/src/BattleArt.cs
 +++ b/src/BattleArt.cs
 @@ -7,7 +7,8 @@
- 
+
  namespace Tea;
- 
+
 -// Keep the original atlas available for slots without a supplied portrait.
 +// Render the guests as magical familiars from the same painted invitation.
 +// Small interface icons retain the simpler vector seals for readability.
@@ -117,10 +494,819 @@
 +            Dress(sprite,komori.BattleFrame);
      }
  }
- 
+
+--- a/src/Hud.cs
++++ b/src/Hud.cs
+@@ -12,6 +12,9 @@
+     static CanvasLayer? layer;
+     static Label? line;
+     static HBoxContainer? bar;
++    static string[] labels=[];
++    static bool lockInput;
++    static Button? route;
+     static Label? boss;
+     static Paryi? Opponent(Kit k)=>k.Me.CombatState?.Enemies.Select(e=>e.Monster).OfType<Paryi>().FirstOrDefault();
+     static bool Valid(Node? n)=>n!=null && GodotObject.IsInstanceValid(n) && n.IsInsideTree() && !n.IsQueuedForDeletion();
+@@ -41,13 +44,19 @@
+         Close(owner);
+         var canvas=new CanvasLayer{Name="TeaCombat",Layer=2};
+         room.AddChild(canvas);
+-        layer=canvas; owner=k;
++        layer=canvas; owner=k; labels=[];
+         var panel=new PanelContainer{Position=new Vector2(24,170),MouseFilter=Control.MouseFilterEnum.Ignore};
+         Paint(panel,"16202de8",k.Info.Color);
+         canvas.AddChild(panel);
+         bar=new HBoxContainer();bar.AddThemeConstantOverride("separation",12);panel.AddChild(bar);
+         bar.AddChild(Text(k.Info.Name,new Color(k.Info.Color).Lightened(.32f)));
+         line=Text("",new("fff8e3"));bar.AddChild(line);
++        if(TeaRoute.Available(k.P))
++        {
++            route=Chip("参加茶会",()=>_=Join(k));
++            route.TooltipText="通关第三幕后，前往休息处、商店、裁纸刀与调色盘，最后挑战帕里。";
++            bar.AddChild(route);
++        }
+         if(Opponent(k)!=null)
+         {
+             boss=Text("",new Color("ffe2be"));
+@@ -56,12 +65,23 @@
+         }
+         Refresh(k);
+     }
++    internal static async Task Join(Kit k)
++    {
++        var cm=CombatManager.Instance;
++        if(k!=owner || !k.IsInputTurn || k.Busy || lockInput || cm.PlayerActionsDisabled ||
++            cm.IsOverOrEnding || cm.IsPaused || cm.IsExecutingCardOrPotionEffect(k.P) || cm.IsPlayerReadyToEndTurn(k.P)) return;
++        if(await Choose(k,"保留前三幕，追加第四幕「云上茶会」挑战帕里？",["暂不决定","参加茶会"])==1)
++        {
++            TeaRoute.Join(k.P);
++            Refresh(k);
++        }
++    }
+     internal static void Close(Kit? k)
+     {
+         if(owner!=k) return;
+         SupportArt.Clear();
+         if(Valid(layer)) layer!.QueueFree();
+-        layer=null;owner=null;bar=null;line=null;boss=null;
++        layer=null;owner=null;bar=null;line=null;route=null;boss=null;lockInput=false;
+     }
+     internal static void RefreshEdges()
+     {
+@@ -73,8 +93,31 @@
+         BattleArt.Refresh(k);
+         SupportArt.Update(k);
+         line!.Text=k.Status;
++        var commands=k.Buttons;
++        if(!commands.SequenceEqual(labels))
++        {
++            foreach(var b in bar!.GetChildren().OfType<Button>().Where(b=>b!=route)) { bar.RemoveChild(b);b.QueueFree(); }
++            labels=commands;
++            for(int i=0;i<commands.Length;i++)
++            {
++                int n=i;
++                bar.AddChild(Chip(commands[i],()=> _=Press(k,n)));
++            }
++        }
++        foreach(var b in bar!.GetChildren().OfType<Button>()) b.Disabled=!k.IsInputTurn||k.Busy||lockInput;
++        if(Valid(route) && TeaRoute.Joined(k.P)) {route!.Text="已约帕里";route.Disabled=true;}
+         if(Valid(boss)) boss!.Text=Opponent(k) is { } foe ? foe.Heading+" · "+foe.Hint : "茶会散场";
+     }
++    static async Task Press(Kit k,int n)
++    {
++        var cm=CombatManager.Instance;
++        if(k!=owner || !k.IsInputTurn || k.Busy || lockInput || cm.PlayerActionsDisabled ||
++           cm.IsOverOrEnding || cm.IsPaused || cm.IsExecutingCardOrPotionEffect(k.P) || cm.IsPlayerReadyToEndTurn(k.P)) return;
++        k.Busy=true;
++        try { k.Ctx=new BlockingPlayerChoiceContext(); await k.Action(n); await cm.CheckWinCondition(); }
++        catch(Exception e) { GD.PushError("[TeaParty] "+e); }
++        finally { k.Busy=false; Refresh(k); }
++    }
+     internal static async Task<int> Choose(Kit k,string title,string[] options)
+     {
+         if(options.Length<=1 || !LocalContext.IsMe(k.P)) return 0;
+@@ -88,6 +131,7 @@
+             parent=popup=new CanvasLayer{Name="TeaCardChoice",Layer=2};
+             room.AddChild(popup);
+         }
++        lockInput=true;
+         if(owner!=null)Refresh(owner);
+         var completion=new TaskCompletionSource<int>();
+         var overlay=new ColorRect{Color=new Color(0.03f,0.05f,0.1f,0.58f), MouseFilter=Control.MouseFilterEnum.Stop};
+@@ -124,6 +168,7 @@
+         {
+             if(Valid(overlay)) overlay.QueueFree();
+             if(Valid(popup)) popup!.QueueFree();
++            lockInput=false;
+             if(owner!=null)Refresh(owner);
+         }
+     }
+--- a/src/Interop.cs
++++ b/src/Interop.cs
+@@ -10,6 +10,36 @@
+     private static bool IsMove(ValueProp props) =>
+         props.HasFlag(ValueProp.Move) && !props.HasFlag(ValueProp.Unpowered);
+
++    public override Task BeforeCardPlayed(CardPlay play)
++    {
++        if (play.Player == Owner && IsForeign(play.Card) && Live is KomoriKit komori)
++            komori.BeginForeign(play);
++        return Task.CompletedTask;
++    }
++
++    public override Task AfterCardPlayedLate(PlayerChoiceContext ctx, CardPlay play)
++    {
++        if (play.Player == Owner && IsForeign(play.Card) && Live is KomoriKit komori)
++            komori.EndForeign(play);
++        return Task.CompletedTask;
++    }
++
++    public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props,
++        CardModel? cardSource, CardPlay? cardPlay)
++    {
++        if (target != Owner.Creature || block <= 0 || !IsMove(props) ||
++            cardSource is not { IsMutable: true } || cardSource.Owner != Owner ||
++            !IsForeign(cardSource) || Live is not KomoriKit komori) return 0;
++        return komori.ForeignBlockBonus(cardSource, cardPlay);
++    }
++
++    public override Task AfterModifyingBlockAmount(decimal amount, CardModel? source, CardPlay? play)
++    {
++        if (play != null && source != null && Live is KomoriKit komori)
++            komori.NoteForeignBlock(source, play);
++        return Task.CompletedTask;
++    }
++
+     public override async Task AfterAttack(PlayerChoiceContext ctx, AttackCommand command)
+     {
+         if (Live is not RinKit rin || command.Attacker != Owner.Creature ||
+@@ -27,3 +57,38 @@
+         // final step may withdraw healing from the reserve.
+     }
+ }
++
++internal sealed partial class KomoriKit
++{
++    // Each replay gets a new CardPlay. A list also handles nested auto-plays
++    // without resetting the outer card's previously consumed bonuses.
++    private sealed class BorrowedPlay(CardPlay play)
++    {
++        public readonly CardPlay Play = play;
++        public bool Hit, Block;
++    }
++
++    private readonly List<BorrowedPlay> borrowed = [];
++    private BorrowedPlay? Lookup(CardModel source, CardPlay? play = null) =>
++        borrowed.FindLast(state => state.Play.Card == source && (play == null || play == state.Play));
++
++    internal void BeginForeign(CardPlay play) => borrowed.Add(new BorrowedPlay(play));
++    internal void EndForeign(CardPlay play) => borrowed.RemoveAll(state => state.Play == play);
++
++    // A null play is normally a hand preview. Never consume its displayed bonus.
++    internal int ForeignAttackBonus(CardModel source, CardPlay? play) =>
++        Lookup(source, play)?.Hit == true ? 0 : FirstBonus;
++    internal int ForeignBlockBonus(CardModel source, CardPlay? play) =>
++        form == Form.Komori && Lookup(source, play)?.Block != true ? 2 : 0;
++
++    internal void NoteForeignHit(CardModel source)
++    {
++        // Called only after all targets in one damage segment were evaluated.
++        if (Lookup(source) is { } state) state.Hit = true;
++    }
++
++    internal void NoteForeignBlock(CardModel source, CardPlay play)
++    {
++        if (Lookup(source, play) is { } state) state.Block = true;
++    }
++}
+--- a/src/ItemEffects.cs
++++ b/src/ItemEffects.cs
+@@ -24,10 +24,10 @@
+ {
+     bool badgeIssued;
+
+-    internal async Task PenguinSoda()
++    internal Task PenguinSoda()
+     {
+-        await Gain(3);
+-        await Draw(1);
++        Gain(3);
++        return Draw(1);
+     }
+
+     async Task IssueBadgeCards()
+@@ -72,12 +72,13 @@
+             await Flip();
+     }
+
+-    Task<(bool, bool, bool)> GloveChoice()
++    async Task<(bool, bool, bool)> GloveChoice()
+     {
+-        if (gloveOffered || P.GetRelic<OvenGloves>() is not { } gloves) return Task.FromResult((false, false, true));
++        if (gloveOffered || P.GetRelic<OvenGloves>() is not { } gloves) return (false, false, true);
+         gloveOffered = true;
+         gloves.Flash();
+-        return Task.FromResult((!Attack, Attack, false));
++        int pick = await Choose("隔热手套 · 这张牌从哪里打出？", "中央", "最左 · 冷出", "最右 · 热出");
++        return (pick == 1, pick == 2, pick is not (1 or 2));
+     }
+ }
+
+--- a/src/Items.cs
++++ b/src/Items.cs
+@@ -92,7 +92,7 @@
+
+ [Pool(typeof(NanoRelics))]
+ public sealed class BatMusicStand() : TeaKeepsake(HeroCatalog.Nano, "蝙蝠谱架",
+-    "每回合首次打出《交换位置》后，新的前蝠回复 1 生命。", "两只小蝙蝠挤在同一行五线谱上。");
++    "每回合首次免费换位后，新的前蝠回复 1 生命。", "两只小蝙蝠挤在同一行五线谱上。");
+
+ [Pool(typeof(KomoriRelics))]
+ public sealed class RourouBadge() : TeaKeepsake(HeroCatalog.Komori, "肉肉的工牌",
+@@ -104,7 +104,7 @@
+
+ [Pool(typeof(AineRelics))]
+ public sealed class OvenGloves() : TeaKeepsake(HeroCatalog.Aine, "隔热手套",
+-    "每场战斗第一次从中央出牌时，攻击牌视为热出，其他牌视为冷出。", "左手端冷面，右手接烤盘。");
++    "每场战斗第一次从中央出牌时，可将它视作从任意一端打出。", "左手端冷面，右手接烤盘。");
+
+ [Pool(typeof(OtoRelics))]
+ public sealed class HeartCurl() : TeaKeepsake(HeroCatalog.Oto, "心形呆毛",
+--- a/src/Kit.cs
++++ b/src/Kit.cs
+@@ -1,7 +1,5 @@
+ using System.Runtime.CompilerServices;
+-using MegaCrit.Sts2.Core.CardSelection;
+ using MegaCrit.Sts2.Core.Combat;
+-using MegaCrit.Sts2.Core.Localization;
+ using MegaCrit.Sts2.Core.Models.Powers;
+ using MegaCrit.Sts2.Core.Nodes.Combat;
+ using MegaCrit.Sts2.Core.Rooms;
+@@ -44,7 +42,7 @@
+     // Starting in act two, the active starter gains its printed extra
+     // effect. Borrowing a card does not grant the source character's relic.
+     protected bool Late=>TurnNo>0 && P.RunState.CurrentActIndex>=1;
+-    public bool IsInputTurn;
++    public bool IsInputTurn, Busy;
+     public bool EnhancedStarter { get; internal set; }
+     protected CardPlay? Playing {get;private set;}
+     protected Creature? Target=>Playing?.Target;
+@@ -100,6 +98,9 @@
+     public virtual bool Can(string id,bool up)=>true;
+     public abstract Task Play(string id,bool up);
+     public virtual Task After()=>Task.CompletedTask;
++    public virtual string[] Buttons=>[];
++    public virtual Task Action(int i)=>Task.CompletedTask;
++    public virtual int Income(int amount)=>amount;
+     public virtual int Price(string id,int amount)=>amount;
+
+     protected async Task Hit(int damage,int times=1,Creature? target=null)
+@@ -155,10 +156,6 @@
+         if(n==0 || recipient.IsDead || (who==null && name is "weak" or "vulnerable" or "poison")) return;
+         Task Apply<T>() where T:PowerModel => PowerCmd.Apply<T>(Ctx,recipient,n,Me,Playing?.Card);
+         await (name switch {
+-            "slippery"=>Apply<SlipperyPower>(), "triple"=>Apply<GigantificationPower>(),
+-            "demonForm"=>Apply<DemonFormPower>(), "machineLearning"=>Apply<MachineLearningPower>(),
+-            "nextBlock"=>Apply<BlockNextTurnPower>(), "nextEnergy"=>Apply<EnergyNextTurnPower>(),
+-            "nextDraw"=>Apply<DrawCardsNextTurnPower>(),
+             "str"=>Apply<StrengthPower>(), "dex"=>Apply<DexterityPower>(), "tempStr"=>Apply<FlexPotionPower>(),
+             "tempDex"=>Apply<SpeedPotionPower>(), "thorns"=>Apply<ThornsPower>(), "weak"=>Apply<WeakPower>(),
+             "vulnerable"=>Apply<VulnerablePower>(), "artifact"=>Apply<ArtifactPower>(), "regen"=>Apply<RegenPower>(),
+@@ -172,50 +169,18 @@
+         {
+             var card=state.CreateCard(Info.Get(id),P);
+             if(upgraded) CardCmd.Upgrade(card);
+-            await AddGenerated(card);
++            await CardPileCmd.AddGeneratedCardToCombat(card,PileType.Hand,P);
+         }
+     }
+     protected Task<int> Choose(string prompt,params string[] options)=>Hud.Choose(this,prompt,options);
+-    protected Task AddGenerated(CardModel card)=>CardPileCmd.AddGeneratedCardToCombat(card,PileType.Hand,P);
+-    protected async Task<CardModel?> PickGenerated(string prompt,params string[] ids)
++    protected async Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false)
+     {
+-        if(ids.Length==0 || Me.CombatState is not {} state || Me.IsDead || CombatManager.Instance.IsOverOrEnding)
+-            return null;
+-        // The native choose-a-card screen supplies its own heading.
+-        var options=ids.Select(id=>state.CreateCard(Info.Get(id),P)).ToArray();
+-        return await CardSelectCmd.FromChooseACardScreen(Ctx,options,P,canSkip:true);
+-    }
+-    static LocString SelectionPrompt(string prompt)
+-    {
+-        // One template per locale. Never put the current prompt or its counters in the table.
+-        const string key="TEA_PARTY.PICK";
+-        var table=LocManager.Instance.GetTable("card_selection");
+-        if(!table.HasEntry(key)) table.MergeWith(new() {[key]="{TeaPrompt}"});
+-        var text=table.GetLocString(key);
+-        text.Add("TeaPrompt",prompt);
+-        return text;
+-    }
+-    protected async Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false,bool revealOrder=false)
+-    {
+-        var choices=cards.ToArray();
+-        if(choices.Length==0 || P.PlayerCombatState is not {} state || Me.IsDead || CombatManager.Instance.IsOverOrEnding)
+-            return null;
+-        // Only effects which explicitly inspect the top cards may show draw order.
+-        bool hideOrder=!revealOrder && state.DrawPile.Cards.Contains(choices[0]);
+-        var prefs=new CardSelectorPrefs(SelectionPrompt(optional?prompt+" · 可跳过":prompt),optional?0:1,1)
+-        {
+-            Cancelable=optional,
+-            Comparison=hideOrder ? CompareDrawCards : null
+-        };
+-        var selected=choices.All(state.Hand.Cards.Contains)
+-            ? await CardSelectCmd.FromHand(Ctx,P,prefs,choices.Contains,Playing?.Card!)
+-            : await CardSelectCmd.FromSimpleGrid(Ctx,choices,P,prefs);
+-        return selected.FirstOrDefault();
+-    }
+-    static int CompareDrawCards(CardModel x,CardModel y)
+-    {
+-        int order=x.Rarity.CompareTo(y.Rarity);
+-        return order!=0 ? order : Comparer<CardModel>.Default.Compare(x,y);
++        var a=cards.ToArray();
++        if(a.Length==0) return null;
++        var entries=a.Select((c,i)=>$"{i+1} · {c.Title}").ToList();
++        if(optional) entries.Add("跳过");
++        var index=await Choose(prompt,entries.ToArray());
++        return index>=0 && index<a.Length ? a[index] : null;
+     }
+     protected Task Move(CardModel card,int index)
+     {
+--- a/src/Komori.cs
++++ b/src/Komori.cs
+@@ -6,49 +6,51 @@
+ {
+     private enum Form { Komori, Mori, Penguin }
+     private Form form;
+-    private bool visitedHome, visitedMori, penguinHelper;
++    private bool freeSwap = true, visitedHome, visitedMori;
+     private int points, swaps, penguins, minions, totalMinions, glideDraws;
+     private int firstDraw, secondDraw, rehearsal, gamepads, homeCards, homeBlock;
+     private int moriPoints, minionPoints, moriStrength, coat, minionGuard;
+     private int rallies, parade, debut, debutDraw, wishes, tour, payroll;
+-    private int coach, premiere;
++    private int coach, training, premiere;
+
+     private bool Penguin => form == Form.Penguin;
++    private int FirstBonus => form switch { Form.Mori => 4, Form.Penguin => 5, _ => 0 };
+     private string FormName => form switch { Form.Mori => "小森", Form.Penguin => "企鹅", _ => "古守" };
+
+     public override string Status =>
+         $"{FormName} · 变身 {points}/5 · 本回合切换 {swaps} · 肉肉 {minions}（本场 {totalMinions}）";
+
+-    public override bool Can(string id, bool up) => !Penguin || id is not ("T03" or "T04");
++    public override string[] Buttons => Penguin ? [] :
++        [freeSwap ? (form == Form.Komori ? "切到小森" : "回到古守") : "已免费切换",
++         points >= 5 ? "变企鹅" : $"变身 {points}/5"];
+
+-    // Charge belongs to the earned card once the fifth point is reached.
+-    // Entering the form is always a separate play, even if a potion filled the meter.
+-    private async Task Gain(int n)
+-    {
+-        points += n;
+-        while (points >= 5)
+-        {
+-            points -= 5;
+-            await Add("T04");
+-        }
+-    }
++    public override int Income(int amount) => form == Form.Mori ? amount * 3 / 2 : amount;
++
++    private void Gain(int n) => points = Math.Min(points + n, 5);
+
+-    private async Task EnterPenguin(bool upgraded)
++    public override async Task Action(int i)
+     {
+         if (Penguin) return;
+-        form = Form.Penguin;
+-        penguins++;
+-        penguinHelper = false;
+-        await ShowForm();
+-        await Buff("slippery", 3);
+-        await Buff("triple", 1);
+-        await Add("T02", upgraded ? 2 : 1);
+-        if (wishes > 0) { await Mana(wishes); await Draw(2 * wishes); }
+-        if (coach > 0) await Guard(5 * coach);
+-        if (tour > 0)
++        if (i == 0 && freeSwap)
+         {
+-            await Add("T01", tour);
+-            await Add("T02", tour);
++            freeSwap = false;
++            await Toggle();
++        }
++        else if (i == 1 && points == 5)
++        {
++            form = Form.Penguin;
++            points = 0;
++            penguins++;
++            if (Late) await Buff("str", 2);
++            
++            await Mana(1 + wishes);
++            if (wishes > 0 || EnhancedStarter) await Draw(2 * wishes + (EnhancedStarter ? 2 : 0));
++            if (coach > 0) await Guard(5 * coach);
++            if (tour > 0)
++            {
++                await Add("T01", tour);
++                await Add("T02", tour);
++            }
+         }
+     }
+
+@@ -58,20 +60,18 @@
+     {
+         if (Penguin || form == next) return;
+         form = next;
+-        await ShowForm();
+-        if (form == Form.Komori) await Buff("tempDex", 3);
+         swaps++;
+-        await Gain(1);
+         if (swaps == 1)
+         {
+-            await Gain(2 * premiere);
++            Gain(1 + 2 * premiere);
+             if (coach > 0) await Guard(5 * coach);
+             if (firstDraw > 0) await Draw(firstDraw);
+             if (premiere > 0) await Add("T01", premiere);
+         }
+         if (swaps == 2)
+         {
+-            if (debut > 0) { await Buff("str", debut); await Mana(debut); }
++            if (Late) { await Mana(1); await Draw(1); }
++            if (debut > 0) await Buff("str", debut);
+             if (secondDraw + debutDraw > 0) await Draw(secondDraw + debutDraw);
+         }
+         if (swaps <= 2 && parade > 0) await Add("T01", parade);
+@@ -85,36 +85,36 @@
+         {
+             visitedMori = true;
+             await IssueBadgeCards();
+-            await Gain(moriPoints);
++            Gain(moriPoints);
+             if (moriStrength > 0) await Buff("tempStr", moriStrength);
+         }
+     }
+
+     public override async Task Turn()
+     {
+-        swaps = minions = glideDraws = 0;
+-        visitedHome = visitedMori = false;
+         if (Penguin)
+         {
+             form = Form.Komori;
+-            await ShowForm();
+-            await Buff("tempDex", 3);
++            if (EnhancedStarter) await Add("T02");
+         }
+-        else if (TurnNo == 1) await ShowForm();
+-        await Gain(rehearsal);
++        swaps = minions = glideDraws = 0;
++        freeSwap = true;
++        visitedHome = visitedMori = false;
++        Gain(rehearsal);
++        if (training > 0) await Buff("str", training);
+         if (gamepads > 0) await Add("T01", gamepads);
+     }
+
+-    public override async Task Drawn()
+-    {
+-        if (TurnNo == 1) await Add("T03", 1, EnhancedStarter);
+-    }
+-
+     public override async Task End()
+     {
+         if (form != Form.Mori && coat > 0) await Guard(coat);
+     }
+
++    // Only apply the form bonus once to a card's first hit or printed block.
++    private Task Strike(int n) => Hit(n + FirstBonus);
++    private Task Sweep(int n) => Area(n + FirstBonus);
++    private Task Protect(int n) => Guard(n + (form == Form.Komori ? 2 : 0));
++
+     private async Task Mark(string effect, int n)
+     {
+         if (Target is { IsAlive: true }) await Buff(effect, n, Target);
+@@ -135,27 +135,23 @@
+             if (cards.Length == 0) break;
+             var card = await Pick($"选择一张手牌变成肉肉（{i + 1}/{n}）", cards, true);
+             if (card == null) break;
+-            var order = await PickGenerated("指挥肉肉", "T01", "T02");
+-            if (order == null) break;
++            var kind = await Choose("指挥肉肉", "进攻 · 打 4", "掩护 · 挡 4", "结束指挥");
++            if (kind is not (0 or 1)) break;
+             await Remove(card);
+-            await AddGenerated(order);
++            await Add(kind == 0 ? "T01" : "T02");
+         }
+     }
+
+     public override async Task After()
+     {
++        if (Penguin && Attack) await Guard(4);
+         if (Id is not ("T01" or "T02")) return;
+         minions++;
+         totalMinions++;
+-        if (Penguin && !penguinHelper)
+-        {
+-            penguinHelper = true;
+-            await Draw(1);
+-        }
+         if (minions <= 3 && minionGuard > 0) await Guard(minionGuard);
+         if (minions == 2)
+         {
+-            await Gain(1 + minionPoints);
++            Gain(minionPoints);
+             if (payroll > 0)
+             {
+                 await Draw(payroll);
+@@ -168,69 +164,71 @@
+     {
+         switch (id)
+         {
+-            case "B01": await Hit(V(6, 9)); break;
+-            case "B02": await Guard(V(5, 8)); break;
+-            case "B03": await Switch(Form.Mori); await Hit(V(6, 9)); break;
+-            case "B04": await Switch(Form.Komori); await Guard(V(6, 9)); break;
++            case "B01": await Strike(V(6, 9)); break;
++            case "B02": await Protect(V(5, 8)); break;
++            case "B03": await Strike(V(8, 11)); break;
++            case "B04": await Switch(Form.Komori); await Protect(V(6, 9)); break;
+
+-            case "C01": await Switch(Form.Mori); await Hit(V(8, 11)); break;
++            case "C01": await Switch(Form.Mori); await Strike(V(8, 11)); break;
+             case "C02":
+-                await Hit(V(4, 6));
++                await Strike(V(4, 6));
+                 if (Penguin && glideDraws < 2) { glideDraws++; await Draw(1); }
+                 break;
+-            case "C03": await Hit(V(7, 10)); await Add("T01"); break;
+-            case "C04": await Hit(V(8, 11)); await Switch(Form.Komori); break;
+-            case "C05": await Hit(V(8, 11)); if (swaps > 0) await Gain(1); break;
+-            case "C06": await Area(V(7, 10) + (Penguin ? 5 : 0)); break;
+-            case "C07": await Switch(Form.Mori); await Hit(5); await Mark("vulnerable", V(1, 2)); break;
+-            case "C08": await Hit(V(13, 18)); await Guard(7); break;
+-            case "C09": await Hit(V(7, 10)); if (swaps > 0) await Add("T03", 1, true); break;
+-            case "C10": await Hit(V(7, 10) + (minions > 0 ? 8 : 0)); break;
+-            case "C11": await Area(V(9, 13)); await Add("T02"); break;
+-            case "C12": await Hit(V(6, 9) + 2 * (Penguin ? 5 : points)); break;
+-            case "C13": await Switch(Form.Komori); await Draw(V(1, 2)); await Guard(4); break;
+-            case "C14": await Guard(V(5, 8)); await Gain(2); break;
++            case "C03": await Strike(V(7, 10)); await Add("T01"); break;
++            case "C04": await Strike(V(8, 11)); await Switch(Form.Komori); break;
++            case "C05": await Strike(V(8, 11)); if (swaps > 0) Gain(1); break;
++            case "C06": await Sweep(V(7, 10) + (Penguin ? 5 : 0)); break;
++            case "C07": await Strike(7); await Mark("vulnerable", V(1, 2)); break;
++            case "C08": await Strike(V(13, 18)); await Protect(7); break;
++            case "C09": await Strike(V(7, 10)); if (swaps > 0) await Draw(1); break;
++            case "C10": await Strike(V(7, 10) + (minions > 0 ? 8 : 0)); break;
++            case "C11": await Sweep(V(9, 13)); await Add("T02"); break;
++            case "C12": await Strike(V(6, 9) + 2 * (Penguin ? 5 : points)); break;
++            case "C13": await Switch(Form.Komori); await Draw(V(1, 2)); await Protect(4); break;
++            case "C14": await Protect(V(5, 8)); Gain(2); break;
+             case "C15": await Command(V(1, 2)); break;
+-            case "C16": await Switch(Form.Komori); await Guard(V(4, 7)); await Add("T01"); break;
+-            case "C17": await Gain(V(1, 2)); await Add("T02"); await Draw(1); break;
+-            case "C18": await Draw(2); await Guard(V(3, 6)); break;
+-            case "C19": await Guard(V(7, 10)); if (form == Form.Komori) await Gain(1); break;
+-            case "C20": await Mark("weak", 2); await Guard(V(4, 7)); break;
++            case "C16": await Switch(Form.Komori); await Protect(V(4, 7)); await Add("T01"); break;
++            case "C17": Gain(V(1, 2)); await Add("T02"); await Draw(1); break;
++            case "C18": await Draw(2); await Protect(V(3, 6)); break;
++            case "C19": await Protect(V(9, 12)); break;
++            case "C20": await Mark("weak", 2); await Protect(V(4, 7)); break;
+
+-            case "U01": await Hit(V(7, 10) + 3 * Math.Min(3, swaps)); break;
+-            case "U02": await Switch(Form.Mori); await Area(V(8, 12)); await Add("T01"); break;
++            case "U01": await Strike(V(7, 10) + 3 * Math.Min(3, swaps)); break;
++            case "U02": await Switch(Form.Mori); await Sweep(V(8, 12)); await Add("T01"); break;
+             case "U03":
+-                await Hit(V(11, 14), Penguin ? 2 : 1);
++                await Strike(V(14, 19));
++                if (Penguin && Target is { IsAlive: true }) await Hit(10);
+                 break;
+-            case "U04": await Hit(V(7, 10)); await Gain(minions > 0 ? 2 : 1); break;
+-            case "U05": await Hit(6); await Command(V(1, 2)); break;
+-            case "U06": await Switch(Form.Mori); await Hit(V(4, 6)); break;
++            case "U04": await Strike(V(7, 10)); Gain(minions > 0 ? 2 : 1); break;
++            case "U05": await Strike(6); await Command(V(1, 2)); break;
++            case "U06": await Toggle(); await Strike(V(4, 8)); break;
+             case "U07":
+-                await Hit(V(5, 6), 2);
+-                if (Penguin) await Gain(1);
++                await Strike(V(5, 6));
++                if (Target is { IsAlive: true }) await Hit(V(5, 6));
++                if (Penguin) Gain(1);
+                 break;
+-            case "U08": await Hit(V(9, 12)); if (form == Form.Komori) await Mark("weak", 2); break;
+-            case "U09": await Area(V(5, 8) + 3 * Math.Min(minions, 3)); break;
+-            case "U10": await Hit(V(15, 20)); await Draw(2); break;
+-            case "U11": await Hit(V(4, 7)); await Add("T02"); break;
+-            case "U12": await Hit(V(8, 11)); if (Penguin || Hand.Any(c => Key(c) == "T04")) await Mark("vulnerable", 2); break;
+-            case "U13": await Guard(V(5, 8)); await Add("T02", 2); break;
++            case "U08": await Strike(V(9, 12)); if (form == Form.Komori) await Mark("weak", 2); break;
++            case "U09": await Sweep(V(5, 8) + 3 * Math.Min(minions, 3)); break;
++            case "U10": await Strike(V(15, 20)); await Draw(2); break;
++            case "U11": await Strike(V(4, 7)); await Add("T02"); break;
++            case "U12": await Strike(V(8, 11)); if (Penguin || points == 5) await Mark("vulnerable", 2); break;
++            case "U13": await Protect(V(5, 8)); await Add("T02", 2); break;
+             case "U14": await Toggle(); await Draw(V(1, 2)); break;
+             case "U15":
+-                if (form == Form.Mori) { await Switch(Form.Komori); await Gain(2); }
+-                await Guard(V(7, 10));
++                await Protect(V(7, 10));
++                if (form == Form.Mori) { await Switch(Form.Komori); Gain(2); }
+                 break;
+-            case "U16": await Guard(V(5, 9)); if (Penguin) await Add("T01", 2); break;
++            case "U16": await Protect(V(5, 9)); if (Penguin) await Add("T01", 2); break;
+             case "U17": await Draw(V(2, 3)); await Command(1); break;
+-            case "U18": await Switch(Form.Komori); await Guard(V(6, 9) + 3 * Math.Min(4, minions)); break;
+-            case "U19": await Gain(V(2, 3)); await Draw(1); break;
++            case "U18": await Switch(Form.Komori); await Protect(V(6, 9) + 3 * Math.Min(4, minions)); break;
++            case "U19": Gain(V(2, 3)); await Draw(1); break;
+             case "U20": await Switch(Form.Mori); await Command(2); break;
+-            case "U21": if (swaps > 0) await Mana(1); await Gain(1); if (up) await Draw(1); break;
+-            case "U22": await Guard(V(17, 22)); await Draw(1); break;
+-            case "U23": await MarkAll("weak", V(1, 2)); await Guard(5); break;
+-            case "U24": await Guard(V(5, 8)); await Add("T03"); break;
++            case "U21": if (swaps > 0) await Mana(1); Gain(1); if (up) await Draw(1); break;
++            case "U22": await Protect(V(17, 22)); await Draw(1); break;
++            case "U23": await MarkAll("weak", V(1, 2)); await Protect(5); break;
++            case "U24": await Protect(V(5, 9)); break;
+             case "U25": await Add("T01"); await Add("T02"); if (up) await Draw(1); break;
+-            case "U26": await Gain(2); await Command(V(1, 2)); break;
++            case "U26": Gain(2); await Command(V(1, 2)); break;
+             case "U27": firstDraw++; if (up) secondDraw++; break;
+             case "U28": rehearsal++; break;
+             case "U29": gamepads++; break;
+@@ -241,25 +239,26 @@
+             case "U34": coat += V(4, 6); break;
+             case "U35": minionGuard += V(2, 3); break;
+
+-            case "R01": await Hit(V(8, 11) + 5 * Math.Min(3, swaps)); break;
+-            case "R02": await Hit(13 + V(2, 3) * Math.Min(15, totalMinions)); break;
++            case "R01": await Strike(V(8, 11) + 5 * Math.Min(3, swaps)); break;
++            case "R02": await Strike(13 + V(2, 3) * Math.Min(15, totalMinions)); break;
+             case "R03":
+-                await Hit(V(9, 12), 1 + Math.Min(2, penguins));
++                await Strike(15);
++                if (penguins > 0 && Target is { IsAlive: true }) await Hit(V(6, 8), Math.Min(3, penguins));
+                 break;
+-            case "R04": await Area(V(13, 18)); if (Penguin || swaps >= 2) await MarkAll("vulnerable", 2); break;
+-            case "R05": await Hit(V(9, 13)); await Add("T01", Penguin ? 2 : 1); break;
+-            case "R06": await Switch(Form.Mori); await Hit(V(15, 21)); await Command(2); break;
+-            case "R07": await Hit(V(20, 26)); await Switch(Form.Komori); break;
+-            case "R08": await Hit(V(10, 14)); await Mark("str", -2); break;
+-            case "R09": await Add("T04"); await Draw(V(1, 2)); break;
++            case "R04": await Sweep(V(13, 18)); if (Penguin || swaps >= 2) await MarkAll("vulnerable", 2); break;
++            case "R05": await Strike(V(9, 13)); await Add("T01", Penguin ? 2 : 1); break;
++            case "R06": await Switch(Form.Mori); await Strike(V(15, 21)); await Command(2); break;
++            case "R07": await Strike(V(20, 26)); await Switch(Form.Komori); break;
++            case "R08": await Strike(V(10, 14)); await Mark("str", -2); break;
++            case "R09": Gain(5); await Draw(V(1, 2)); break;
+             case "R10": await Toggle(); await Draw(V(2, 3)); await Mana(1); break;
+             case "R11": await Add("T01", V(3, 4)); break;
+-            case "R12": await Switch(Form.Komori); await Guard(10); await Command(2); break;
+-            case "R13": await Guard(V(14, 20)); await Gain(minions); break;
++            case "R12": await Switch(Form.Komori); await Protect(10); await Command(2); break;
++            case "R13": await Protect(V(14, 20)); Gain(minions); break;
+             case "R14": if (swaps > 0 || Penguin) await Mana(2); await Draw(2); break;
+             case "R15": await Draw(3); await Command(V(1, 2)); break;
+-            case "R16": await Guard(V(24, 32)); await MarkAll("weak", 1); break;
+-            case "R17": await Gain(V(2, 3)); if (Penguin) { await Add("T02"); await Draw(2); } break;
++            case "R16": await Protect(V(24, 32)); await MarkAll("weak", 1); break;
++            case "R17": Gain(V(2, 3)); if (Penguin) await Draw(2); break;
+             case "R18": rallies += V(2, 3); break;
+             case "R19": parade++; break;
+             case "R20": debut++; if (up) debutDraw++; break;
+@@ -267,28 +266,26 @@
+             case "R22": tour++; break;
+             case "R23": payroll++; break;
+             case "R24": coach++; break;
+-            case "R25": await Buff("demonForm", 1); break;
++            case "R25": training++; break;
+
+-            case "A01": await Switch(Form.Mori); await Hit(V(10, 15)); await Switch(Form.Komori); break;
++            case "A01": await Switch(Form.Mori); await Strike(V(10, 15)); await Switch(Form.Komori); break;
+             case "A02": premiere++; break;
+             case "M01": await Toggle(); await Draw(V(1, 2)); await Draw(V(1, 2), Ally); break;
+             case "M02": await Guard(V(8, 12), Ally); await Add("T02"); break;
+             case "M03":
+-                await Gain(2);
+-                await Guard(V(4, 7));
++                Gain(2);
++                await Protect(V(4, 7));
+                 foreach (var friend in Friends) await Guard(V(4, 7), friend);
+                 break;
+             case "M04": await Mana(1, Ally); await Guard(V(8, 13), Ally); await Command(1); break;
+             case "M05":
+                 await Switch(Form.Mori);
+-                await Gain(2);
++                Gain(2);
+                 await Draw(2);
+                 foreach (var friend in Friends) await Draw(2, friend);
+                 break;
+-            case "T03": await Toggle(); break;
+-            case "T04": await EnterPenguin(up); break;
+-            case "T01": await Hit(V(4, 6) + rallies); break;
+-            case "T02": await Guard(V(4, 6) + rallies); break;
++            case "T01": await Strike(V(4, 6) + rallies); break;
++            case "T02": await Protect(V(4, 6) + rallies); break;
+         }
+     }
+ }
+--- a/src/KomoriPowers.cs
++++ /dev/null
+@@ -1,62 +0,0 @@
+-using MegaCrit.Sts2.Core.Entities.Powers;
+-
+-namespace Tea;
+-
+-// One visible stance at a time. Dexterity, Slippery and Gigantification live
+-// entirely on the engine; only the persistent stance multiplier is new.
+-public abstract class TeaStance(string title, string text, string motif) : CustomPowerModel
+-{
+-    public override PowerType Type => PowerType.Buff;
+-    public override PowerStackType StackType => PowerStackType.Single;
+-    public override bool ShouldPlayVfx => false;
+-    public override List<(string,string)> Localization =>
+-        [("title",title), ("description",text), ("smartDescription",text)];
+-
+-    public override string CustomPackedIconPath
+-    {
+-        get
+-        {
+-            var path = $"res://TeaParty/{GetType().Name}.tres";
+-            TeaCanvas.Icon(path, 128, motif);
+-            return path;
+-        }
+-    }
+-    public override string CustomBigIconPath => CustomPackedIconPath;
+-
+-    public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props,
+-        Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
+-    {
+-        if (dealer != Owner || !props.IsPoweredAttack() || cardSource?.Type != CardType.Attack ||
+-            cardSource.Owner.Creature != Owner || this is TeaPenguinStance) return 1m;
+-        // A card that changes posture before hitting previews its destination.
+-        if (cardSource is TeaCard { PreviewSegment: > 0 } card && Kit.Active(card.Owner) is KomoriKit k)
+-            return k.PreviewMori(card) ? 1.5m : 1m;
+-        return this is TeaMoriStance ? 1.5m : 1m;
+-    }
+-}
+-
+-public sealed class TeaHomeStance() : TeaStance("古守", "切回古守时获得 3 临时敏捷。开战和维持形态不会触发。",
+-    "<path d='M128 8L237 50 218 166 128 247 38 166 19 50Z' fill='#414068' stroke='#e3efff' stroke-width='14'/><path d='M151 48A76 76 0 1 0 198 159A76 76 0 0 1 151 48' fill='#dceeff'/>");
+-
+-public sealed class TeaMoriStance() : TeaStance("小森", "攻击牌造成的伤害提高 50%。切换形态后失效。",
+-    "<circle cx='128' cy='128' r='116' fill='#143438' stroke='#7ef5d6' stroke-width='12'/><path d='M197 21L63 135H113L56 235 206 103H144Z' fill='#95ffe3' stroke='#fff' stroke-width='9'/>");
+-
+-public sealed class TeaPenguinStance() : TeaStance("企鹅", "进入时获得 3 层滑溜、1 层超巨化和肉肉掩护。首张肉肉牌抽 1 张。下回合开始回到古守。",
+-    "<ellipse cx='128' cy='128' rx='102' ry='120' fill='#162532' stroke='#b8d6ff' stroke-width='12'/><ellipse cx='128' cy='167' rx='78' ry='68' fill='#edfbff'/><circle cx='90' cy='79' r='13' fill='white'/><circle cx='166' cy='79' r='13' fill='white'/><path d='M87 109L128 90 169 109 128 143Z' fill='#ffb836'/>");
+-
+-internal sealed partial class KomoriKit
+-{
+-    private async Task ShowForm()
+-    {
+-        // A borrowed card must not leave a permanent stance on another hero.
+-        if (Kit.Active(P) != this) return;
+-        foreach (var old in Me.Powers.OfType<TeaStance>().ToArray()) await PowerCmd.Remove(old);
+-        Task Give<T>() where T:TeaStance => PowerCmd.Apply<T>(Ctx, Me, 1, Me, Playing?.Card);
+-        await (form switch
+-        {
+-            Form.Mori => Give<TeaMoriStance>(),
+-            Form.Penguin => Give<TeaPenguinStance>(),
+-            _ => Give<TeaHomeStance>()
+-        });
+-    }
+-}
 --- a/src/Models.cs
 +++ b/src/Models.cs
-@@ -60,8 +60,7 @@
+@@ -11,7 +11,6 @@
+ using HarmonyLib;
+ using MegaCrit.Sts2.Core.Modding;
+ using MegaCrit.Sts2.Core.HoverTips;
+-using MegaCrit.Sts2.Core.Models.Powers;
+ using MegaCrit.Sts2.Core.Localization;
+ using MegaCrit.Sts2.Core.Entities.Characters;
+ using MegaCrit.Sts2.Core.Entities.Relics;
+@@ -27,7 +26,7 @@
+     public static void Load()
+     {
+         new Harmony("local.slayspire.teaparty").PatchAll(typeof(TeaMain).Assembly);
+-        GD.Print($"[TeaParty] P塔高手 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
++        GD.Print($"[TeaParty] 小菜茶会 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
+     }
+ }
+
+@@ -39,7 +38,7 @@
+     internal string Introduction => Key switch
+     {
+         "Nano" => "吸血姬的两只牵丝蝠，一只挡刀，一只出击。换位保护它们，或让它们离场再登台。",
+-        "Komori" => "用牌在古守与小森间切换，切回古守获得临时敏捷。每次切换攒 1 点，满 5 点获得《企鹅登场》。",
++        "Komori" => "古守善守，小森善攻。切换形态积攒变身值，还可以请肉肉来帮忙。",
+         "Rin" => "好胜的天使把生命押在下一次连击上。压低血线打出重拳，再靠命中回血。",
+         "Aine" => "料理台左边冷藏，右边加热。调整手牌顺序，左右开弓制造温差。",
+         "Oto" => "想攒五千兆的龙女。存钱养鳞，花钱加购，也可以靠越打越强的零费龙爪解决对手。",
+@@ -61,8 +60,7 @@
      public override Control CustomIcon {
          get {
              var icon=new TextureRect {
@@ -130,7 +1316,108 @@
                  ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
                  StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,
                  MouseFilter=Control.MouseFilterEnum.Ignore,Size=new Vector2(52,52)
-@@ -256,8 +255,7 @@
+@@ -80,7 +78,7 @@
+     public override List<(string,string)> Localization => new CharacterLoc(
+         Info.Name, Info.Name, Info.Introduction, "她","她","她的","她的","红茶",
+         "轮到你了。","先替我喝杯茶吧。","再来一局！","茶点钱够了。",Info.Name+"的牌",
+-        "加入"+Info.Name+"的牌。",("shortTitle",Info.Name),("bestiaryQuote","谁来挑战太阳神？"),("unlockText","加入茶会。"));
++        "加入"+Info.Name+"的牌。",("shortTitle",Info.Name),("bestiaryQuote","第八只茶杯是谁的？"),("unlockText","加入茶会。"));
+     public override bool AllowInVanillaRandomCharacterSelect => false;
+ }
+
+@@ -103,22 +101,11 @@
+ public abstract class TeaCard : CustomCardModel
+ {
+     public Definition D { get; }
+-    private readonly TeaPreview preview;
+-    // Non-zero only for the duration of an engine preview, never for resolution.
+-    internal int PreviewSegment { get; set; }
+-    protected TeaCard(Definition d) : base(Math.Max(0,d.Cost),d.Type,d.Rarity,d.Target,d.Rarity!=CardRarity.Token)
+-    {
+-        D=d;
+-        preview=new(d);
+-    }
+-    protected override IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar> CanonicalVars =>
+-        preview.Variables();
++    protected TeaCard(Definition d) : base(Math.Max(0,d.Cost),d.Type,d.Rarity,d.Target,d.Rarity!=CardRarity.Token) { D=d; }
+     protected override bool HasEnergyCostX => D.Cost<0;
+     public override CardMultiplayerConstraint MultiplayerConstraint => D.Id[0]=='M' ? CardMultiplayerConstraint.MultiplayerOnly : CardMultiplayerConstraint.None;
+     public override IEnumerable<CardKeyword> CanonicalKeywords => D.Keywords;
+-    protected override IEnumerable<string> ExtraRunAssetPaths => D.Hero.Key=="Komori" && D.Id=="R25"
+-        ? MegaCrit.Sts2.Core.Nodes.Vfx.Forms.NDemonFormVfx.AssetPaths : base.ExtraRunAssetPaths;
+-    protected override HashSet<CardTag> CanonicalTags => D.Id switch { "B01"=>[CardTag.Strike], "B02"=>[CardTag.Defend], "T01" or "T02" when D.Hero.Key=="Komori"=>[CardTag.Minion], _=>[] };
++    protected override HashSet<CardTag> CanonicalTags => D.Id switch { "B01"=>[CardTag.Strike], "B02"=>[CardTag.Defend], "T01" or "T02"=>[CardTag.Minion], _=>[] };
+     public override bool GainsBlock => D.Text.Contains("格挡");
+     public override bool CanBeGeneratedInCombat => D.Id[0] is 'C' or 'U' or 'R' or 'M';
+     public override bool CanBeGeneratedByModifiers => CanBeGeneratedInCombat;
+@@ -130,7 +117,8 @@
+     {
+         get
+         {
+-            List<(string,string)> result=new CardLoc(D.Name,preview.Description);
++            List<(string,string)> result=new CardLoc(D.Name,
++                D.Final == D.Text ? D.Text : "{IfUpgraded:show:"+D.Final+"|"+D.Text+"}");
+             var tips=Hints;
+             for(int i=0;i<tips.Length;i++)
+             {
+@@ -144,11 +132,6 @@
+     {
+         get
+         {
+-            if(D.Hero.Key == "Komori" && D.Id == "T04")
+-            {
+-                yield return HoverTipFactory.FromPower<SlipperyPower>(3);
+-                yield return HoverTipFactory.FromPower<GigantificationPower>(1);
+-            }
+             for(int i=0;i<Hints.Length;i++)
+             {
+                 string loc=$"{Id.Entry}.help{i}.";
+@@ -158,7 +141,6 @@
+     }
+     protected override void OnUpgrade()
+     {
+-        preview.Upgrade(DynamicVars);
+         if(D.Delta!=0) EnergyCost.UpgradeBy(D.Delta);
+         if(D.Upgrade.Contains("移除消耗")) RemoveKeyword(CardKeyword.Exhaust);
+     }
+@@ -178,7 +160,7 @@
+     public abstract HeroData Info { get; }
+     public override RelicRarity Rarity => RelicRarity.Starter;
+     public override List<(string,string)> Localization => new RelicLoc(Info.Relic, Info.Description,
+-        "P塔高手 · "+Info.Name, ("glass",Info.Name+"的海玻璃"));
++        "小菜茶会 · "+Info.Name, ("glass",Info.Name+"的海玻璃"));
+     public override string PackedIconPath => TeaIcons.Path(Info);
+     protected override string PackedIconOutlinePath => TeaIcons.Path(Info);
+     protected override string BigIconPath => TeaIcons.Path(Info);
+@@ -235,13 +217,25 @@
+     public override decimal ModifyDamageAdditive(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? cardPlay)
+     {
+         if (dealer == null || cardSource?.Type != CardType.Attack || Live is not { } k) return 0;
+-        return k.allyHits.GetValueOrDefault(dealer);
++        int bonus = k.allyHits.GetValueOrDefault(dealer);
++        if (k is KomoriKit komori && dealer == Owner.Creature && IsForeign(cardSource) && IsMove(props))
++            bonus += komori.ForeignAttackBonus(cardSource, cardPlay);
++        return bonus;
+     }
+     public override Task AfterDamageGiven(PlayerChoiceContext ctx,Creature? dealer,DamageResult result,ValueProp props,Creature target,CardModel? source)
+     {
+-        if (dealer != null && source?.Type == CardType.Attack && Live is { } k) k.allyHits.Remove(dealer);
++        if (dealer == null || source?.Type != CardType.Attack || Live is not { } k) return Task.CompletedTask;
++        k.allyHits.Remove(dealer);
++        if (k is KomoriKit komori && dealer == Owner.Creature && IsForeign(source) && IsMove(props))
++            komori.NoteForeignHit(source);
+         return Task.CompletedTask;
+     }
++    public override decimal ModifyDamageMultiplicativeLate(Creature? target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? cardPlay)
++    {
++        if (dealer?.IsMonster==true && target==Owner.Creature && props.HasFlag(ValueProp.Move) && Live is KomoriKit k && k.Income(10)>10)
++            return 1.5m;
++        return 1m;
++    }
+     public override decimal ModifyHpLostBeforeOsty(Creature target,decimal amount,ValueProp props,Creature? dealer,CardModel? cardSource,DamagePreviewTiming timing)
+     {
+         if (target!=Owner.Creature || dealer?.IsMonster!=true || !props.HasFlag(ValueProp.Move) || Live is not NanoKit k) return amount;
+@@ -261,8 +255,7 @@
      static void Apply(CharacterModel __0, TextureRect ____icon, TextureRect ____iconAdd)
      {
          if (__0 is not TeaHero h) return;
@@ -140,17 +1427,180 @@
          ____icon.Texture=image;
          ____iconAdd.Texture=image;
      }
+--- a/src/Nano.cs
++++ b/src/Nano.cs
+@@ -4,16 +4,25 @@
+ internal sealed partial class NanoKit : Kit
+ {
+     int front=3, rear, limit=12, swaps, left, departed, guardOnce, pending;
+-    int chain, duets, choir, discount;
++    int chain, duets, nextBlock, nextDraw, nextEnergy, choir, discount;
+     int encore, pedal, melody, echo, rescue, resonance, practice, hair, improv;
+     int nextSinger, recall, tune, piano, endHit, wings, anniversary, score, chorus;
+-    bool attacked, sync, switched, newSong, doubleBat;
++    bool free=true, attacked, sync, switched, newSong, doubleBat;
+     CardType? previous;
+     bool Pair=>rear>0;
+     bool Gone=>left>0;
+     bool Manual=>Playing is {IsAutoPlay:false, IsFirstInSeries:true};
+     public override string Status=>$"前蝠 {front} · 后蝠 {rear} / {limit}　离场 {left}（共 {departed}）　交替 {chain}"+(echo>0?$" · 蝠击 +{echo}":"")+(doubleBat?" · 下次双击":"");
++    public override string[] Buttons=>Pair&&free ? ["换位"] : [];
+     public override Task Start() { front=rear=3; return Task.CompletedTask; }
++    public override async Task Action(int i)
++    {
++        if(i!=0 || !Pair || !free) return;
++        free=false;
++        if(EnhancedStarter) doubleBat=true;
++        await Switch();
++        RewardFreeSwap();
++    }
+     async Task Switch()
+     {
+         if(!Pair) return;
+@@ -74,7 +83,7 @@
+             if(rescue>0) Stitch(front==0?0:1,rescue);
+             if(resonance>0)await Guard(resonance*(hp>=6?2:1));
+             if(encore>0)await Splash(encore);
+-            if(nextSinger>0) {await Buff("nextDraw",nextSinger);await Buff("nextEnergy",nextSinger);}
++            nextDraw+=nextSinger; nextEnergy+=nextSinger;
+         }
+         return hp;
+     }
+@@ -96,15 +105,16 @@
+     public override async Task Turn()
+     {
+         swaps=guardOnce=chain=duets=choir=discount=0;
+-        previous=null; attacked=doubleBat=false;
++        previous=null; free=true; attacked=doubleBat=false;
+         if(!Pair) Stitch(front==0?0:1,Late?4:2);
++        if(nextBlock>0)await Guard(nextBlock);
++        if(nextEnergy>0)await Mana(nextEnergy);
++        if(nextDraw>0)await Draw(nextDraw);
++        nextBlock=nextEnergy=nextDraw=0;
+         if(anniversary>0) {await Buff("str",anniversary);await Buff("dex",anniversary);}
+     }
+     public override async Task Drawn()
+     {
+-        await Add("T01");
+-        // Resolve each copy after the swap is in hand. Tools of the Trade
+-        // would draw all copies together before the starter generated T01.
+         for(int i=0;i<improv;i++)
+         {
+             await Draw(1);
+@@ -119,7 +129,6 @@
+     }
+     public override bool Can(string id,bool up)=>id switch
+     {
+-        "T01"=>Pair,
+         "C14" or "U16" or "R04" or "R11" or "M02"=>front>0, "R03"=>Pair, "M05" or "R15"=>Gone||up,
+         "R17"=>chain>=(up?1:2), _=>true
+     };
+@@ -135,12 +144,6 @@
+         int hp=enemy?.CurrentHp??0;
+         switch(id)
+         {
+-            case "T01":
+-                if(EnhancedStarter)doubleBat=true;
+-                await Switch();
+-                RewardFreeSwap();
+-                if(up)await Draw(1);
+-                break;
+             case "B01":await Hit(V(6,9));break;
+             case "B02":await Guard(V(5,8));break;
+             case "B03":await Guard(3);await Thread(V(3,5));break;
+@@ -190,10 +193,10 @@
+             case "U20":await Mana(Gone?2:1);if(Gone)await Draw(2);break;
+             case "U21":
+                 var top=Deck.Take(4).ToList();
+-                if(await Pick("可拿一张攻击",top.Where(x=>x.Type==CardType.Attack),true,revealOrder:true) is {} take) {top.Remove(take);await ToHand(take);}
++                if(await Pick("可拿一张攻击",top.Where(x=>x.Type==CardType.Attack),true) is {} take) {top.Remove(take);await ToHand(take);}
+                 for(int i=0;top.Count>1;i++)
+                 {
+-                    if(await Pick($"选择从上往下第 {i+1} 张",top,revealOrder:true) is not {} next)break;
++                    if(await Pick($"选择从上往下第 {i+1} 张",top) is not {} next)break;
+                     top.Remove(next);ReorderDeck(next,i);
+                 }
+                 break;
+@@ -204,7 +207,7 @@
+             case "U23":choir+=V(2,3);break;
+             case "U24":foreach(var e in Enemies) await Buff("weak",V(1,2),e);if(!attacked)await Guard(6);break;
+             case "U25":await Draw(V(2,3));if(await Pick("可消耗 1 张手牌",Hand,true) is {} burn)await Remove(burn);break;
+-            case "U26":await Guard(V(12,16));await Buff("nextBlock",8);break;
++            case "U26":await Guard(V(12,16));nextBlock+=8;break;
+             case "U27":encore+=V(8,11);break;
+             case "U28":pedal+=V(3,4);break;
+             case "U29":melody+=V(2,3);break;
+--- a/src/Neutral.cs
++++ b/src/Neutral.cs
+@@ -2,7 +2,6 @@
+ using MegaCrit.Sts2.Core.CardSelection;
+ using MegaCrit.Sts2.Core.Combat;
+ using MegaCrit.Sts2.Core.Localization;
+-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+ using MegaCrit.Sts2.Core.Models.CardPools;
+ using MegaCrit.Sts2.Core.Models.Powers;
+ using MegaCrit.Sts2.Core.MonsterMoves.Intents;
+@@ -24,28 +23,10 @@
+         _title = title;
+         _effect = effect;
+         _exhaust = exhaust;
+-        // Keep the same numeric source as the offline card catalogue.
+-        var move = System.Text.RegularExpressions.Regex.Match(effect,
+-            @"\{IfUpgraded:show:(\d+)\|(\d+)\}(?= (伤害|格挡))");
+-        if (move.Success)
+-        {
+-            _move = (int.Parse(move.Groups[2].Value), int.Parse(move.Groups[1].Value));
+-            _effect = effect.Replace(move.Value, type == CardType.Attack ? "{Damage:diff()}" : "{Block:diff()}");
+-        }
+     }
+     private readonly HeroData _hero;
+     private readonly string _title, _effect;
+     private readonly bool _exhaust;
+-    private readonly (int Basic,int Upgraded)? _move;
+-    protected override IEnumerable<DynamicVar> CanonicalVars
+-    {
+-        get
+-        {
+-            if (_move is not { } move) yield break;
+-            if (Type==CardType.Attack) yield return new DamageVar(move.Basic, ValueProp.Move);
+-            else yield return new BlockVar(move.Basic, ValueProp.Move);
+-        }
+-    }
+     public override IEnumerable<CardKeyword> CanonicalKeywords => _exhaust ? [CardKeyword.Exhaust] : [];
+     public override bool GainsBlock => _effect.Contains("格挡");
+     public override bool CanBeGeneratedInCombat => Rarity != CardRarity.Event;
+@@ -54,11 +35,7 @@
+         TeaArt.Portrait(_hero.Key, Rarity == CardRarity.Rare ? "R_shop" : "U_" + GetType().Name, _hero.Color);
+     public override IEnumerable<string> AllPortraitPaths => [];
+     public override List<(string,string)> Localization => new CardLoc(_title, _effect);
+-    protected override void OnUpgrade()
+-    {
+-        if (_move is { } move)
+-            DynamicVars[Type==CardType.Attack ? "Damage" : "Block"].UpgradeValueBy(move.Upgraded-move.Basic);
+-    }
++    protected override void OnUpgrade() { }
+     protected int V(int basic, int upgraded) => IsUpgraded ? upgraded : basic;
+
+     // The game records the current card immediately before OnPlay.
 --- a/src/Oto.cs
 +++ b/src/Oto.cs
-@@ -14,7 +14,6 @@
- 
+@@ -5,6 +5,7 @@
+     int scales, deals, totalDeals, groupOrders;
+     int clawBonus, zeroAttacks;
+     bool clawPlayed;
++    int nextEnergy, nextDraw;
+     int savings, dragonSpeech, dailySharpen, insurance, customers, zeroGuard, scaleGuard, comboDraw;
+     int scaleArmor, membership, glitter, awakening, pearl, miserCards, miserSharpen;
+     int rebate, rebatePlus, practice, practicePlus, fund, guild;
+@@ -13,7 +14,6 @@
+
      internal static int ScaleCount(int gold) => Math.Clamp(gold / 40, 0, 6);
      internal static int Interest(int gold) => 6 + Math.Max(0, gold) / 100 * 3;
 -    internal bool StartedWithFullScales { get; private set; }
- 
+
      public override string Status =>
          $"亮鳞 {scales} · 龙爪 +{clawBonus} · 零费攻击 {zeroAttacks} · 成交 {deals}（累计 {totalDeals}）· 预计利息 {Interest(Gold)}";
-@@ -22,7 +21,6 @@
+@@ -21,7 +21,6 @@
      public override Task Start()
      {
          scales = ScaleCount(Gold);
@@ -158,6 +1608,55 @@
          if (EnhancedStarter) Sharpen(Math.Max(1, scales / 2));
          return Task.CompletedTask;
      }
+@@ -36,6 +35,8 @@
+     {
+         groupOrders = deals = zeroAttacks = 0;
+         paidScales = false; clawPlayed = false;
++        if (nextEnergy > 0) await Mana(nextEnergy);
++        nextEnergy = 0;
+         if (insurance > 0) await Guard(insurance);
+         if (scaleArmor > 0) await Guard(scaleArmor);
+         Sharpen(dailySharpen);
+@@ -43,12 +44,18 @@
+         if (practicePlus > 0) await Add("C03", practicePlus, true);
+     }
+
++    public override async Task Drawn()
++    {
++        if (nextDraw > 0) await Draw(nextDraw);
++        nextDraw = 0;
++    }
++
+     public override async Task End()
+     {
+         if (deals == 0)
+         {
+             if (savings > 0) await Guard(savings);
+-            if (miserCards > 0) await Buff("nextDraw", miserCards);
++            nextDraw += miserCards;
+             Sharpen(miserSharpen);
+         }
+         if (pearl > 0 && zeroAttacks > 0 && Highest != null)
+@@ -218,7 +225,7 @@
+             case "U14": await Guard(V(6, 10)); if (scales >= 2) await Retrieve(1, fromDeck: true); break;
+             case "U15": await Retrieve(V(2, 3)); break;
+             case "U16": await Guard(V(12, 17) + 2 * scales); break;
+-            case "U17": await Guard(V(9, 12)); if (await Buy(4)) await Buff("nextEnergy", 1); break;
++            case "U17": await Guard(V(9, 12)); if (await Buy(4)) nextEnergy++; break;
+             case "U18": await GiftClaw(up); if (await Buy(8)) await Draw(3); break;
+             case "U19": await Draw(V(2, 3)); await Retrieve(1, clawOnly: true); break;
+             case "U20": await Guard(V(6, 10)); await Retrieve(1); break;
+--- a/src/Paryi.cs
++++ b/src/Paryi.cs
+@@ -15,7 +15,7 @@
+     public TeaFinale():base(RoomType.Boss) {}
+     public override bool HasScene=>false;
+     public override bool IsValidForAct(ActModel act)=>false;
+-    public List<(string,string)> Localization=>[("title","太阳神帕里"),("loss","帕里收起画笔，天空重新亮了起来。")];
++    public List<(string,string)> Localization=>[("title","帕里 · 第八个座位"),("loss","画笔放下了。第八只茶杯还冒着热气。")];
+     public override IEnumerable<MonsterModel> AllPossibleMonsters=>[ModelDb.Monster<Paryi>(),ModelDb.Monster<Sketch>()];
+     protected override IReadOnlyList<(MonsterModel,string?)> GenerateMonsters()=>[(ModelDb.Monster<Paryi>().ToMutable(),null)];
+     public override string BossNodePath=>TeaCanvas.Map;
 --- a/src/PortraitArt.cs
 +++ /dev/null
 @@ -1,157 +0,0 @@
@@ -318,9 +1817,21 @@
 -        return ImageTexture.CreateFromImage(trimmed);
 -    }
 -}
+--- a/src/Rin.cs
++++ b/src/Rin.cs
+@@ -173,7 +173,8 @@
+         // Do not raise HP during the low-health portion of a multi-hit card.
+         if (!Attack || !paid || tapped || postponed || paidHits < 3 || reserve <= 0) return;
+         int amount = Math.Min(reserve, 2);
+-        if (EnhancedStarter && Low && (HP + amount) * 2 > MaxHP && Enemies.Length > 0)
++        if (EnhancedStarter && Enemies.Length > 0 &&
++            await Choose($"交叉的天使环 · 回复 {amount} 生命", "立即回复", "推迟到回合结束") == 1)
+             postponed = true;
+         else await Restore(amount, true);
+     }
 --- a/src/SelectionArt.cs
 +++ b/src/SelectionArt.cs
-@@ -19,45 +19,6 @@
+@@ -19,55 +19,16 @@
          img.GenerateMipmaps();
          return seals[hero.Key] = ImageTexture.CreateFromImage(img);
      }
@@ -366,8 +1877,12 @@
      // The native panel shrinks long relic descriptions to fit three
      // lines. Keep the full relic text discoverable on hover without
      // mutating the relic or changing the other characters' labels.
-@@ -67,7 +28,7 @@
-         "Komori"=>"古守善守，小森打得痛也更容易受伤。\n每回合首次切换攒 1 点，满 5 点变企鹅。",
+     static string Summary(HeroData info)=>info.Key switch
+     {
+-        "Nano"=>"前蝠挡刀，后蝠出击，用牌换位。\n交替打出攻击和技能能养大牵丝蝠。",
+-        "Komori"=>"开战获得 1 费保留牌《翻面》。\n回古守获 3 临时敏捷，小森攻击多打 50%。",
++        "Nano"=>"前蝠挡刀，后蝠出击，可免费换位。\n交替打出攻击和技能能养大牵丝蝠。",
++        "Komori"=>"古守善守，小森打得痛也更容易受伤。\n每回合首次切换攒 1 点，满 5 点变企鹅。",
          "Rin"=>"每战存 6 治疗，付血后命中三段回 2 血。\n获胜时回复剩余的治疗量。",
          "Aine"=>"左出挡 3，右出打 3，每回合各两次。\n每回合首次换边制造温差。",
 -        "Oto"=>"胜利收 6 金，每满 100 金多收 3 金。\n开战每 40 金亮一鳞，满六鳞戴上头套。",
@@ -402,6 +1917,64 @@
          sigil.OffsetLeft=sigil.OffsetTop=sigil.OffsetRight=sigil.OffsetBottom=0;
      }
  }
+--- a/src/Shiori.cs
++++ b/src/Shiori.cs
+@@ -4,7 +4,7 @@
+
+ internal sealed partial class ShioriKit : Kit
+ {
+-    int sleepy, spent, lastSpent, totalSpent, slept, overflow, attacks, warm;
++    int sleepy, spent, lastSpent, totalSpent, slept, overflow, attacks, warm, energyNext;
+     int noise, extra, guardSleep, regainSleep, strength, highDraw, night, spendDraw, rain;
+     int loop, dreamDamage, spring, bookmark, birthday, stage, stageDraw, breeze, workout;
+     int contract, contractDamage, allyBlock, breezeCards;
+@@ -30,6 +30,7 @@
+     {
+         spent = lastSpent = slept = overflow = attacks = warm = 0;
+         bookmarkDraws = countingDraws = 0;
++        if (energyNext > 0) { await Mana(energyNext); energyNext = 0; }
+         await Gain(3 + extra);
+         if (highDraw > 0 && sleepy >= 8) await Draw(highDraw);
+     }
+@@ -37,7 +38,7 @@
+     public override async Task End()
+     {
+         if (night > 0 && Sleeping) await Gain(night);
+-        if (sleepy == 12 && birthday > 0) await Buff("nextEnergy", birthday);
++        if (sleepy == 12) energyNext += birthday;
+         if (Late && sleepy==12) { await Splash(12); await Guard(12); }
+         if (noise > 0 && sleepy >= 2) await Guard(noise * (sleepy / 2));
+         if (dreamDamage > 0)
+--- a/src/StarterUpgrades.cs
++++ b/src/StarterUpgrades.cs
+@@ -38,22 +38,21 @@
+     public override bool IsAllowedAtNeow(Player player) => false;
+     public override List<(string,string)> Localization => new RelicLoc(Info.Relic + "＋",
+         Info.Description.Replace("每战储存 6 治疗", "每战储存 9 治疗")
+-            .Replace("1 费、保留的《翻面》", "0 费、保留的《翻面＋》")
+-            .Replace("开战有 3 个宠物位", "开战有 4 个宠物位") + extra, "P塔高手 · " + Info.Name);
++            .Replace("开战有 3 个宠物位", "开战有 4 个宠物位") + extra, "小菜茶会 · " + Info.Name);
+ }
+
+ [Pool(typeof(NanoRelics))]
+ public sealed class RefinedNano() : RefinedTeaRelic(HeroCatalog.Nano,
+-    "打出《交换位置》后，若两只蝠都在，下一次蝠击额外结算 1 次。");
++    "每回合免费换位后，若两只蝠都在，下一次蝠击额外结算 1 次。");
+ [Pool(typeof(KomoriRelics))]
+ public sealed class RefinedKomori() : RefinedTeaRelic(HeroCatalog.Komori,
+-    "");
++    "进入企鹅时抽 2 张。退出时，将一张《肉肉掩护》加入手牌。");
+ [Pool(typeof(RinRelics))]
+ public sealed class RefinedRin() : RefinedTeaRelic(HeroCatalog.Rin,
+-    "满足连击条件时，若治疗会使生命超过半血，自动推迟至回合结束。");
++    "每次满足连击条件时，可以将本次治疗推迟至回合结束。");
+ [Pool(typeof(AineRelics))]
+ public sealed class RefinedAine() : RefinedTeaRelic(HeroCatalog.Aine,
+-    "每回合抽牌后获得一张 0 费的《转盘》。");
++    "每回合可以免费将最左一张牌移到最右，或将最右一张移到最左。");
+ [Pool(typeof(OtoRelics))]
+ public sealed class RefinedOto() : RefinedTeaRelic(HeroCatalog.Oto,
+     "开战时每 2 枚亮鳞使本场所有《龙爪》伤害增加 1，至少增加 1。");
 --- a/src/SupportArt.cs
 +++ b/src/SupportArt.cs
 @@ -81,7 +81,7 @@
@@ -413,9 +1986,1406 @@
                      else Hide(i);
                  break;
              case OtoKit o:
+--- a/src/TeaAct.cs
++++ b/src/TeaAct.cs
+@@ -13,19 +13,19 @@
+
+ namespace Tea;
+
+-// Append only after the Architect's invitation. Keep the initial room sets
+-// intact, including the two original bosses in act 3 on ascension 10.
++// A single player's decision is persisted by the regular run save. Add the act
++// after GenerateRooms so the two A10 bosses stay in act 3, in their original order.
+ internal static class TeaRoute
+ {
+     public static bool Available(Player p) =>
+         p.Character is TeaHero && p.RunState is RunState s && s.GameMode==GameMode.Standard &&
+-        s.Players.Count==1 && s.CurrentActIndex<3 && s.Acts.Count==3 && !Joined(p);
++        s.Players.Count==1 && s.CurrentActIndex<3 && (s.Acts.Count==3 || Joined(p));
+     public static bool Joined(Player p) =>
+         p.RunState.Acts.Any() && (p.RunState.Acts[^1] is TeaAct ||
+             (p.RunState.Acts[^1].SecondBossEncounter??p.RunState.Acts[^1].BossEncounter) is TeaFinale);
+     public static void Join(Player p)
+     {
+-        if(!Available(p)) return;
++        if(!Available(p)||Joined(p)) return;
+         var state=(RunState)p.RunState;
+         var act=ModelDb.Act<TeaAct>().ToMutable();
+         act.SetRooms(new RoomSet {
+@@ -43,10 +43,7 @@
+ public sealed class TeaAct : CustomActModel, ILocalizationProvider
+ {
+     public TeaAct():base(4,false) {}
+-    public List<(string,string)> Localization=>new ActLoc("云上茶会",
+-        ("end.title","结束旅程"),
+-        ("invite.title","参加茶会"),
+-        ("invite.description","进入第四幕，挑战太阳神帕里。"));
++    public List<(string,string)> Localization=>new ActLoc("云上茶会");
+     public override IEnumerable<AncientEventModel> AllAncients=>[];
+     public override IEnumerable<EventModel> AllEvents=>[];
+     public override IEnumerable<EncounterModel> GenerateAllEncounters()=>
+--- a/src/TeaPreview.cs
++++ /dev/null
+@@ -1,295 +0,0 @@
+-using System.Text.RegularExpressions;
+-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+-
+-namespace Tea;
+-
+-// Build an immutable layout once per canonical card. Each mutable card receives
+-// its own native variables from CardModel, including when upgraded or cloned.
+-internal sealed class TeaPreview
+-{
+-    private static readonly Regex Amount = new(
+-        @"(?<verb>造成(?:一次)?|再(?:对全体)?打|追加) (?<value>[0-9]+)(?= 伤害|＋|。|，| 并)|(?<value>[0-9]+)(?= 格挡)");
+-    private readonly record struct Slot(string Name, bool Damage, int Segment, int Start, int Final);
+-    private readonly Slot[] slots;
+-    private readonly ValueProp damageProps;
+-    internal string Description { get; }
+-
+-    internal TeaPreview(Definition card)
+-    {
+-        damageProps=card.Target==TargetType.AllEnemies ? ValueProp.Move | ValueProp.IsAoe : ValueProp.Move;
+-        Dictionary<string,(bool Damage,int Segment,int Value)> basic=[],upgraded=[];
+-        string normal=Format(card.Text,basic), final=Format(card.Final,upgraded);
+-        Description=normal==final ? normal : "{IfUpgraded:show:"+final+"|"+normal+"}";
+-        slots=upgraded.Select(pair=>new Slot(pair.Key,pair.Value.Damage,pair.Value.Segment,
+-            basic.GetValueOrDefault(pair.Key).Value,pair.Value.Value)).ToArray();
+-
+-        string Format(string text, Dictionary<string,(bool,int,int)> amounts)
+-        {
+-            // Passive powers, pet hits and fixed damage never inherit a card's
+-            // Strength. Nor do trigger counts, future block or per-stack rates.
+-            if(card.Type==CardType.Power) return text;
+-            int hits=0,blocks=0;
+-            return Amount.Replace(text,m=>{
+-                var number=m.Groups["value"];
+-                bool damage=m.Groups["verb"].Success;
+-                if(damage)
+-                {
+-                    if(card.Type!=CardType.Attack) return m.Value;
+-                    // Rin C02 folds its conditional bonus into a single hit.
+-                    if(hits>0 && card is { Hero.Key:"Rin", Id:"C02" }) return m.Value;
+-                }
+-                else
+-                {
+-                    if(card is { Hero.Key:"Aine", Id:"M02" } or { Hero.Key:"Uru", Id:"U06" } or { Hero.Key:"Nano", Id:"U16" }) return m.Value;
+-                    if(card.Target==TargetType.AnyAlly && !text.Contains("各获得") && !text.Contains("自己也获得"))
+-                        return m.Value;
+-                    // Only map a second block when there really is another
+-                    // GainBlock command (or two alternative amounts, Rin U23).
+-                    if(blocks>0 && (card.Hero.Key,card.Id) is not
+-                        (("Aine","U10" or "U24" or "R09") or ("Oto","C19") or ("Rin","U23" or "M01")))
+-                        return m.Value;
+-                }
+-                int segment=damage ? ++hits : ++blocks;
+-                string name=(damage ? "Damage" : "Block")+(segment==1?"":segment.ToString());
+-                amounts.Add(name,(damage,segment,int.Parse(number.Value)));
+-                return m.Value[..(number.Index-m.Index)]+"{"+name+":diff()}";
+-            });
+-        }
+-    }
+-
+-    internal IEnumerable<DynamicVar> Variables()
+-    {
+-        foreach(var slot in slots)
+-        {
+-            if(slot.Damage) yield return new HitPreview(slot,damageProps);
+-            else yield return new GuardPreview(slot);
+-        }
+-    }
+-
+-    internal void Upgrade(DynamicVarSet vars)
+-    {
+-        foreach(var slot in slots)
+-            if(slot.Start!=slot.Final) vars[slot.Name].UpgradeValueBy(slot.Final-slot.Start);
+-    }
+-
+-    // A printed amount that depends on the current combat must enter the
+-    // engine *before* Strength, Dexterity, Weak, Vulnerable, etc. A scratch
+-    // variable avoids changing the card's base value or its upgrade state.
+-    private sealed class HitPreview(Slot slot, ValueProp props) : DamageVar(slot.Name,slot.Start,props)
+-    {
+-        public override void UpdateCardPreview(CardModel card,CardPreviewMode mode,Creature? target,bool runGlobalHooks)
+-        {
+-            var tea=(TeaCard)card;
+-            int previous=tea.PreviewSegment;
+-            try
+-            {
+-                tea.PreviewSegment=slot.Segment;
+-                int bonus=runGlobalHooks ? DamageBonus(tea,target,(int)BaseValue) : 0;
+-                if(bonus==0) base.UpdateCardPreview(card,mode,target,runGlobalHooks);
+-                else
+-                {
+-                    var hit=new DamageVar(Name,BaseValue+bonus,Props);
+-                    hit.SetOwner(card);
+-                    hit.UpdateCardPreview(card,mode,target,true);
+-                    PreviewValue=hit.PreviewValue;
+-                }
+-            }
+-            finally { tea.PreviewSegment=previous; }
+-        }
+-    }
+-
+-    private sealed class GuardPreview(Slot slot) : BlockVar(slot.Name,slot.Start,ValueProp.Move)
+-    {
+-        public override void UpdateCardPreview(CardModel card,CardPreviewMode mode,Creature? target,bool runGlobalHooks)
+-        {
+-            var tea=(TeaCard)card;
+-            int previous=tea.PreviewSegment;
+-            try
+-            {
+-                tea.PreviewSegment=slot.Segment;
+-                int bonus=runGlobalHooks && slot.Segment==1 ? BlockBonus(tea) : 0;
+-                if(bonus==0) base.UpdateCardPreview(card,mode,target,runGlobalHooks);
+-                else
+-                {
+-                    var guard=new BlockVar(Name,BaseValue+bonus,Props);
+-                    guard.SetOwner(card);
+-                    guard.UpdateCardPreview(card,mode,target,true);
+-                    PreviewValue=guard.PreviewValue;
+-                }
+-            }
+-            finally { tea.PreviewSegment=previous; }
+-        }
+-    }
+-
+-    // Optional choices (spending gold, clearing sleep, sacrificing a bat) remain
+-    // conditional in the card text. Merely aiming a card must never make a choice.
+-    private static int DamageBonus(TeaCard card,Creature? target,int amount)
+-    {
+-        var kit=Kit.For(card.Owner,card.D.Hero);
+-        if(kit is RinKit rin) return rin.PreviewStrike(card);
+-        if(card.PreviewSegment!=1) return 0;
+-        string id=card.D.Id;
+-        return kit switch {
+-            KomoriKit k=>k.PreviewStrike(card),
+-            NanoKit k=>k.PreviewStrike(id,card.IsUpgraded),
+-            AineKit k=>k.PreviewStrike(card),
+-            OtoKit k=>k.PreviewStrike(id,amount),
+-            UruKit k=>k.PreviewStrike(id,card.IsUpgraded),
+-            ShioriKit k=>k.PreviewStrike(id,card.IsUpgraded,target),
+-            _=>0
+-        };
+-    }
+-
+-    private static int BlockBonus(TeaCard card)
+-    {
+-        string id=card.D.Id;
+-        return Kit.For(card.Owner,card.D.Hero) switch {
+-            KomoriKit k=>k.PreviewGuard(id),
+-            NanoKit k=>k.PreviewGuard(id),
+-            AineKit k=>k.PreviewGuard(card),
+-            RinKit k=>k.PreviewGuard(id),
+-            OtoKit k=>k.PreviewGuard(id),
+-            UruKit k=>k.PreviewGuard(id),
+-            ShioriKit k=>k.PreviewGuard(id),
+-            _=>0
+-        };
+-    }
+-}
+-
+-internal sealed partial class KomoriKit
+-{
+-    private static bool StartsMori(string id) =>
+-        id is "B03" or "C01" or "C07" or "U02" or "U06" or "R06" or "A01";
+-    internal bool PreviewMori(TeaCard card) =>
+-        form==Form.Mori || (!Penguin && card.PreviewSegment>0 && card.D.Hero==Info && StartsMori(card.D.Id));
+-
+-    internal int PreviewStrike(TeaCard card)
+-    {
+-        // The form power supplies the multiplier. Include Strength awarded by
+-        // switching before the first hit, without actually triggering a switch.
+-        string id=card.D.Id;
+-        if(form==Form.Komori && StartsMori(id))
+-            return (swaps==1?debut:0)+(visitedMori?0:moriStrength);
+-        return id switch {
+-            "C06" when Penguin=>5,
+-            "C10" when minions>0=>8,
+-            "C12"=>2*(Penguin?5:points),
+-            "U01"=>3*Math.Min(3,swaps),
+-            "U09"=>3*Math.Min(3,minions),
+-            "R01"=>5*Math.Min(3,swaps),
+-            "R02"=>(card.IsUpgraded?3:2)*Math.Min(15,totalMinions),
+-            "T01"=>rallies,
+-            _=>0
+-        };
+-    }
+-
+-    internal int PreviewGuard(string id)
+-    {
+-        bool returnsHome=form==Form.Mori && id is "B04" or "C13" or "C16" or "U15" or "U18" or "R12";
+-        return (returnsHome?3:0)+(id switch {
+-            "U18"=>3*Math.Min(4,minions), "T02"=>rallies, _=>0
+-        });
+-    }
+-}
+-
+-internal sealed partial class NanoKit
+-{
+-    internal int PreviewStrike(string id,bool up)=>id switch {
+-        "C01"=>rear, "U04"=>4*Math.Min(3,left),
+-        "R05"=>Math.Min(departed,10)*(up?5:4), _=>0
+-    };
+-    internal int PreviewGuard(string id)=>id switch {
+-        "C20" when swaps==0=>3, "R14"=>front+rear, _=>0
+-    };
+-}
+-
+-internal sealed partial class OtoKit
+-{
+-    internal int PreviewStrike(string id,int amount)=>id switch {
+-        "B03" or "R07"=>scales, "C01" when scales>=2=>4, "C03"=>clawBonus,
+-        "C04" or "A01"=>2*scales, "C05" when scales>=3=>3,
+-        "C07" when zeroAttacks>0=>amount, "C09" when deals>0=>7,
+-        "U04"=>5*Math.Min(4,deals), "R01"=>3*(scales+Math.Min(2,zeroAttacks)), _=>0
+-    };
+-    internal int PreviewGuard(string id)=>id switch {
+-        "C13"=>scales, "C17"=>2*Math.Min(3,zeroAttacks),
+-        "U16"=>2*scales, "R09"=>3*scales, _=>0
+-    };
+-}
+-
+-internal sealed partial class UruKit
+-{
+-    internal int PreviewStrike(string id,bool up)=>id switch {
+-        "C03" when Full=>3, "C08" or "R02"=>Strong?.Strength??0,
+-        "C11"=>3*(slots-line.Count), "U03"=>3*Math.Min(evoked,4),
+-        "R06"=>Math.Min(12,totalEvoked)*(up?3:2), _=>0
+-    };
+-    internal int PreviewGuard(string id)=>id switch {
+-        "C12"=>2*line.Count, "U20"=>Math.Min(18,Charged.Sum(p=>p.Strength)),
+-        "U26"=>4*Math.Min(4,evoked), "M01"=>line.Count, _=>0
+-    };
+-}
+-
+-internal sealed partial class ShioriKit
+-{
+-    internal int PreviewStrike(string id,bool up,Creature? target)=>id switch {
+-        "C01" when Asleep(target)=>14, "C03"=>sleepy, "U02"=>lastSpent,
+-        "U03" when Asleep(target)=>8+sleepy, "R08"=>Math.Min(6,totalSpent)*(up?8:6), _=>0
+-    };
+-    internal int PreviewGuard(string id)=>id switch {
+-        "C17"=>sleepy/2, "R15"=>sleepy, "M01"=>sleepy/3, _=>0
+-    };
+-}
+-
+-internal sealed partial class AineKit
+-{
+-    internal int PreviewStrike(TeaCard card)
+-    {
+-        var hand=Hand;
+-        bool hot=hand.Length>1 && hand[^1]==card;
+-        bool cold=hand.Length>1 && hand[0]==card;
+-        bool both=contrast || (hot && coldPlays>0) || (cold && hotPlays>0);
+-        return (hot ? nextAttack : 0)+(card.D.Id switch {
+-            "C02" when hot=>11, "C04" when frozen.Count>0=>4, "C06" when both=>4,
+-            "U02"=>Math.Min(frozen.Count,3)*3, "U07"=>(kept.Contains(card)?7:0)+(hot?3:0),
+-            "R01"=>Math.Min(frozen.Count,3)*5, "R02"=>Math.Min(hotPlays,3)*6, _=>0
+-        });
+-    }
+-    internal int PreviewGuard(TeaCard card)
+-    {
+-        var hand=Hand;
+-        bool hot=hand.Length>1 && hand[^1]==card;
+-        return card.D.Id switch {
+-            "C17" when hot=>5, "U15"=>4*Math.Min(3,kept.Length),
+-            "U17"=>Math.Min(hotPlays+(hot?1:0),3)*4, _=>0
+-        };
+-    }
+-}
+-
+-internal sealed partial class RinKit
+-{
+-    internal int PreviewStrike(TeaCard card)
+-    {
+-        int payment=Cost(card.D.Id,card.IsUpgraded);
+-        int health=HP-payment;
+-        bool low=health*2<=MaxHP;
+-        int bonus=payment>0 && !paid ? 1+finals : 0;
+-        if(!Low && low && !crossedDown) bonus+=countdown;
+-        if(card.PreviewSegment>1 && card.D.Id is "C12" or "U06")
+-        {
+-            if(heals==0 && Late) bonus+=2;
+-            if(low && (health+(card.D.Id=="C12"?3:5))*2>MaxHP)
+-            {
+-                low=false;
+-                if(!crossedUp) bonus+=angel;
+-            }
+-        }
+-        return bonus+(low && Late?5:0)+(card.D.Id switch {
+-            "C02" when low=>12, "R01"=>Math.Min(24,((MaxHP-HP)/4)*2),
+-            "R03"=>Math.Min(32,2*totalHealed), "R07" when low=>18, _=>0
+-        });
+-    }
+-    internal int PreviewGuard(string id)=>id switch {
+-        "C07" when Low=>5, "C16" when paid=>5, "U16" when Low=>9, _=>0
+-    };
+-}
+--- a/tests/Balance/Balance.csproj
++++ b/tests/Balance/Balance.csproj
+@@ -8,8 +8,6 @@
+     <NuGetAudit>false</NuGetAudit>
+   </PropertyGroup>
+   <ItemGroup>
+-    <Compile Include="../Cards/FormEffects.cs" Link="FormEffects.cs" />
+-    <Compile Include="../Cards/TurnPowers.cs" Link="TurnPowers.cs" />
+     <Compile Include="../../src/Nano.cs;../../src/Komori.cs;../../src/Rin.cs;../../src/Aine.cs;../../src/Oto.cs;../../src/Uru.cs;../../src/Shiori.cs" />
+     <None Include="../../data/*.txt;../../data/heroes.json;../../TeaParty.json" Link="data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+--- a/tests/Balance/Battle.cs
++++ b/tests/Balance/Battle.cs
+@@ -1,7 +1,6 @@
+ namespace Tea;
+
+-record Hero(string Key, string Name, int Hp, CardModel[] Deck,
+-    IReadOnlyDictionary<string,CardModel> Cards, Func<Kit> Create);
++record Hero(string Key, string Name, int Hp, CardModel[] Deck, Func<Kit> Create);
+ record Scenario(string Name, int Hp, bool Elite, params (int Hits, int Damage)[] Pattern);
+ record struct Events(int Primary, int Secondary);
+ record struct Outcome(int Turn, int Hp, int Remaining, int Coins, Events Events)
+@@ -54,7 +53,6 @@
+ abstract partial class Kit
+ {
+     readonly List<CardModel> hand = new(6), discard = new(10), deck = new(10);
+-    IReadOnlyDictionary<string,CardModel> cards = null!;
+     Scenario scenario = null!;
+     DecisionPath path = null!;
+     Events events;
+@@ -95,9 +93,9 @@
+
+     int NextMove()
+     {
+-        // Generated actions now occupy hand slots and pay their printed cost.
+-        // Aine must distinguish even two identical cards in different positions.
+-        Span<int> moves = stackalloc int[11];
++        // Negative values denote free actions. Aine must distinguish even two
++        // identical cards in different positions. Others can merge duplicates.
++        Span<int> moves = stackalloc int[13];
+         int n = 0;
+         for (int i = 0; i < hand.Count; i++)
+         {
+@@ -106,7 +104,10 @@
+             if (this is not AineKit && hand.FindIndex(x => x.Id == c.Id) != i) continue;
+             moves[n++] = i;
+         }
+-        moves[n++] = -1; // End turn
++        var buttons = Buttons;
++        if (buttons.Length > 0 && buttons[0] != "已免费切换") moves[n++] = -1;
++        if (buttons.Length > 1 && buttons[1] == "变企鹅") moves[n++] = -2;
++        moves[n++] = -3; // End turn
+         return moves[path.Next(n)];
+     }
+
+@@ -115,15 +116,23 @@
+         Me.Block = 0;
+         Energy = 3;
+         coldRewards = 0;
+-        if (this is KomoriKit k) k.ExpireDex();
+-        await BeginTurnPowers();
+         await Turn();
+-        await Draw(AdjustHandDraw(5));
++        await Draw(5);
+         await Drawn();
+         while (Foe.IsAlive)
+         {
+             int i = NextMove();
+-            if (i < 0) break;
++            if (i == -3) break;
++            if (i < 0)
++            {
++                if (this is KomoriKit)
++                {
++                    if (i == -1) events.Primary++;
++                    else events.Secondary++;
++                }
++                await Action(-1 - i);
++                continue;
++            }
+             Index = i;
+             firstGuard = true;
+             HandSize = hand.Count;
+@@ -134,14 +143,13 @@
+             hand.RemoveAt(i);
+             await Play(Id, false);
+             await After();
+-            if (!Current.Exhaust) discard.Add(Current);
++            discard.Add(Current);
+             Target = null;
+             Playing = null;
+         }
+         if (Foe.IsAlive) await End();
+-        foreach (var card in hand)
+-            if (!card.Retain && !card.Ethereal) discard.Add(card);
+-        hand.RemoveAll(c=>!c.Retain || c.Ethereal);
++        discard.AddRange(hand);
++        hand.Clear();
+     }
+
+     async Task EnemyTurn()
+@@ -150,11 +158,10 @@
+         var (hits, damage) = scenario.Pattern[(TurnNo - 1) % scenario.Pattern.Length];
+         for (int i = 0; i < hits && HP > 0; i++)
+         {
+-            int incoming = damage;
++            int incoming = Income(damage);
+             int blocked = Math.Min(incoming, Block);
+             Me.Block -= blocked;
+             incoming -= blocked;
+-            if (this is KomoriKit k) incoming = k.Unblocked(incoming);
+             if (this is NanoKit nano && incoming > 0)
+             {
+                 int remaining = (int)nano.Preview(incoming, DamagePreviewTiming.None);
+@@ -178,7 +185,6 @@
+         Foe = new Creature(enemy.Hp);
+         MaxHP = hero.Hp;
+         Me = new Creature(MaxHP);
+-        cards = hero.Cards;
+         deck.AddRange(hero.Deck);
+         Shuffle();
+         await Start();
+@@ -189,7 +195,6 @@
+             if (Foe.IsAlive) await EnemyTurn();
+             else await Win();
+         }
+-        if (this is KomoriKit k) events = new Events(k.Switches,k.Entries);
+         return new Outcome(TurnNo, HP, Foe.CurrentHp, Gold, events);
+     }
+
+--- a/tests/Balance/Kit.cs
++++ b/tests/Balance/Kit.cs
+@@ -12,15 +12,8 @@
+ }
+ enum DamagePreviewTiming { None }
+ record CardPlay(bool IsAutoPlay = false, bool IsFirstInSeries = true);
+-record CardModel(string Id, int Cost, CardType Type, string Target, bool Retain, bool Exhaust, bool Ethereal)
++record CardModel(string Id, int Cost, CardType Type, string Target)
+ {
+-    public static CardModel Read(string[] row)
+-    {
+-        var keywords=row[8].Split(',');
+-        return new CardModel(row[0],int.Parse(row[2]),
+-            row[3]=="攻击" ? CardType.Attack : CardType.Skill,row[7],
+-            keywords.Contains("retain"),keywords.Contains("exhaust"),keywords.Contains("ethereal"));
+-    }
+     public SimEnergy EnergyCost => new(Cost);
+     public int ResolveEnergyXValue() => throw new NotSupportedException();
+ }
+@@ -78,15 +71,16 @@
+     public virtual bool Can(string id, bool up) => true;
+     public abstract Task Play(string id, bool up);
+     public virtual Task After() => Task.CompletedTask;
++    public virtual string[] Buttons => [];
++    public virtual Task Action(int i) => Task.CompletedTask;
++    public virtual int Income(int amount) => amount;
+     public virtual int Price(string id, int amount) => amount;
+
+     int strength;
+     protected Task Hit(int damage, int times = 1, Creature? target = null)
+     {
+         if ((target ?? Target ?? Foe) != Foe) throw new InvalidOperationException();
+-        int amount = damage + strength;
+-        if (this is KomoriKit k) amount = k.AttackAmount(amount);
+-        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - amount * times);
++        Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - (damage+strength) * times);
+         return Task.CompletedTask;
+     }
+
+@@ -109,13 +103,12 @@
+         if (who != null && who != Me) throw new NotSupportedException();
+         // With five drawn and at most four starter plays there is no singleton.
+         // Left rewards resolve before printed block, even on skills.
+-        if (Playing != null && this is AineKit && Index == 0 && firstGuard && coldRewards < 2)
++        if (this is AineKit && Index == 0 && firstGuard && coldRewards < 2)
+         {
+             coldRewards++;
+             events.Primary++;
+         }
+         firstGuard = false;
+-        if (n > 0 && Playing != null && this is KomoriKit k) n += k.TempDex;
+         Me.Block += n;
+         return Task.CompletedTask;
+     }
+@@ -161,20 +154,12 @@
+         return Task.FromResult(result);
+     }
+
+-    protected Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false, bool revealOrder = false)
++    protected Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false)
+     {
+         var list = cards.ToArray();
+         int i = path.Next(list.Length + (optional ? 1 : 0));
+         return Task.FromResult(list.ElementAtOrDefault(i));
+     }
+-    private CardModel Create(string id) => cards[id] with { };
+-    protected Task<CardModel?> PickGenerated(string prompt, params string[] ids) =>
+-        Pick(prompt,ids.Select(Create),optional:true);
+-    protected Task AddGenerated(CardModel card)
+-    {
+-        (hand.Count<10 ? hand : discard).Add(card);
+-        return Task.CompletedTask;
+-    }
+     protected Task Move(CardModel card, int index)
+     {
+         // Multiple strikes can have the same data. Move the exact selected card.
+@@ -194,29 +179,25 @@
+         return Task.CompletedTask;
+     }
+
+-    protected Task Area(int damage, int times = 1) => Hit(damage,times,Foe);
++    protected Task Area(int damage, int times = 1) => throw new NotSupportedException();
+     protected Task Splash(int n) => throw new NotSupportedException();
+     protected Task Buff(string name, int n, Creature? who = null)
+     {
+-        if ((who??Me)==Me && ApplyTurnPower(name,n)) return Task.CompletedTask;
+-        if ((who??Me)==Me && this is KomoriKit k && k.ApplyFormPower(name,n)) return Task.CompletedTask;
+         if (name!="str" || (who??Me)!=Me) throw new NotSupportedException(name);
+         strength+=n;
+         return Task.CompletedTask;
+     }
+-    protected async Task Add(string id, int n = 1, bool up = false)
++    protected Task Add(string id, int n = 1, bool up = false)
+     {
+-        if (up) throw new NotSupportedException("起手模拟不允许生成升级牌");
+-        for(int i=0; i<n; i++) await AddGenerated(Create(id));
++        if (this is not OtoKit || id != "C03" || up) throw new NotSupportedException();
++        for(int i=0; i<n; i++)
++            (hand.Count<10 ? hand : discard).Add(new CardModel("C03",0,CardType.Attack,"enemy"));
++        return Task.CompletedTask;
+     }
+     protected Task Keep(CardModel c) => throw new NotSupportedException();
+     protected Task Toss(CardModel c) => throw new NotSupportedException();
+     protected Task ToHand(CardModel c) => throw new NotSupportedException();
+-    protected Task Remove(CardModel c)
+-    {
+-        hand.RemoveAt(hand.FindIndex(item=>ReferenceEquals(item,c)));
+-        return Task.CompletedTask;
+-    }
++    protected Task Remove(CardModel c) => throw new NotSupportedException();
+     protected Task Free(CardModel c) => throw new NotSupportedException();
+     protected Task PutOnTop(CardModel c) => throw new NotSupportedException();
+     protected void ReorderDeck(CardModel c, int i) => throw new NotSupportedException();
+--- a/tests/Balance/Program.cs
++++ b/tests/Balance/Program.cs
+@@ -21,11 +21,13 @@
+         {
+             string key = entry.Name;
+             string[] rows = File.ReadAllLines(Path.Combine(dir, key + ".txt"));
+-            var cards = rows.Select(s=>s.Split('|'))
+-                .Where(r=>r[0][0] is 'B' or 'T' || key=="Oto" && r[0]=="C03")
+-                .Select(CardModel.Read).ToDictionary(c=>c.Id);
+-            var deck = new[] { 1,1,1,1, 2,2,2,2, 3,4 }.Select(i => cards[$"B0{i}"] with { }).ToArray();
+-            return new Hero(key, entry.Value[0].GetString()!, entry.Value[1].GetInt32(), deck, cards,
++            var deck = new[] { 1,1,1,1, 2,2,2,2, 3,4 }.Select(i =>
++            {
++                var row = rows.Single(s => s.StartsWith($"B0{i}|", StringComparison.Ordinal)).Split('|');
++                return new CardModel(row[0], int.Parse(row[2]),
++                    row[3] == "攻击" ? CardType.Attack : CardType.Skill, row[7]);
++            }).ToArray();
++            return new Hero(key, entry.Value[0].GetString()!, entry.Value[1].GetInt32(), deck,
+                 key switch
+                 {
+                     "Nano" => () => new NanoKit(),
+@@ -47,7 +49,7 @@
+         return key switch
+         {
+             "Nano" => $"挡刀 {a} 次，共挡 {b}",
+-            "Komori" => $"形态切换 {a} 次，企鹅 {b} 次",
++            "Komori" => $"免费切换 {a} 次，企鹅 {b} 次",
+             "Rin" => $"提前回血 {a} 次，共回 {b}",
+             "Aine" => $"冷奖 {a} 次，热奖 {b} 次",
+             "Oto" => $"成交 {a} 次，花 {b} 金，净 {results.Average(x=>x.Coins-99):+0.00;-0.00;0} 金",
+--- a/tests/Cards/FormEffects.cs
++++ /dev/null
+@@ -1,51 +0,0 @@
+-namespace Tea;
+-
+-// Shared by the unit fixtures and the single-enemy simulator. The production
+-// kit still makes every transition and grants each power from the played cards.
+-internal sealed partial class KomoriKit
+-{
+-    private Form shown;
+-    internal int Switches { get; private set; }
+-    internal int Entries { get; private set; }
+-    internal int Slippery { get; private set; }
+-    internal int Triple { get; private set; }
+-    internal int TempDex { get; private set; }
+-
+-    private Task ShowForm()
+-    {
+-        if (form != shown)
+-        {
+-            if (Penguin) Entries++;
+-            else if (shown != Form.Penguin) Switches++;
+-        }
+-        shown = form;
+-        return Task.CompletedTask;
+-    }
+-
+-    internal void ExpireDex() => TempDex = 0;
+-    internal bool ApplyFormPower(string name, int n)
+-    {
+-        switch (name)
+-        {
+-            case "tempDex": TempDex += n; break;
+-            case "slippery": Slippery += n; break;
+-            case "triple": Triple += n; break;
+-            default: return false;
+-        }
+-        return true;
+-    }
+-
+-    // One powered AttackCommand spans every hit and every target of an AoE.
+-    internal int AttackAmount(int damage)
+-    {
+-        if (Triple > 0) { Triple--; damage *= 3; }
+-        return shown == Form.Mori ? damage * 3 / 2 : damage;
+-    }
+-
+-    internal int Unblocked(int damage)
+-    {
+-        if (damage < 1 || Slippery == 0) return damage;
+-        Slippery--;
+-        return 1;
+-    }
+-}
+--- a/tests/Cards/Kit.cs
++++ b/tests/Cards/Kit.cs
+@@ -56,7 +56,7 @@
+ internal sealed partial class UruKit { Task RewardFirstEvoke() => Task.CompletedTask; }
+ internal sealed partial class ShioriKit { Task RestoreHeadphones() => Task.CompletedTask; }
+
+-abstract partial class Kit
++abstract class Kit
+ {
+     const int DummyHp = 10000;
+     protected object Ctx => this;
+@@ -99,6 +99,9 @@
+     public virtual bool Can(string id, bool up) => true;
+     public abstract Task Play(string id, bool up);
+     public virtual Task After() => Task.CompletedTask;
++    public virtual string[] Buttons => [];
++    public virtual Task Action(int i) => Task.CompletedTask;
++    public virtual int Income(int amount) => amount;
+     public virtual int Price(string id,int amount) => amount;
+
+     public Queue<int> Choices = new();
+@@ -109,7 +112,7 @@
+         if (n < 0 || n >= options.Length) throw new InvalidOperationException(prompt);
+         return Task.FromResult(n);
+     }
+-    protected async Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional = false, bool revealOrder = false)
++    protected async Task<CardModel?> Pick(string prompt, IEnumerable<CardModel> cards, bool optional=false)
+     {
+         var a = cards.ToArray();
+         if (a.Length == 0) return null;
+@@ -117,20 +120,13 @@
+         if (optional) ids.Add("跳过");
+         return a.ElementAtOrDefault(await Choose(prompt, ids.ToArray()));
+     }
+-    protected Task<CardModel?> PickGenerated(string prompt, params string[] ids) =>
+-        Pick(prompt, ids.Select(id=>Card(id)), optional:true);
+-    protected Task AddGenerated(CardModel card) { Give(card); return Task.CompletedTask; }
+
+     public CardModel Card(string id, bool up = false) => new(Program.Rows[id], up);
+     public async Task Begin()
+     {
+         TurnNo++;
+         Me.Energy = 3;
+-        if (this is KomoriKit k) k.ExpireDex();
+-        await BeginTurnPowers();
+         await Turn();
+-        // Fixtures supply their own opening hand. Draw just the extras.
+-        await Draw(AdjustHandDraw(0));
+         await Drawn();
+     }
+     public async Task Use(string id, bool up = false, int at = 0)
+@@ -165,20 +161,13 @@
+     {
+         var e = target ?? Aim;
+         if (!Enemies.Contains(e) || n < 0 || times < 0) throw new InvalidOperationException("伤害参数错误");
+-        e.CurrentHp -= AttackDamage(n) * times;
+-        return Task.CompletedTask;
+-    }
+-    protected Task Fixed(int n, Creature? target = null) { (target ?? Aim).CurrentHp -= n; return Task.CompletedTask; }
+-    private int AttackDamage(int n) => this is KomoriKit k ?
+-        k.AttackAmount(n+Me.Powers.GetValueOrDefault("str")) : n;
+-    protected Task Area(int n, int times=1) => Splash(AttackDamage(n)*times);
+-    protected Task Splash(int n) { foreach(var e in Enemies) e.CurrentHp -= n; return Task.CompletedTask; }
+-    protected Task Guard(int n, Creature? who=null)
+-    {
+-        if (n > 0 && (who ?? Me) == Me && Playing != null && this is KomoriKit k) n += k.TempDex;
+-        (who ?? Me).Block += n;
++        e.CurrentHp -= n * times;
+         return Task.CompletedTask;
+     }
++    protected Task Fixed(int n, Creature? target = null) => Hit(n, 1, target);
++    protected async Task Area(int n, int times=1) { foreach(var e in Enemies) await Hit(n,times,e); }
++    protected Task Splash(int n) => Area(n);
++    protected Task Guard(int n, Creature? who=null) { (who ?? Me).Block += n; return Task.CompletedTask; }
+     protected Task Mana(int n, Creature? who=null) { (who ?? Me).Energy += n; return Task.CompletedTask; }
+     protected Task Heal(int n, Creature? who=null)
+     {
+@@ -201,8 +190,6 @@
+     protected Task Earn(int n) { Gold += n; return Task.CompletedTask; }
+     protected Task Buff(string name, int n, Creature? who=null)
+     {
+-        if ((who ?? Me) == Me && ApplyTurnPower(name,n)) return Task.CompletedTask;
+-        if (this is KomoriKit k && (who ?? Me) == Me && k.ApplyFormPower(name,n)) return Task.CompletedTask;
+         if (name is not ("str" or "dex" or "tempStr" or "tempDex" or "thorns" or "weak" or
+             "vulnerable" or "artifact" or "regen" or "plated" or "stun" or "poison"))
+             throw new NotSupportedException(name);
+--- a/tests/Cards/Program.cs
++++ b/tests/Cards/Program.cs
+@@ -28,8 +28,7 @@
+         var code = File.ReadAllText(FilePath(hero+".cs"));
+         var cases = Regex.Matches(code, @"\bcase\s+""([A-Z]\d\d)""\s*:")
+             .Select(m => m.Groups[1].Value).ToArray();
+-        int tokens=hero switch { "Komori"=>4, "Nano" or "Aine"=>1, _=>0 };
+-        if (Rows.Count != 91+tokens || cases.Length != Rows.Count ||
++        if (Rows.Count != (hero=="Komori" ? 93 : 91) || cases.Length != Rows.Count ||
+             !Rows.Keys.ToHashSet().SetEquals(cases))
+             throw new InvalidDataException($"{hero} 数据 {Rows.Count} 行，代码 {cases.Length} 项，" +
+                 $"缺实现 [{string.Join(",",Rows.Keys.Except(cases))}]，缺牌面 [{string.Join(",",cases.Except(Rows.Keys))}]");
+@@ -63,7 +62,7 @@
+         k.hand.AddRange([k.Card("B01"), k.Card("B02")]);
+         k.discard.AddRange([k.Card("B01"), k.Card("C03"), k.Card("B02")]);
+         for(int i=0; i<6; i++) k.deck.AddRange([k.Card("B01"), k.Card("B02"), k.Card("C07")]);
+-        await k.Use(id,up,scenario==2 ? k.hand.Count : scenario);
++        await k.Use(id,up,scenario);
+         await k.End();
+         await k.Begin();
+         await k.Win();
+@@ -90,79 +89,10 @@
+             await Regression(make());
+             await Growth(make());
+             await Tuning(make());
+-            await TurnEffects(make());
+         }
+         Console.WriteLine($"通过 {total} 次单卡冒烟测试和 {checks} 项专项断言。");
+     }
+
+-    static async Task TurnEffects(Kit k)
+-    {
+-        if (k is OtoKit) k.Gold=160;
+-        await k.Start();
+-        await k.Begin();
+-        async Task Next()
+-        {
+-            await k.End();
+-            k.Me.Block=0;
+-            await k.Begin();
+-        }
+-        switch (k)
+-        {
+-            case NanoKit:
+-                await k.Use("U26"); await k.Use("U26",true);
+-                await k.Use("R20"); await k.Use("C14"); await k.Use("C14");
+-                Check(k.Block==28 && k.Me.Draws==2 && k.Energy==3,
+-                    "长休止立即挡 12 和 16，两次松手只抽出各自的 1 张");
+-                await Next();
+-                Check(k.Block==16 && k.Me.Draws==3 && k.Energy==4,
+-                    "两次长休止延迟格挡相加，两只蝠离场只奖励一次抽牌和能量");
+-                await Next();
+-                Check(k.Block==0 && k.Me.Draws==3 && k.Energy==3,"单次延迟奖励结算后清除");
+-                break;
+-            case KomoriKit:
+-                await k.Use("R25"); await k.Use("R25",true);
+-                Check(!k.Me.Powers.ContainsKey("str"),"宅家训练打出时不立即加力量");
+-                await Next(); await k.Use("B03");
+-                Check(k.Me.Powers["str"]==2 && k.Damage==12,
+-                    "两张宅家训练在下回合加 2 力量，小森先加力量再乘 1.5");
+-                await Next(); await k.Use("B01");
+-                Check(k.Me.Powers["str"]==4 && k.Damage==27,"宅家训练持续叠加力量");
+-                break;
+-            case AineKit:
+-                k.hand.Add(k.Card("B01"));
+-                await k.Use("R25"); await k.Use("R25",true,at:1);
+-                k.Choices.Enqueue(1); await k.Use("U23");
+-                await k.Use("R14",true);
+-                Check(k.Me.Draws==0 && k.Energy==3,"超大份与下厨预告不提前发放奖励");
+-                k.deck.AddRange([k.Card("B01"),k.Card("B02"),k.Card("C01"),k.Card("C02")]);
+-                await Next();
+-                Check(k.Block==13 && k.Me.Draws==2 && k.hand.Count==3 && k.Energy==4,
+-                    "超大份叠加抽 2，温差后的备用冷柜加 13 格挡，下厨预告加 1 能量");
+-                await Next();
+-                Check(k.Block==0 && k.Me.Draws==4 && k.hand.Count==5 && k.Energy==3,
+-                    "超大份持续抽牌，备用冷柜与下厨预告只结算一次");
+-                break;
+-            case OtoKit:
+-                await k.Use("R25",true);
+-                await k.Use("U17");
+-                await Next();
+-                Check(k.Me.Draws==2 && k.Energy==3,"不加购预售券，守财奴下回合抽 2");
+-                k.Choices.Enqueue(1);
+-                await k.Use("U17");
+-                await Next();
+-                Check(k.Gold==156 && k.Me.Draws==2 && k.Energy==4,"加购预售券，下回合多 1 能量且不触发守财奴");
+-                break;
+-            case ShioriKit:
+-                await k.Use("R22"); await k.Use("R12");
+-                await Next();
+-                Check(k.Energy==4,"月月庆生在满困意的下回合多给 1 能量");
+-                k.Choices.Enqueue(1); await k.Use("B04");
+-                await Next();
+-                Check(k.Energy==3,"清空困意后月月庆生不重复发放能量");
+-                break;
+-        }
+-    }
+-
+     // These are isolated checks on the printed numbers. The engine tests
+     // separately exercise the same interactions with the game's combat rules.
+     static async Task Tuning(Kit k)
+@@ -184,19 +114,9 @@
+                 await k.End();await k.Begin();
+                 Check(k.Status.Contains("后蝠 2 /"),"第一幕自动补一只 2 血蝠");
+                 break;
+-            case KomoriKit komori:
++            case KomoriKit:
+                 await k.Use("C01");await k.Use("B04");await k.Use("R01");
+-                Check(k.Damage==30 && k.Block==9 && komori.Switches==2,
+-                    "小森登场打 12，回古守挡 9，两次切换后再次出道打 18");
+-                await k.Use("B02");
+-                Check(k.Block==17 && komori.TempDex==3,"切回古守的 3 临时敏捷持续到回合结束");
+-                await k.Begin();await k.Use("B02");
+-                Check(k.Block==22 && komori.TempDex==0,"下回合临时敏捷清零，普通防御挡 5");
+-                await k.Use("C07");await k.Use("U06");
+-                Check(k.Damage==43 && komori.Switches==3,"磨牙先切小森，5×1.5 向下取整，重复切入不计数");
+-                await k.Use("U15");
+-                Check(k.Status.StartsWith("古守") && k.Block==32 && komori.TempDex==3,
+-                    "换下外套先切回古守再获得 10 格挡");
++                Check(k.Damage==30 && k.Block==8 && k.Buttons.Length>0,"两次牌面切换不消耗免费切换");
+                 break;
+             case RinKit:
+                 k.Me.CurrentHp=79;
+@@ -270,37 +190,13 @@
+         switch(k)
+         {
+             case NanoKit nano:
+-                Check(k.hand.Single().Id=="T01","每回合抽牌后生成交换位置");
+-                await k.Use("B03"); await k.PlayAt(0);
+-                Check(k.Status.Contains("前蝠 3 · 后蝠 6") && k.hand.Count==0 && !k.discard.Any(c=>c.Id=="T01"),
+-                    "交换位置调换两只蝠并消耗自身");
+                 Check(nano.Preview(5,DamagePreviewTiming.None)==2,"前蝠最多拦 3 点");
+                 await nano.Absorb();
+-                Check(nano.Preview(7,DamagePreviewTiming.None)==1 && !k.Can("T01",false),
+-                    "后蝠补位，单蝠时不能换位");
++                Check(nano.Preview(4,DamagePreviewTiming.None)==1,"后蝠补位拦下一击");
+                 break;
+-            case KomoriKit komori:
+-                Check(k.hand.Single().Id=="T03" && k.hand[0].EnergyCost.Value==1,
+-                    "开局获得一张 1 费翻面");
+-                await k.Use("B02"); await k.PlayAt(0); await k.Use("B01");
+-                Check(k.Block==5 && k.Damage==9 && komori.Unblocked(10)==10 && k.Status.StartsWith("小森"),
+-                    "古守初始防御挡 5，小森攻击乘 1.5，承伤保持原值");
+-                await k.Use("U07"); await k.Use("C11");
+-                Check(k.Damage==9+7*2+13*2,"小森的每段和每个群攻目标分别结算倍率");
+-                await k.Use("C04"); await k.Use("B03"); await k.Use("B04"); await k.Use("U06");
+-                Check(k.Damage==76 && komori.Switches==5 && k.hand.Single(c=>c.Id=="T04").Exhaust &&
+-                    k.Status.StartsWith("小森 · 变身 0/5"),"满五次切换只生成企鹅登场，等待玩家主动打出");
+-                await k.PlayAt(k.hand.FindIndex(c=>c.Id=="T04"));
+-                Check(k.Status.StartsWith("企鹅") && !k.Can("T03",false) && !k.Can("T04",false)
+-                    && komori.Slippery==3 && komori.Triple==1,"企鹅锁定本回合形态，获得三层滑溜和一次超巨化");
+-                Check(komori.Unblocked(0)==0 && komori.Slippery==3 &&
+-                    komori.Unblocked(8)==1 && komori.Unblocked(1)==1 && komori.Unblocked(12)==1 &&
+-                    komori.Unblocked(7)==7,"滑溜只消耗在实际穿透格挡的前三段");
+-                await k.PlayAt(k.hand.FindIndex(c=>c.Id=="T02")); await k.Use("T02");
+-                Check(k.Me.Draws==1 && komori.Triple==1,"企鹅的首张肉肉掩护抽牌，技能保留超巨化");
+-                await k.Use("U03"); await k.Use("B03");
+-                Check(k.Damage==76+11*2*3+6 && komori.Triple==0 && k.Status.StartsWith("企鹅"),
+-                    "超巨化覆盖整次多段攻击，下一张恢复原伤害，企鹅期间不切小森");
++            case KomoriKit:
++                await k.Use("B02"); await k.Action(0); await k.Use("B01");
++                Check(k.Block==7 && k.Damage==10 && k.Income(10)==15,"古守防御、小森攻击与承伤");
+                 break;
+             case RinKit:
+                 await k.Use("B03"); await k.Use("C01");
+@@ -312,13 +208,6 @@
+                 k.hand.Add(k.Card("B01"));
+                 await k.Use("B04"); await k.Use("B04",at:1);
+                 Check(k.Damage==21 && k.Block==7,"冷端格挡与热端追击");
+-                k.EnhancedStarter=true;
+-                await k.Begin();
+-                k.hand.Add(k.Card("B02"));
+-                k.Choices=new([0,1]);
+-                await k.PlayAt(1);
+-                Check(k.hand.Select(c=>c.Id).SequenceEqual(["B02","B01"]) && !k.discard.Any(c=>c.Id=="T01"),
+-                    "升级料理台生成转盘，可把最左牌移到最右并消耗自身");
+                 break;
+             case UruKit:
+                 await k.Use("B03"); await k.End();
+@@ -350,28 +239,14 @@
+                 await k.End();await k.Begin();
+                 Check(k.Status.Contains("后蝠 4 /"),"第二幕起自动补回一只 4 血蝠");
+                 break;
+-            case KomoriKit komori:
+-                await k.PlayAt(0); await k.Use("B04");
+-                Check(k.Energy==3 && k.Me.Draws==0,"第二幕不再自动为第二次切换赠送能量和抽牌");
+-                await k.Use("R09"); await k.PlayAt(0); await k.Use("C06");
+-                Check(k.Damage==72 && komori.Triple==0 && komori.Entries==1,
+-                    "企鹅扇动翅膀先加 5 再三倍，两个目标各受 36 伤害");
++            case KomoriKit:
++                await k.Action(0); await k.Use("B04");
++                Check(k.Energy==4 && k.Me.Draws==1,"第二次切换获得能量和抽牌");
++                await k.Use("R09"); await k.Action(1); await k.Use("B01");
++                Check(k.Me.Powers["str"]==2 && k.Block==12 && k.Status.StartsWith("企鹅"),
++                    "变身获得力量，企鹅攻击触发格挡");
+                 await k.Begin();
+-                Check(k.Status.StartsWith("古守") && komori.TempDex==3 && komori.Switches==2 &&
+-                    komori.Slippery==3 && k.hand.All(c=>c.Id!="T03"),
+-                    "下回合恢复古守，获得临时敏捷，保留滑溜且不重复发翻面");
+-                var upgraded=new KomoriKit { EnhancedStarter=true };
+-                await upgraded.Start();await upgraded.Begin();
+-                Check(upgraded.hand.Single().Up && upgraded.hand[0].EnergyCost.Value==0,
+-                    "升级名牌提供零费翻面");
+-                var original=upgraded.hand[0];
+-                upgraded.Choices=new([0,2]);
+-                await upgraded.Use("C15");
+-                Check(upgraded.hand.Single()==original,"指挥肉肉跳过第二次选牌时保留原牌");
+-                upgraded.Choices=new([0,0]);
+-                await upgraded.Use("C15");
+-                Check(upgraded.hand.Single().Id=="T01" && !upgraded.discard.Contains(original),
+-                    "指挥肉肉移除原牌并生成选中的肉肉进攻");
++                Check(k.Status.StartsWith("古守") && k.Income(10)==10,"变身只持续一回合");
+                 break;
+             case RinKit:
+                 await k.Use("C15"); await k.Use("C12");
+--- a/tests/Cards/TurnPowers.cs
++++ /dev/null
+@@ -1,38 +0,0 @@
+-namespace Tea;
+-
+-// Counter-style powers shared by the two offline test adapters. Temporary
+-// bonuses expire at the corresponding event, even if the hand was full.
+-abstract partial class Kit
+-{
+-    private int blockNextTurn, energyNextTurn, drawNextTurn, machineLearning, demonForm;
+-
+-    private bool ApplyTurnPower(string name, int amount)
+-    {
+-        switch (name)
+-        {
+-            case "nextBlock": blockNextTurn += amount; break;
+-            case "nextEnergy": energyNextTurn += amount; break;
+-            case "nextDraw": drawNextTurn += amount; break;
+-            case "machineLearning": machineLearning += amount; break;
+-            case "demonForm": demonForm += amount; break;
+-            default: return false;
+-        }
+-        return true;
+-    }
+-
+-    private async Task BeginTurnPowers()
+-    {
+-        if (demonForm > 0) await Buff("str", demonForm);
+-        // These are unpowered. No card is being played during turn reset.
+-        if (blockNextTurn > 0) await Guard(blockNextTurn);
+-        if (energyNextTurn > 0) await Mana(energyNextTurn);
+-        blockNextTurn = energyNextTurn = 0;
+-    }
+-
+-    private int AdjustHandDraw(int normal)
+-    {
+-        int count = normal + drawNextTurn + machineLearning;
+-        drawNextTurn = 0;
+-        return count;
+-    }
+-}
+--- a/tests/Engine/ArchitectChecks.cs
++++ /dev/null
+@@ -1,109 +0,0 @@
+-using Godot;
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.Combat;
+-using MegaCrit.Sts2.Core.Commands;
+-using MegaCrit.Sts2.Core.Entities.Players;
+-using MegaCrit.Sts2.Core.Map;
+-using MegaCrit.Sts2.Core.Models.Events;
+-using MegaCrit.Sts2.Core.Nodes.Rooms;
+-using MegaCrit.Sts2.Core.Rooms;
+-using MegaCrit.Sts2.Core.Runs;
+-using MegaCrit.Sts2.Core.Saves;
+-using Tea;
+-
+-internal static class ArchitectChecks
+-{
+-    static SceneTree Tree=>(SceneTree)Engine.GetMainLoop();
+-    static async Task Delay(double seconds)=>await Tree.ToSignal(Tree.CreateTimer(seconds),SceneTreeTimer.SignalName.Timeout);
+-    static void Check(bool ok,string reason)
+-    {
+-        if(!ok)throw new Exception("architect: "+reason);
+-    }
+-    static async Task Until(Func<bool> ready,string reason)
+-    {
+-        for(int i=0;i<150 && !ready();i++)await Delay(.1);
+-        Check(ready(),reason);
+-    }
+-
+-    // Force lethal only after the real encounter is live. The engine must
+-    // still record victory, mark the room complete and stop its own clock.
+-    static async Task Defeat(Player p,MapPoint point)
+-    {
+-        await RunManager.Instance.EnterMapCoord(point.coord);
+-        var room=(CombatRoom)p.RunState.CurrentRoom!;
+-        var cm=CombatManager.Instance;
+-        await Until(()=>cm.IsInProgress && p.PlayerCombatState?.Phase==PlayerTurnPhase.Play,"boss did not start");
+-        GD.Print("TEATEST architect boss "+room.Encounter.Id);
+-        await CreatureCmd.Kill(p.Creature.CombatState!.HittableEnemies.ToArray(),true);
+-        await cm.CheckWinCondition();
+-        await Until(()=>!cm.IsInProgress && room.IsPreFinished,"boss did not finish");
+-        await Delay(.8);
+-    }
+-
+-    static async Task<TheArchitect> Visit(RunState run,int expected)
+-    {
+-        await RunManager.Instance.EnterNextAct();
+-        Check(run.CurrentRoom is EventRoom {CanonicalEvent:TheArchitect},"wrong victory room");
+-        var host=(TheArchitect)((EventRoom)run.CurrentRoom!).LocalMutableEvent;
+-        await Until(()=>host.CurrentOptions.Count==expected &&
+-            NEventRoom.Instance?.Layout?.OptionButtons.Count()==expected,"wrong number of options");
+-        Check(host.CurrentOptions[0].TextKey=="PROCEED" && !host.IsFinished,"missing native ending");
+-        await Delay(.8);
+-        return host;
+-    }
+-
+-    public static async Task Run(Player p,bool decline,Func<string,Task> capture)
+-    {
+-        var manager=RunManager.Instance;
+-        var run=(RunState)p.RunState;
+-        await manager.EnterAct(2,false);
+-        var original=run.Acts.Select(a=>(a.BossEncounter.Id,a.SecondBossEncounter?.Id)).ToArray();
+-        Check(original.Length==3,"joined before invitation");
+-        if(run.AscensionLevel==10)Check(run.Map.SecondBossMapPoint!=null,"missing second boss");
+-        await Defeat(p,run.Map.BossMapPoint);
+-        if(run.Map.SecondBossMapPoint is {} second)
+-        {
+-            Check(run.Acts.Count==3 && manager.WinTime==0,"early ending at first boss");
+-            await Defeat(p,second);
+-        }
+-        Check(manager.WinTime>0,"clock not stopped by last boss");
+-        var host=await Visit(run,2);
+-        Check(run.Acts.Count==3 && !manager.HasRunEnded,"choice committed before click");
+-        var invite=host.CurrentOptions[1];
+-        Check(host.CurrentOptions[0].Title.GetFormattedText()=="结束旅程" &&
+-            invite.Title.GetFormattedText()=="参加茶会" && invite.Description.GetFormattedText().Contains("太阳神帕里"),
+-            "wrong option labels");
+-        await capture("architect");
+-        if(!decline)
+-        {
+-            // Enable the private test profile only around the transition.
+-            // No test data is uploaded by the final victory handler.
+-            var saveSwitch=AccessTools.PropertySetter(typeof(RunManager),nameof(RunManager.ShouldSave));
+-            saveSwitch.Invoke(manager,[true]);
+-            NEventRoom.Instance!.OptionButtonClicked(invite,1);
+-            await Until(()=>run.Act is TeaAct && run.CurrentRoom is MapRoom,"fourth act did not load");
+-            var saves=SaveManager.Instance;
+-            await Until(()=>saves.HasRunSave && saves.CurrentRunSaveTask==null,"no map checkpoint");
+-            saveSwitch.Invoke(manager,[false]);
+-            var read=saves.LoadRunSave();
+-            Check(read.Success && read.SaveData is {CurrentActIndex:3,WinTime:0} &&
+-                read.SaveData.VisitedMapCoords.Count==0,"checkpoint did not resume at act four map");
+-            var restored=RunState.FromSerializable(read.SaveData!);
+-            Check(restored.Act is TeaAct && restored.Act.BossEncounter is TeaFinale &&
+-                restored.Acts.Take(3).Select(a=>(a.BossEncounter.Id,a.SecondBossEncounter?.Id)).SequenceEqual(original),
+-                "original boss order changed on disk");
+-            Check(host.IsFinished && !manager.HasRunEnded && manager.WinTime==0,"premature victory");
+-            await invite.Chosen();
+-            Check(run.Acts.Count==4 && run.CurrentActIndex==3,"duplicate invitation");
+-            GD.Print("TEATEST architect map checkpoint restored");
+-            await Defeat(p,run.Map.BossMapPoint);
+-            host=await Visit(run,1);
+-        }
+-        Check(manager.WinTime>0 && !manager.HasRunEnded,"invalid state before victory");
+-        NEventRoom.Instance!.OptionButtonClicked(host.CurrentOptions[0],0);
+-        await Until(()=>host.IsFinished && manager.HasRunEnded,"native ending did not complete");
+-        Check(run.Acts.Count==(decline?3:4) && run.CurrentRoom?.IsVictoryRoom==true,"wrong ending");
+-        GD.Print($"TEATEST PASS architect acts={run.Acts.Count} ascension={run.AscensionLevel}");
+-        Tree.Quit();
+-    }
+-}
+--- a/tests/Engine/Campaign.cs
++++ b/tests/Engine/Campaign.cs
+@@ -149,19 +149,7 @@
+                 }
+                 if(bosses[act-1]!=run.Act.BossEncounter.Id || second!=run.Acts[2].SecondBossEncounter?.Id)
+                     throw new Exception("original boss changed");
+-                bool visitArchitect=act==3;
+                 await RM.EnterNextAct();
+-                if(visitArchitect)
+-                {
+-                    if(run.CurrentRoom is not EventRoom {CanonicalEvent:MegaCrit.Sts2.Core.Models.Events.TheArchitect} ending ||
+-                        run.Acts.Count!=3)throw new Exception("expected the Architect before act four");
+-                    var options=ending.LocalMutableEvent.CurrentOptions;
+-                    int choice=Enumerable.Range(0,options.Count).Single(i=>options[i].TextKey==ModelDb.Act<TeaAct>().Id.Entry+".invite");
+-                    Log("architect "+options[choice].TextKey);
+-                    RM.EventSynchronizer.ChooseLocalOption(choice);
+-                    await RM.EventSynchronizer.AwaitPendingOptionTasks();
+-                    await Wait(()=>run.Act is TeaAct && run.CurrentRoom is MapRoom,"architect invitation");
+-                }
+                 entering=hp;
+             }
+             else
+@@ -225,7 +213,8 @@
+                 await Shop();
+                 break;
+             case CombatRoom combat:
+-                if(run.Acts.Count!=(act==4 ? 4 : 3)) throw new Exception("unexpected act count");
++                if(run.Acts.Count==3)Probe.Accept(p);
++                if(run.Acts.Count!=4) throw new Exception("join");
+                 await Fight(combat,entering);
+                 if(self.IsDead)break;
+                 if(combat.Encounter.ShouldGiveRewards)
+--- a/tests/Engine/CampaignCards.cs
++++ b/tests/Engine/CampaignCards.cs
+@@ -53,7 +53,7 @@
+                 Current=null;
+             }
+         }
+-        if(count!=2*(key switch {"Nano"=>94,"Komori"=>90,"Aine"=>87,_=>86}))throw new Exception("coverage "+count);
++        if(count!=2*(key switch {"Nano"=>93,"Komori"=>88,_=>86}))throw new Exception("coverage "+count);
+         GD.Print($"TEATEST PASS cards {key} {count}");
+     }
+     async Task CardCombat(CardModel subject,bool upgraded,Dictionary<string,TeaCard> cards)
+--- a/tests/Engine/CampaignDraft.cs
++++ b/tests/Engine/CampaignDraft.cs
+@@ -102,16 +102,6 @@
+     public Task<IEnumerable<CardModel>> GetSelectedCards(IEnumerable<CardModel> cards,int minSelect,int maxSelect)
+     {
+         var list=cards.ToArray();
+-        if(nativePrompt is {} prompt && maxSelect==1 && list.Length>0)
+-        {
+-            var options=list.Select(c=>c.Title).ToList();
+-            if(minSelect==0)options.Add("跳过");
+-            int index=intents.TryDequeue(out int intent)?intent:Decide(prompt,[..options],null);
+-            index=Math.Clamp(index,0,options.Count-1);
+-            Log($"native choice {prompt} => {options[index]}");
+-            NoteChoice(prompt,options[index]);
+-            return Task.FromResult<IEnumerable<CardModel>>(index<list.Length?[list[index]]:[]);
+-        }
+         bool favor=upgrading||!remove && list.Any(c=>!p.Deck.Cards.Contains(c) && p.PlayerCombatState?.Hand.Cards.Contains(c)!=true);
+         int n=Math.Min(list.Length,Math.Clamp(favor?1:minSelect,minSelect,maxSelect));
+         var picks=list.OrderByDescending(c=>upgrading?Upgrade(c):Quality(c)*(favor?1:-1)).Take(n).ToList();
+--- a/tests/Engine/Examples.cs
++++ b/tests/Engine/Examples.cs
+@@ -26,9 +26,9 @@
+         new("Nano","补位合奏","C14 C16 R02","C14:0 C16 R02",21,7,0,Other:17),
+         new("Nano","轮流喂食","C13 C05 C13","C13:1 C05:1 C13:1",15,6,0),
+         new("Nano","四张普通牌","C14 C07 C18 C01","C14:0 C07 C18:1 C01",27,7,0),
+-        new("Komori","情绪切换","C01 B04 R01","C01 B04 R01",30,9,0),
+-        new("Komori","肉肉上门","C03 T03 U18","C03 T03 T01 U18",13,12,0),
+-        new("Komori","肉肉变企鹅","C14 B02 C15 U04 U19 U07","C14 C15:00 T01 U04 U19 T04 T02 U07",41,9,0),
++        new("Komori","情绪切换","C01 B04 R01","C01 B04 R01",30,8,0),
++        new("Komori","肉肉上门","C03 U18","C03 @0 T01 U18",15,11,1),
++        new("Komori","肉肉变企鹅","C14 C15 B02 U04 U16","C14 @0 C15:00 T01 U04 @1 U16 T01 T01",37,20,1),
+         new("Rin","越塔连击","B03 C02 B01","B03 C02 B01",43,0,0,42,42),
+         new("Rin","保住险线","B03 C02 B02","B03 C02 B02",36,5,0,42,40),
+         new("Rin","先付再回","C13 C01 C03","C13 C01 C03",37,0,2,50,49),
+--- a/tests/Engine/Forecast.cs
++++ b/tests/Engine/Forecast.cs
+@@ -57,7 +57,7 @@
+     public bool IsDead=>!IsAlive;
+     public bool IsHittable=>IsAlive;
+     public bool IsPrimaryEnemy,Shield,Asleep,CanSleep=true;
+-    public int Intent,Energy,Draws,Triple,Slippery,Sand,Plow;
++    public int Intent,Energy,Draws,Slippery,Sand,Plow;
+     public string Name;
+     public GCreature Source;
+     public Creature(GCreature c)
+@@ -69,7 +69,7 @@
+         Thorns=c.GetPowerAmount<ThornsPower>(); Artifact=c.GetPowerAmount<ArtifactPower>();
+         Poison=c.GetPowerAmount<PoisonPower>(); Plated=c.GetPowerAmount<PlatingPower>();
+         Frail=c.GetPowerAmount<FrailPower>(); Intangible=c.GetPowerAmount<IntangiblePower>();
+-        Slippery=c.GetPowerAmount<SlipperyPower>(); Triple=c.GetPowerAmount<GigantificationPower>();
++        Slippery=c.GetPowerAmount<SlipperyPower>();
+         Plow=c.GetPowerAmount<PlowPower>();
+         Sand=c.GetPowerAmount<SandpitPower>();
+         if(c.Monster is Paryi boss)Shield=Traverse.Create(boss).Field("projection").GetValue<bool>();
+@@ -125,7 +125,6 @@
+     protected int Index,HandSize;
+     public bool Late,EnhancedStarter;
+     public int TurnNo,Gold,MaxHP;
+-    protected int nextDraw,nextBlock,nextEnergy;
+     public int Energy=>Me.Energy;
+     public int HP=>Me.CurrentHp;
+     public int Block=>Me.Block;
+@@ -154,9 +153,6 @@
+             "Aine"=>new AineKit(),"Oto"=>new OtoKit(),"Uru"=>new UruKit(),"Shiori"=>new ShioriKit(),_=>throw new Exception()};
+         k.Late=p.RunState.CurrentActIndex>=1;k.Game=game; k.Gold=p.Gold; k.MaxHP=p.Creature.MaxHp;
+         k.Me=new(p.Creature){Energy=ps.Energy};
+-        k.nextDraw=p.Creature.GetPowerAmount<DrawCardsNextTurnPower>();
+-        k.nextBlock=p.Creature.GetPowerAmount<BlockNextTurnPower>();
+-        k.nextEnergy=p.Creature.GetPowerAmount<EnergyNextTurnPower>();
+         k.TurnNo=(int)Field(live,"<TurnNo>k__BackingField")!;
+         k.EnhancedStarter=(bool)Field(live,"<EnhancedStarter>k__BackingField")!;
+         if(!fields.TryGetValue(k.GetType(),out var pairs))
+@@ -206,19 +202,10 @@
+     }
+     protected Task<int> Choose(string prompt,params string[] options)=>
+         Task.FromResult(Option(prompt,options,Game.Decide(prompt,options,this)));
+-    protected async Task<CardModel?> PickGenerated(string prompt,params string[] ids)
+-    {
+-        if(ids.Length==0)return null;
+-        int pick=await Choose(prompt,[..ids,"跳过"]);
+-        return pick<ids.Length?Game.Generated(ids[pick],false):null;
+-    }
+-    protected Task AddGenerated(CardModel card){Give(card);return Task.CompletedTask;}
+-    protected Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false,bool revealOrder=false)
++    protected Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false)
+     {
+         var a=cards.ToArray();
+         if(a.Length==0)return Task.FromResult<CardModel?>(null);
+-        // The engine auto-selects a single mandatory candidate without asking the selector.
+-        if(a.Length==1&&!optional)return Task.FromResult<CardModel?>(a[0]);
+         bool trash=prompt.Contains("弃")||prompt.Contains("变成肉肉")||prompt.Contains("消耗");
+         var options=a.Select(c=>c.Title).ToList();
+         if(optional)options.Add("跳过");
+@@ -232,7 +219,7 @@
+         var foe=target??Target??Lowest;
+         if(foe is {IsAlive:true})
+         {
+-            int dmg=Math.Max(0,(int)((n+Me.Str)*(Me.Triple>0?3:1)*(this is KomoriKit {MoriAttack:true}?1.5:1)*(Me.Weak>0?.75:1)*(foe.Vul>0?1.5:1)));
++            int dmg=Math.Max(0,(int)((n+Me.Str)*(Me.Weak>0?.75:1)*(foe.Vul>0?1.5:1)));
+             for(int i=0;i<times&&foe.IsAlive;i++)
+             {
+                 foe.Damage(dmg);
+@@ -276,14 +263,7 @@
+             case "str":e.Str+=n;buffs+=n*(e==Me?7:-5);break;
+             case "tempStr":e.Str+=n;break;
+             case "dex":e.Dex+=n;buffs+=n*7;break;
+-            case "triple":e.Triple+=n;break;
+-            case "slippery":e.Slippery+=n;break;
+             case "tempDex":e.Dex+=n;break;
+-            case "nextDraw":nextDraw+=n;break;
+-            case "nextBlock":nextBlock+=n;break;
+-            case "nextEnergy":nextEnergy+=n;break;
+-            // These recurring powers first activate outside this turn's search.
+-            case "demonForm":case "machineLearning":break;
+             case "weak":e.Weak+=n;break;
+             case "vulnerable":e.Vul+=n;break;
+             case "artifact":e.Artifact+=n;buffs+=n*2;break;
+--- a/tests/Engine/ForecastMechanics.cs
++++ b/tests/Engine/ForecastMechanics.cs
+@@ -20,8 +20,6 @@
+ }
+ internal sealed partial class KomoriKit
+ {
+-    Task ShowForm()=>Task.CompletedTask;
+-    internal bool MoriAttack=>form==Form.Mori;
+     Task IssueBadgeCards()=>Task.CompletedTask;
+     internal override void ReadLists(object kit)=>form=Enum.Parse<Form>(Field(kit,"form")!.ToString()!);
+     internal override double Resources=>points*(Game.Route=="企鹅"?3.6:3.0)+(form==Form.Mori?-.1:0);
+@@ -84,5 +82,5 @@
+                 foe.CanSleep=TurnNo-turn>(Game.Hard?2:0);
+             }
+     }
+-    internal override double Resources=>nextEnergy*7+sleepy*(Game.Route=="持续"?1.6:1.25)+warm;
++    internal override double Resources=>energyNext*7+sleepy*(Game.Route=="持续"?1.6:1.25)+warm;
+ }
+--- a/tests/Engine/NativeSelection.cs
++++ /dev/null
+@@ -1,59 +0,0 @@
+-using Godot;
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.Entities.Players;
+-using MegaCrit.Sts2.Core.Entities.Cards;
+-using MegaCrit.Sts2.Core.Models;
+-using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
+-using MegaCrit.Sts2.Core.Nodes.Combat;
+-using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
+-using Tea;
+-
+-public static partial class Probe
+-{
+-    // Run without any test selector: wait for and operate the native controls.
+-    static async Task NativeHand(Player p)
+-    {
+-        var hand = NPlayerHand.Instance!;
+-        var state = p.PlayerCombatState!;
+-        var original = state.Hand.Cards.OfType<KomoriB01>().ToArray();
+-        Check(original.Length>=2,"need two identical strikes");
+-        async Task WaitUntil(Func<bool> ready,string message)
+-        {
+-            for(int i=0;i<160 && !ready();i++)await Delay(.1);
+-            Check(ready(),message);
+-        }
+-        async Task BeginPick()
+-        {
+-            var command = await Give(p, ModelDb.Card<KomoriC15>());
+-            Check(command.TryManualPlay(null),"start command");
+-            await WaitUntil(()=>hand.CurrentMode==NPlayerHand.Mode.SimpleSelect,"no native hand selector");
+-            await Delay(.5);
+-            Check(!Hud.FindChildren("*","GridContainer",true,false).Any(),"custom prompt still present");
+-        }
+-        void Confirm()=>AccessTools.Method(typeof(NPlayerHand),"OnSelectModeConfirmButtonPressed").Invoke(hand,[null]);
+-        await BeginPick();
+-        await Capture("hand");
+-        Confirm();
+-        await WaitUntil(()=>hand.CurrentMode==NPlayerHand.Mode.Play,"skip");
+-        await Delay(.8);
+-        Check(original.All(state.Hand.Cards.Contains),"cancel changed hand");
+-        await BeginPick();
+-        var card=hand.ActiveHolders.Single(c=>c.CardModel==original[1]);
+-        AccessTools.Method(typeof(NPlayerHand),"OnHolderPressed").Invoke(hand,[card]);
+-        await Delay(.6);
+-        await Capture("chosen");
+-        Confirm();
+-        NChooseACardSelectionScreen? Options()=>Tree.Root.FindChild("NChooseACardSelectionScreen",true,false) as NChooseACardSelectionScreen;
+-        await WaitUntil(()=>Options()!=null,"missing native choice screen");
+-        await Delay(.9);
+-        await Capture("orders");
+-        var screen=Options()!;
+-        var guard=screen.FindChildren("*","",true,false).OfType<NGridCardHolder>().Single(c=>c.CardModel is KomoriT02);
+-        AccessTools.Method(typeof(NChooseACardSelectionScreen),"SelectHolder").Invoke(screen,[guard]);
+-        await WaitUntil(()=>state.Hand.Cards.Any(c=>c is KomoriT02),"missing guard");
+-        Check(state.Hand.Cards.Contains(original[0]) && state.ExhaustPile.Cards.Contains(original[1]),"wrong copy exhausted");
+-        await Delay(2.5); // Let the exhaust and creation animations return their cards to the native pool.
+-        GD.Print("TEATEST PASS native hand skip, exact copy, exhaust, choose guard");
+-        Tree.Quit();
+-    }
+-}
+--- a/tests/Engine/Planner.cs
++++ b/tests/Engine/Planner.cs
+@@ -41,7 +41,6 @@
+                 if(Attack)Hit(5+cost*4).GetAwaiter().GetResult();
+                 if(Skill)Guard(cost*5+1).GetAwaiter().GetResult();
+             }
+-            if(Attack && Me.Triple>0)Me.Triple--;
+             if(Power)build+=(card.Merit*.43+cost*3.4+2);
+             else if(!card.Exhaust)discard.Add(card);
+             Target=null; Playing=null;
+@@ -51,6 +50,15 @@
+     IEnumerable<Kit> Next()
+     {
+         if(Done || HP<=0)yield break;
++        if(this is KomoriKit or NanoKit or AineKit)
++        {
++            var buttons=Buttons;
++            for(int b=0;b<buttons.Length;b++)
++            {
++                if(buttons[b] is not ("换位" or "变企鹅" or "切到小森" or "回到古守" or "左移到右" or "右移到左"))continue;
++                var k=Split(); k.Advance(-1,-1,b,false); yield return k;
++            }
++        }
+         for(int i=0;i<hand.Count;i++)
+         {
+             var c=hand[i];
 --- a/tests/Engine/Probe.cs
 +++ b/tests/Engine/Probe.cs
-@@ -60,29 +60,6 @@
+@@ -1,4 +1,3 @@
+-using MegaCrit.Sts2.Core.Models.Powers;
+ using Godot;
+ using HarmonyLib;
+ using MegaCrit.Sts2.Core.Modding;
+@@ -32,7 +31,7 @@
+
+ [ModInitializer(nameof(Install))]
+ [HarmonyPatch(typeof(NMainMenu),"_Ready")]
+-public static partial class Probe
++public static class Probe
+ {
+     static string? Hero=>System.Environment.GetEnvironmentVariable("TEA_TEST_HERO");
+     public static void Install()
+@@ -61,29 +60,6 @@
          Check(atlas!=null && atlas.Atlas.GetSize()==new Vector2(1254,1254),"missing battle sprite "+c);
          return atlas!.Region;
      }
@@ -445,7 +3415,7 @@
      static void CheckSupport(Player p, bool first, bool asleep=false)
      {
          var room=NCombatRoom.Instance!;
-@@ -103,12 +80,6 @@
+@@ -104,12 +80,6 @@
              Check(icons.Single(x=>x.Position.X<0).GetParent()==hand.GetCardHolder(cards[0]),"cold edge");
              Check(icons.Single(x=>x.Position.X>0).GetParent()==hand.GetCardHolder(cards[^1]),"hot edge");
          }
@@ -458,31 +3428,91 @@
          GD.Print($"TEATEST indicators {Hero} {count} first={first} sleep={asleep}");
      }
      static void CheckForeignPools(List<TeaHero> heroes)
-@@ -153,16 +124,16 @@
-             await Delay(.4);
-         }
+@@ -145,64 +115,27 @@
+     }
+     static async Task CheckForms(Player p)
+     {
++        async Task Press(string title)
++        {
++            var button=Hud.FindChildren("*","Button",true,false).OfType<Button>()
++                .Single(b=>b.Text==title);
++            Check(!button.Disabled,title+" disabled");
++            button.EmitSignal(Button.SignalName.Pressed);
++            await Delay(.4);
++        }
          var self=p.Creature;
 -        var normal=PlayerFrame(self);
 +        var normal=Frame(self);
          var combat=self.CombatState!;
+-        var state=p.PlayerCombatState!;
+-        var enemy=combat.HittableEnemies.First();
+-        enemy.SetMaxHpInternal(600);
+-        enemy.SetCurrentHpInternal(600);
+-        var flip=state.Hand.Cards.OfType<KomoriT03>().Single();
+-        Check(flip.Keywords.Contains(CardKeyword.Retain) && flip.EnergyCost.GetResolved()==1,"retained flip");
+-        Check(self.HasPower<TeaHomeStance>() && self.GetPowerAmount<DexterityPower>()==0,"opening stance");
+-        void Preview(CardModel card, int value, bool damage=true)
+-        {
+-            var target=damage?enemy:null;
+-            card.UpdateDynamicVarPreview(CardPreviewMode.Normal,target,card.DynamicVars);
+-            var result=card.DynamicVars[damage?"Damage":"Block"].PreviewValue;
+-            GD.Print($"TEATEST preview {card.Title} {result} {card.GetDescriptionForPile(PileType.Hand,target)}");
+-            Check(result==value,"preview "+card.Title+" wanted "+value+" got "+result);
+-        }
+-        var strike=state.Hand.Cards.OfType<KomoriB01>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB01>());
+-        var defend=state.Hand.Cards.OfType<KomoriB02>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB02>());
+-        Preview(strike,6);Preview(defend,5,false);
          await Capture("komori");
-         await Press("切到小森");
+-        await Play(p,flip,null);
+-        Check(state.Energy==2 && self.HasPower<TeaMoriStance>() && !self.HasPower<TeaHomeStance>(),"flip cost and power");
 -        var mori=PlayerFrame(self);
++        await Press("切到小森");
 +        var mori=Frame(self);
          Check(mori!=normal && Readout().Contains("小森"),"mori");
+-        Preview(strike,9);
+-        var hood=state.Hand.Cards.OfType<KomoriB04>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB04>());
+-        Preview(hood,9,false);
          await Capture("mori");
-         await Play(p,await Give(p,ModelDb.Card<KomoriR09>()),null);
-         await Press("变企鹅");
+-        await Play(p,strike,enemy);
+-        Check(enemy.CurrentHp==591,"Mori hit");
+-        await Play(p,hood,null);
+-        Check(self.Block==9 && self.GetPowerAmount<DexterityPower>()==3,"return block");
+-        Preview(defend,8,false);
+-        await PlayerCmd.GainEnergy(8,p);
+-        await Play(p,await Give(p,ModelDb.Card<KomoriB04>()),null);
+-        Check(self.GetPowerAmount<DexterityPower>()==3,"same form cannot stack");
+-        await Play(p,await Give(p,ModelDb.Card<KomoriC14>()),null);
+-        await Play(p,await Give(p,ModelDb.Card<KomoriC19>()),null);
+-        var ticket=state.Hand.Cards.OfType<KomoriT04>().Single();
+-        Check(ticket.Keywords.Contains(CardKeyword.Retain) && self.HasPower<TeaHomeStance>(),"manual penguin");
+-        await Play(p,ticket,null);
 -        var penguin=PlayerFrame(self);
++        await Play(p,await Give(p,ModelDb.Card<KomoriR09>()),null);
++        await Press("变企鹅");
 +        var penguin=Frame(self);
          Check(penguin!=normal && penguin!=mori && Readout().Contains("企鹅"),"penguin");
+-        Check(self.GetPowerAmount<SlipperyPower>()==3 && self.GetPowerAmount<GigantificationPower>()==1,"penguin buffs");
+-        var dance=await Give(p,ModelDb.Card<KomoriU07>());
+-        Preview(dance,15);
          await Capture("penguin");
+-        var handCount=state.Hand.Cards.Count;
+-        await Play(p,state.Hand.Cards.OfType<KomoriT02>().Single(),null);
+-        Check(state.Hand.Cards.Count==handCount && self.HasPower<GigantificationPower>(),"helper draws, triple stays");
+-        await Play(p,dance,enemy);
+-        Check(enemy.CurrentHp==561 && !self.HasPower<GigantificationPower>(),"triple both hits only");
+-        await Play(p,await Give(p,ModelDb.Card<KomoriB01>()),enemy);
+-        Check(enemy.CurrentHp==555,"next attack normal");
+-        await CreatureCmd.Damage(new BlockingPlayerChoiceContext(),self,9,ValueProp.Unblockable|ValueProp.Unpowered,enemy,null,null);
+-        Check(self.GetPowerAmount<SlipperyPower>()==2 && self.CurrentHp==self.MaxHp-1,"one slippery");
          int turn=combat.RoundNumber;
-@@ -174,44 +145,10 @@
+         PlayerCmd.EndTurn(p,false);
+         for(int i=0;i<250;i++)
+@@ -212,45 +145,10 @@
                  p.PlayerCombatState!.Phase==PlayerTurnPhase.Play)break;
          }
          await Delay(.5);
 -        Check(combat.RoundNumber>turn && PlayerFrame(self)==normal && Readout().Contains("古守"),"restore komori");
+-        Check(self.GetPowerAmount<DexterityPower>()==3 && self.HasPower<TeaHomeStance>(),"one temporary dex on return");
 +        Check(combat.RoundNumber>turn && Frame(self)==normal && Readout().Contains("古守"),"restore komori");
          GD.Print("TEATEST PASS forms Komori");
          Tree.Quit();
@@ -524,7 +3554,7 @@
      static async Task Capture(string name)
      {
          if(!Flag("RENDER")) return;
-@@ -242,8 +179,7 @@
+@@ -281,8 +179,7 @@
              if(grid!=null && grid.GetChildCount()>0)
              {
                  var opts=grid.GetChildren().OfType<Button>().ToArray();
@@ -534,7 +3564,24 @@
                  GD.Print("TEATEST picked "+button.Text);
                  button.EmitSignal(Button.SignalName.Pressed);
              }
-@@ -647,22 +583,6 @@
+@@ -608,7 +505,7 @@
+             {
+                 var cards=h.CardPool.AllCards.OfType<TeaCard>().ToList();
+                 GD.Print($"TEATEST pool {h.Title.GetFormattedText()} {cards.Count} starters {h.StartingDeck.Count()}");
+-                Check(cards.Count==(h.Info.Key switch {"Komori"=>95,"Nano" or "Aine"=>92,_=>91}),"unexpected pool size");
++                Check(cards.Count==(h.Info.Key=="Komori"?93:91),"unexpected pool size");
+                 Check(UnlockState.none.Characters.Contains(h),"locked");
+                 Check(h.StartingDeck.Count()==10 && h.StartingRelics.Single() is TeaRelic,"inventory");
+                 foreach(var card in cards)
+@@ -627,7 +524,6 @@
+                     var initial=copy.GetDescriptionForPile(PileType.None);
+                     Check(initial.Contains(card.D.Text),"wrong description "+card.Title+" "+initial);
+                     copy.UpgradeInternal(true);
+-                    copy.FinalizeUpgradeInternal();
+                     var upgraded=copy.GetDescriptionForPile(PileType.None);
+                     Check(copy.IsUpgraded&&upgraded.Contains(card.D.Final),"upgrade "+card.Title+" "+upgraded);
+                     if(card.D.Cost>=0)Check(copy.EnergyCost.GetResolved()==card.D.Cost+card.D.Delta,"cost "+card.Title);
+@@ -687,22 +583,6 @@
                      var panel=screen.GetNode<TextureRect>("AnimatedBg/TeaRoom");
                      var seal=panel.GetNode<TextureRect>("TeaSeal");
                      Check(seal.Texture!=null && panel.Texture!=null && choice.IsSelected,"cannot select "+hero.Info.Key);
@@ -557,24 +3604,49 @@
                      var relic=screen.GetNode<RichTextLabel>("InfoPanel/VBoxContainer/Relic/Description");
                      var details=relic.GetNode<Control>("TeaRelicDetails");
                      Check(relic.Text.Split('\n') is {Length:2} teaser && teaser.All(t=>t.Length<=26) && details.GetNode<Label>("Overlay/Panel/Text/Rules").Text.Replace("\n","")==hero.Info.Description,
-@@ -712,7 +632,6 @@
+@@ -752,8 +632,6 @@
                  await visit.CurrentOptions.Last().Chosen();
              }
              GD.Print("TEATEST visits 7/7");
+-            if(Flag("ARCHITECT")){await ArchitectChecks.Run(p,Flag("DECLINE"),Capture);return;}
 -            if(Flag("MASK")||Flag("UNMASKED"))await PlayerCmd.SetGold(Flag("MASK")?240:239,p);
              if(Flag("SPEND"))
              {
                  int initial=p.Creature.MaxHp;
-@@ -747,7 +666,7 @@
+@@ -788,10 +666,7 @@
              var state=p.PlayerCombatState!;
              GD.Print("TEATEST initial hand "+string.Join(",",state.Hand.Cards.Select(c=>c.Title)));
              Check(state.Hand.Cards.Count>=5,"no cards drawn");
+-            if(Flag("NATIVE")){await NativeHand(p);return;}
+-            var nativeChoices=new ProbeChoices();
+-            using var selection=RunManager.Instance.CardSelectorStack.UseLocalSelector(nativeChoices);
 -            PlayerFrame(p.Creature);
 +            Check(Frame(p.Creature).Size.X>0,"player sprite");
              if (Flag("RESUME"))
              {
                  var save=SaveManager.Instance.LoadRunSave();
-@@ -779,7 +698,6 @@
+@@ -804,8 +679,18 @@
+             if(boss) {await CheckBoss(p);return;}
+             if(Flag("SPEND")) {await CheckSpending(p,target);return;}
+             if(Flag("COMBO")) {await CheckClaw(p,target);return;}
+-            Check(!Hud.FindChildren("*","Button",true,false).OfType<Button>().Any(),"combat action button");
+-            Check(p.RunState.Acts.Count==3 && p.RunState.Acts[^1].BossEncounter is not TeaFinale,"premature join");
++            var route=Hud.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="参加茶会");
++            Check(!route.Disabled && p.RunState.Acts[^1].BossEncounter is not TeaFinale,"premature join");
++            var third=p.RunState.Acts[2].BossEncounter.Id;
++            route.EmitSignal(Button.SignalName.Pressed);
++            await Delay(.25);
++            var decision=Hud.FindChildren("*","GridContainer",true,false).OfType<GridContainer>().Single();
++            var selected=decision.GetChild<Button>(Flag("UPGRADE")?0:1);
++            selected.EmitSignal(Button.SignalName.Pressed);
++            await Delay(.35);
++            Check((p.RunState.Acts[^1].BossEncounter is TeaFinale)!=Flag("UPGRADE"),"route selection");
++            Check(p.RunState.Acts[2].BossEncounter.Id==third && p.RunState.Acts.Count==(Flag("UPGRADE")?3:4),"third act overwritten");
++            GD.Print("TEATEST route "+p.RunState.Acts[^1].BossEncounter.Title.GetFormattedText());
+             var restored=RunState.FromSerializable(RunManager.Instance.ToSave(null));
+             var rp=restored.Players.Single();
+             Check(rp.Character.Id==p.Character.Id && rp.Deck.Cards.Select(c=>c.Id).SequenceEqual(p.Deck.Cards.Select(c=>c.Id)) &&
+@@ -813,7 +698,6 @@
              Check(restored.Acts[^1].BossEncounter.Id==p.RunState.Acts[^1].BossEncounter.Id,"save roundtrip route");
              GD.Print("TEATEST inventory + route restored");
              if(Flag("FORMS")) {await CheckForms(p);return;}
@@ -582,9 +3654,91 @@
              CheckSupport(p,true);
              await Capture("battle");
              var card1=state.Hand.Cards.OfType<TeaCard>().First(c=>c.D.Id=="B01");
+@@ -839,6 +723,11 @@
+                 var enemies=combat.HittableEnemies;
+                 if(enemies.Count==0) break;
+                 if(cm.IsExecutingCardOrPotionEffect(p)) {await Delay(.15);continue;}
++                if(Hero=="Komori")
++                {
++                    var swap=hud!.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text=="切到小森"&&!b.Disabled);
++                    if(swap!=null)swap.EmitSignal(Button.SignalName.Pressed);
++                }
+                 var next=state.Hand.Cards.OfType<TeaCard>().Where(c=>c.CanPlay()).OrderByDescending(c=>c.D.Id is "B03" or "B04"? 2:c.Type==CardType.Attack?1:0).FirstOrDefault();
+                 if(next==null)
+                 {
+@@ -879,7 +768,7 @@
+                 samples+=3;
+             }
+             GD.Print("TEATEST reward cards "+samples);
+-            GD.Print($"TEATEST PASS {Hero} hp={p.Creature.CurrentHp} gold={p.Gold} actions={actions} turns={ends+1} choices={choices+nativeChoices.Count}");
++            GD.Print($"TEATEST PASS {Hero} hp={p.Creature.CurrentHp} gold={p.Gold} actions={actions} turns={ends+1} choices={choices}");
+         }
+         catch(Exception e) {GD.Print("TEATEST FAIL "+e);}
+         await Delay(.5);
+--- a/tests/Engine/ProbeChoices.cs
++++ /dev/null
+@@ -1,53 +0,0 @@
+-using System.Reflection;
+-using Godot;
+-using HarmonyLib;
+-using MegaCrit.Sts2.Core.Entities.CardRewardAlternatives;
+-using MegaCrit.Sts2.Core.Entities.Cards;
+-using MegaCrit.Sts2.Core.Models;
+-using MegaCrit.Sts2.Core.TestSupport;
+-using Tea;
+-
+-// Rendered combat probes keep the engine's normal player-choice signalling.
+-// Only the human click is replaced. Prefer the claw for the recovery scenario.
+-internal sealed class ProbeChoices : ICardSelector
+-{
+-    public int Count {get;private set;}
+-    public Task<IEnumerable<CardModel>> GetSelectedCards(IEnumerable<CardModel> cards,int minSelect,int maxSelect)
+-    {
+-        var selected=cards.OrderByDescending(c=>c is OtoC03)
+-            .Take(Math.Clamp(1,minSelect,maxSelect)).ToArray();
+-        Count++;
+-        GD.Print("TEATEST native choice "+string.Join(",",selected.Select(c=>c.Title)));
+-        return Task.FromResult<IEnumerable<CardModel>>(selected);
+-    }
+-    public CardRewardSelection GetSelectedCardReward(IReadOnlyList<CardCreationResult> cards,
+-        IReadOnlyList<CardRewardAlternative> alternatives)=>new(){card=cards.FirstOrDefault()?.Card};
+-}
+-
+-internal sealed partial class Campaign
+-{
+-    // The test selector receives the candidates synchronously but no prompt.
+-    // Scope the prompt to Tea picks so events and vanilla rewards never consume
+-    // a planned card index. The actual selection still goes through CardSelectCmd.
+-    string? nativePrompt;
+-    [HarmonyPatch]
+-    internal static class NativePick
+-    {
+-        static IEnumerable<MethodBase> TargetMethods()
+-        {
+-            yield return AccessTools.Method(KitType,"Pick");
+-            yield return AccessTools.Method(KitType,"PickGenerated");
+-        }
+-        [HarmonyPrefix]
+-        static void Capture(string __0,out string? __state)
+-        {
+-            __state=Current?.nativePrompt;
+-            if(Current!=null)Current.nativePrompt=__0;
+-        }
+-        [HarmonyPostfix]
+-        static void Reset(string? __state)
+-        {
+-            if(Current!=null)Current.nativePrompt=__state;
+-        }
+-    }
+-}
 --- a/tests/Engine/run.py
 +++ b/tests/Engine/run.py
-@@ -28,15 +28,13 @@
+@@ -25,20 +25,16 @@
+ ROOT = Path(__file__).resolve().parents[2]
+ HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
+ FLAGS = {
+-    "native": ("TEA_NATIVE",),
+-    "architect": ("TEA_ARCHITECT",), "ending": ("TEA_ARCHITECT","TEA_DECLINE"), "architect10": ("TEA_ARCHITECT","TEA_A10"),
      "examples": ("TEA_EXAMPLES",),
      "glass": ("TEA_GLASS",),
      "forms": ("TEA_FORMS",),
@@ -596,12 +3750,12 @@
      "gate": ("TEA_BOSS", "TEA_GATE"), "select": ("TEA_SELECT",), "normal": (), "boss": ("TEA_BOSS",), "upgraded": ("TEA_UPGRADE",),
      "spend": ("TEA_SPEND",), "combo": ("TEA_COMBO",), "sleep": ("TEA_BOSS", "TEA_SLEEP"),
  }
--SPECIAL = {"examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
+-SPECIAL = {"native":"Komori","architect":"Komori","ending":"Aine","architect10":"Rin","examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
 +SPECIAL = {"examples":"Nano","glass":"Nano","forms":"Komori","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
  EXE = "SlayTheSpire2"
  DATA = "data_sts2_linuxbsd_x86_64"
  BIN = Path("bin/Release/net9.0")
-@@ -71,8 +69,6 @@
+@@ -73,8 +69,6 @@
      parser.add_argument("--timeout", type=positive, default=120, help="每局超时秒数，默认 120")
      parser.add_argument("--logs", type=Path, default=ROOT / "output/engine", help="总榜 summary.log 的保存目录")
      parser.add_argument("--raw", action="store_true", help="额外保留每局的原始标准输出和引擎日志")
@@ -610,7 +3764,7 @@
      parser.add_argument("--xvfb", type=Path, help="用独立的 Xvfb 渲染并在日志目录保存截图")
      parser.add_argument("--dotnet", default="dotnet", help=".NET 9 SDK 的 dotnet 可执行文件")
      parser.add_argument("--no-build", "--skip-build", action="store_true", help="直接使用现有的 Release 构建")
-@@ -81,8 +77,6 @@
+@@ -83,8 +77,6 @@
          args.xvfb=args.xvfb.resolve()
          if not args.xvfb.is_file():parser.error("未找到 Xvfb")
          args.timeout=max(args.timeout,300)
@@ -619,7 +3773,7 @@
      if args.mode in SPECIAL and args.hero and args.hero != SPECIAL[args.mode]:
          parser.error(f"{args.mode} 只支持 {SPECIAL[args.mode]}")
      for attr in ("game", "base", "project", "logs"):
-@@ -134,7 +128,7 @@
+@@ -136,7 +128,7 @@
      def compile_mod(source, folder):
          # The generator writes obj/TeaModels.g.cs. Keep this and all SDK outputs
          # inside the scratch tree, even if another build is running concurrently.
@@ -628,7 +3782,7 @@
                       "data/*.txt", "src/**/*.cs"):
              for path in source.glob(name):
                  dest = folder / path.relative_to(source)
-@@ -168,12 +162,6 @@
+@@ -170,12 +162,6 @@
          folder.mkdir(parents=True)
          for src in sources:
              shutil.copyfile(src, folder / src.name)
@@ -638,10 +3792,10 @@
 -        for src in args.portraits.iterdir():
 -            if src.is_file() and src.suffix in (".png",".webp"):
 -                shutil.copyfile(src,folder/src.name)
- 
- 
+
+
  def run_case(args, tmp, case, campaign=None, detail=False):
-@@ -185,8 +173,6 @@
+@@ -187,8 +173,6 @@
          home, game = work / "home", work / "game"
          env = environment(home)
          env["TEA_TEST_HERO"] = hero

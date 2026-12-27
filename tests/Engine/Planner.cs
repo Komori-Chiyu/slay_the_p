@@ -41,6 +41,7 @@ internal abstract partial class Kit
                 if(Attack)Hit(5+cost*4).GetAwaiter().GetResult();
                 if(Skill)Guard(cost*5+1).GetAwaiter().GetResult();
             }
+            if(Attack && Me.Triple>0)Me.Triple--;
             if(Power)build+=(card.Merit*.43+cost*3.4+2);
             else if(!card.Exhaust)discard.Add(card);
             Target=null; Playing=null;
@@ -50,15 +51,6 @@ internal abstract partial class Kit
     IEnumerable<Kit> Next()
     {
         if(Done || HP<=0)yield break;
-        if(this is KomoriKit or NanoKit or AineKit)
-        {
-            var buttons=Buttons;
-            for(int b=0;b<buttons.Length;b++)
-            {
-                if(buttons[b] is not ("换位" or "变企鹅" or "切到小森" or "回到古守" or "左移到右" or "右移到左"))continue;
-                var k=Split(); k.Advance(-1,-1,b,false); yield return k;
-            }
-        }
         for(int i=0;i<hand.Count;i++)
         {
             var c=hand[i];

@@ -3,7 +3,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>TeaParty</AssemblyName>
     <RootNamespace>Tea</RootNamespace>
-    <Version>0.2.6</Version>
+    <Version>0.3.0</Version>
     <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty</PathMap>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

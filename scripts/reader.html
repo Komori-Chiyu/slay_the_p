@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>小菜茶会 · 七人卡牌图鉴</title>
+<title>P塔高手 · 七人卡牌图鉴</title>
 <style>
 :root{
  --paper:#faf8f1;--ink:#183635;--accent:#5f5c36;--honey:#e4b84e;--muted:#52635d;
@@ -212,7 +212,7 @@ figcaption small:last-child{margin-left:auto}
 <body id="top">
 
 <header>
-<div class="kicker"><strong><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8,0 9,7 16,8 9,9 8,16 7,9 0,8 7,7Z" fill="var(--accent)"/></svg>小菜茶会</strong><span>／　杀戮尖塔 2　·　七人图鉴</span><label for="hero">切换牌池<select id="hero" autocomplete="off"></select></label></div>
+<div class="kicker"><strong><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8,0 9,7 16,8 9,9 8,16 7,9 0,8 7,7Z" fill="var(--accent)"/></svg>P塔高手</strong><span>／　杀戮尖塔 2　·　七人图鉴</span><label for="hero">切换牌池<select id="hero" autocomplete="off"></select></label></div>
 <div class="title"><h1><span id="number"></span><i class="diamond" aria-hidden="true"></i><b id="hero-title"></b></h1><div class="badge" id="badge" aria-hidden="true"></div></div>
 <div class="hint"><p><strong id="relic"></strong><span id="description"></span></p>
 <div class="tools">
@@ -333,7 +333,7 @@ figcaption small:last-child{margin-left:auto}
    $('badge').innerHTML=h.badge;
    $('relic').textContent=h.relic;
    $('description').textContent=h.summary;
-   document.title=heading+' · 小菜茶会图鉴';
+   document.title=heading+' · P塔高手图鉴';
    const tips=neutral?h.tips:[['初始生命',h.hp+' 生命。开局带 4 张打击、4 张防御、1 张'+h.cards[2].name+'、1 张'+h.cards[3].name+'。'],...h.tips];
    rules.replaceChildren(...tips.flatMap(([t,d])=>[entry('dt',t),entry('dd',d)]));
    setRules(false);

@@ -92,7 +92,7 @@ public abstract class TeaKeepsake(HeroData hero, string name, string text, strin
 
 [Pool(typeof(NanoRelics))]
 public sealed class BatMusicStand() : TeaKeepsake(HeroCatalog.Nano, "蝙蝠谱架",
-    "每回合首次免费换位后，新的前蝠回复 1 生命。", "两只小蝙蝠挤在同一行五线谱上。");
+    "每回合首次打出《交换位置》后，新的前蝠回复 1 生命。", "两只小蝙蝠挤在同一行五线谱上。");
 
 [Pool(typeof(KomoriRelics))]
 public sealed class RourouBadge() : TeaKeepsake(HeroCatalog.Komori, "肉肉的工牌",
@@ -104,7 +104,7 @@ public sealed class StarlightKey() : TeaKeepsake(HeroCatalog.Rin, "星沙杯的�
 
 [Pool(typeof(AineRelics))]
 public sealed class OvenGloves() : TeaKeepsake(HeroCatalog.Aine, "隔热手套",
-    "每场战斗第一次从中央出牌时，可将它视作从任意一端打出。", "左手端冷面，右手接烤盘。");
+    "每场战斗第一次从中央出牌时，攻击牌视为热出，其他牌视为冷出。", "左手端冷面，右手接烤盘。");
 
 [Pool(typeof(OtoRelics))]
 public sealed class HeartCurl() : TeaKeepsake(HeroCatalog.Oto, "心形呆毛",

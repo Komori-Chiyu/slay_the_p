@@ -2,6 +2,7 @@ using Godot;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -23,10 +24,28 @@ public abstract class NeutralTeaCard : CustomCardModel
         _title = title;
         _effect = effect;
         _exhaust = exhaust;
+        // Keep the same numeric source as the offline card catalogue.
+        var move = System.Text.RegularExpressions.Regex.Match(effect,
+            @"\{IfUpgraded:show:(\d+)\|(\d+)\}(?= (伤害|格挡))");
+        if (move.Success)
+        {
+            _move = (int.Parse(move.Groups[2].Value), int.Parse(move.Groups[1].Value));
+            _effect = effect.Replace(move.Value, type == CardType.Attack ? "{Damage:diff()}" : "{Block:diff()}");
+        }
     }
     private readonly HeroData _hero;
     private readonly string _title, _effect;
     private readonly bool _exhaust;
+    private readonly (int Basic,int Upgraded)? _move;
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            if (_move is not { } move) yield break;
+            if (Type==CardType.Attack) yield return new DamageVar(move.Basic, ValueProp.Move);
+            else yield return new BlockVar(move.Basic, ValueProp.Move);
+        }
+    }
     public override IEnumerable<CardKeyword> CanonicalKeywords => _exhaust ? [CardKeyword.Exhaust] : [];
     public override bool GainsBlock => _effect.Contains("格挡");
     public override bool CanBeGeneratedInCombat => Rarity != CardRarity.Event;
@@ -35,7 +54,11 @@ public abstract class NeutralTeaCard : CustomCardModel
         TeaArt.Portrait(_hero.Key, Rarity == CardRarity.Rare ? "R_shop" : "U_" + GetType().Name, _hero.Color);
     public override IEnumerable<string> AllPortraitPaths => [];
     public override List<(string,string)> Localization => new CardLoc(_title, _effect);
-    protected override void OnUpgrade() { }
+    protected override void OnUpgrade()
+    {
+        if (_move is { } move)
+            DynamicVars[Type==CardType.Attack ? "Damage" : "Block"].UpgradeValueBy(move.Upgraded-move.Basic);
+    }
     protected int V(int basic, int upgraded) => IsUpgraded ? upgraded : basic;
 
     // The game records the current card immediately before OnPlay.

@@ -1,6 +1,7 @@
 namespace Tea;
 
-record Hero(string Key, string Name, int Hp, CardModel[] Deck, Func<Kit> Create);
+record Hero(string Key, string Name, int Hp, CardModel[] Deck,
+    IReadOnlyDictionary<string,CardModel> Cards, Func<Kit> Create);
 record Scenario(string Name, int Hp, bool Elite, params (int Hits, int Damage)[] Pattern);
 record struct Events(int Primary, int Secondary);
 record struct Outcome(int Turn, int Hp, int Remaining, int Coins, Events Events)
@@ -53,6 +54,7 @@ sealed class DecisionPath
 abstract partial class Kit
 {
     readonly List<CardModel> hand = new(6), discard = new(10), deck = new(10);
+    IReadOnlyDictionary<string,CardModel> cards = null!;
     Scenario scenario = null!;
     DecisionPath path = null!;
     Events events;
@@ -93,9 +95,9 @@ abstract partial class Kit
 
     int NextMove()
     {
-        // Negative values denote free actions. Aine must distinguish even two
-        // identical cards in different positions. Others can merge duplicates.
-        Span<int> moves = stackalloc int[13];
+        // Generated actions now occupy hand slots and pay their printed cost.
+        // Aine must distinguish even two identical cards in different positions.
+        Span<int> moves = stackalloc int[11];
         int n = 0;
         for (int i = 0; i < hand.Count; i++)
         {
@@ -104,10 +106,7 @@ abstract partial class Kit
             if (this is not AineKit && hand.FindIndex(x => x.Id == c.Id) != i) continue;
             moves[n++] = i;
         }
-        var buttons = Buttons;
-        if (buttons.Length > 0 && buttons[0] != "已免费切换") moves[n++] = -1;
-        if (buttons.Length > 1 && buttons[1] == "变企鹅") moves[n++] = -2;
-        moves[n++] = -3; // End turn
+        moves[n++] = -1; // End turn
         return moves[path.Next(n)];
     }
 
@@ -116,23 +115,15 @@ abstract partial class Kit
         Me.Block = 0;
         Energy = 3;
         coldRewards = 0;
+        if (this is KomoriKit k) k.ExpireDex();
+        await BeginTurnPowers();
         await Turn();
-        await Draw(5);
+        await Draw(AdjustHandDraw(5));
         await Drawn();
         while (Foe.IsAlive)
         {
             int i = NextMove();
-            if (i == -3) break;
-            if (i < 0)
-            {
-                if (this is KomoriKit)
-                {
-                    if (i == -1) events.Primary++;
-                    else events.Secondary++;
-                }
-                await Action(-1 - i);
-                continue;
-            }
+            if (i < 0) break;
             Index = i;
             firstGuard = true;
             HandSize = hand.Count;
@@ -143,13 +134,14 @@ abstract partial class Kit
             hand.RemoveAt(i);
             await Play(Id, false);
             await After();
-            discard.Add(Current);
+            if (!Current.Exhaust) discard.Add(Current);
             Target = null;
             Playing = null;
         }
         if (Foe.IsAlive) await End();
-        discard.AddRange(hand);
-        hand.Clear();
+        foreach (var card in hand)
+            if (!card.Retain && !card.Ethereal) discard.Add(card);
+        hand.RemoveAll(c=>!c.Retain || c.Ethereal);
     }
 
     async Task EnemyTurn()
@@ -158,10 +150,11 @@ abstract partial class Kit
         var (hits, damage) = scenario.Pattern[(TurnNo - 1) % scenario.Pattern.Length];
         for (int i = 0; i < hits && HP > 0; i++)
         {
-            int incoming = Income(damage);
+            int incoming = damage;
             int blocked = Math.Min(incoming, Block);
             Me.Block -= blocked;
             incoming -= blocked;
+            if (this is KomoriKit k) incoming = k.Unblocked(incoming);
             if (this is NanoKit nano && incoming > 0)
             {
                 int remaining = (int)nano.Preview(incoming, DamagePreviewTiming.None);
@@ -185,6 +178,7 @@ abstract partial class Kit
         Foe = new Creature(enemy.Hp);
         MaxHP = hero.Hp;
         Me = new Creature(MaxHP);
+        cards = hero.Cards;
         deck.AddRange(hero.Deck);
         Shuffle();
         await Start();
@@ -195,6 +189,7 @@ abstract partial class Kit
             if (Foe.IsAlive) await EnemyTurn();
             else await Win();
         }
+        if (this is KomoriKit k) events = new Events(k.Switches,k.Entries);
         return new Outcome(TurnNo, HP, Foe.CurrentHp, Gold, events);
     }
 

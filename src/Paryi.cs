@@ -15,7 +15,7 @@ public sealed class TeaFinale : CustomEncounterModel,ILocalizationProvider
     public TeaFinale():base(RoomType.Boss) {}
     public override bool HasScene=>false;
     public override bool IsValidForAct(ActModel act)=>false;
-    public List<(string,string)> Localization=>[("title","帕里 · 第八个座位"),("loss","画笔放下了。第八只茶杯还冒着热气。")];
+    public List<(string,string)> Localization=>[("title","太阳神帕里"),("loss","帕里收起画笔，天空重新亮了起来。")];
     public override IEnumerable<MonsterModel> AllPossibleMonsters=>[ModelDb.Monster<Paryi>(),ModelDb.Monster<Sketch>()];
     protected override IReadOnlyList<(MonsterModel,string?)> GenerateMonsters()=>[(ModelDb.Monster<Paryi>().ToMutable(),null)];
     public override string BossNodePath=>TeaCanvas.Map;

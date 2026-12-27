@@ -63,7 +63,11 @@ def archive(*, current_only=False):
         checksum, path = line.split()
         assert sha256((OUT / path).read_bytes()).hexdigest() == checksum
         names.add(path)
-    assert names == {p.name for p in OUT.glob('TeaParty-*.zip')}
+    assert names == {p.name for glob in ('TeaParty-*.zip','P塔高手-*.zip') for p in OUT.glob(glob)}
+    number = version.removeprefix('v')
+    if json.loads(read(manifest))['name'] == 'P塔高手':
+        assert f'P塔高手-{number}.zip' in names
+        assert (OUT/f'P塔高手-{number}.zip').read_bytes() == (OUT/f'TeaParty-{number}.zip').read_bytes()
 
     def package(tag):
         filename = f'TeaParty-{tag.removeprefix("v")}.zip'

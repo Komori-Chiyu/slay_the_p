@@ -63,8 +63,8 @@ internal static class SelectionArt
     // mutating the relic or changing the other characters' labels.
     static string Summary(HeroData info)=>info.Key switch
     {
-        "Nano"=>"前蝠挡刀，后蝠出击，可免费换位。\n交替打出攻击和技能能养大牵丝蝠。",
-        "Komori"=>"古守善守，小森打得痛也更容易受伤。\n每回合首次切换攒 1 点，满 5 点变企鹅。",
+        "Nano"=>"前蝠挡刀，后蝠出击，用牌换位。\n交替打出攻击和技能能养大牵丝蝠。",
+        "Komori"=>"开战获得 1 费保留牌《翻面》。\n回古守获 3 临时敏捷，小森攻击多打 50%。",
         "Rin"=>"每战存 6 治疗，付血后命中三段回 2 血。\n获胜时回复剩余的治疗量。",
         "Aine"=>"左出挡 3，右出打 3，每回合各两次。\n每回合首次换边制造温差。",
         "Oto"=>"胜利收 6 金，每满 100 金多收 3 金。\n开战每 40 金亮一鳞，满六鳞戴上头套。",

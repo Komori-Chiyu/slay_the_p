@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小菜茶会 · 实机画面</title>
+<title>P塔高手 · 历史实机画面</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fcf2dd;--mist:#a7bebd;--ink:#112329;--gold:#f3cb87;--line:#3c5052}
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:6px 
  <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
   <path d="M4 15h22v3c0 7-4 11-11 11S4 25 4 18zM26 16h2a4 4 0 1 1-1 8h-2M3 32h25M10 11c4-4-3-4 1-8m5 8c4-4-3-4 1-8"/><path d="m27 2 1.7 4.2L33 8l-4.3 1.5L27 14l-1.6-4.5L21 8l4.4-1.8z"/>
  </svg>
- <h1>小菜茶会</h1><span>实机画面　v0.2.4</span>
+ <h1>P塔高手</h1><span>实机画面　v0.2.4</span>
  </div>
  <div class="links"><a href="../../小菜茶会图鉴.html">卡牌图鉴</a><a href="../茶会爬塔实测.html">逐局战报</a><a href="../pdf/小菜茶会.pdf">手册</a></div>
 </header>
@@ -171,7 +171,7 @@ function show(){
  $('photo').src=path;$('raw').href=path;
  $('detail').textContent=s.detail[0]+' ↗';$('detail').href=s.detail[1];
  $('pos').textContent=String(index+1).padStart(2,'0')+' / '+shots.length;
- document.title=s.name+' · 小菜茶会实机画面';
+ document.title=s.name+' · P塔高手历史实机画面';
 }
 function jump(id){if(location.hash!=='#'+id)location.hash=id}
 function step(n){jump(shots[(index+n+shots.length)%shots.length].id)}

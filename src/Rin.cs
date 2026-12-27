@@ -173,8 +173,7 @@ internal sealed partial class RinKit : Kit
         // Do not raise HP during the low-health portion of a multi-hit card.
         if (!Attack || !paid || tapped || postponed || paidHits < 3 || reserve <= 0) return;
         int amount = Math.Min(reserve, 2);
-        if (EnhancedStarter && Enemies.Length > 0 &&
-            await Choose($"交叉的天使环 · 回复 {amount} 生命", "立即回复", "推迟到回合结束") == 1)
+        if (EnhancedStarter && Low && (HP + amount) * 2 > MaxHP && Enemies.Length > 0)
             postponed = true;
         else await Restore(amount, true);
     }

@@ -57,7 +57,7 @@ sealed class Creature
     public bool IsDead=>!IsAlive;
     public bool IsHittable=>IsAlive;
     public bool IsPrimaryEnemy,Shield,Asleep,CanSleep=true;
-    public int Intent,Energy,Draws,Slippery,Sand,Plow;
+    public int Intent,Energy,Draws,Triple,Slippery,Sand,Plow;
     public string Name;
     public GCreature Source;
     public Creature(GCreature c)
@@ -69,7 +69,7 @@ sealed class Creature
         Thorns=c.GetPowerAmount<ThornsPower>(); Artifact=c.GetPowerAmount<ArtifactPower>();
         Poison=c.GetPowerAmount<PoisonPower>(); Plated=c.GetPowerAmount<PlatingPower>();
         Frail=c.GetPowerAmount<FrailPower>(); Intangible=c.GetPowerAmount<IntangiblePower>();
-        Slippery=c.GetPowerAmount<SlipperyPower>();
+        Slippery=c.GetPowerAmount<SlipperyPower>(); Triple=c.GetPowerAmount<GigantificationPower>();
         Plow=c.GetPowerAmount<PlowPower>();
         Sand=c.GetPowerAmount<SandpitPower>();
         if(c.Monster is Paryi boss)Shield=Traverse.Create(boss).Field("projection").GetValue<bool>();
@@ -125,6 +125,7 @@ internal abstract partial class Kit
     protected int Index,HandSize;
     public bool Late,EnhancedStarter;
     public int TurnNo,Gold,MaxHP;
+    protected int nextDraw,nextBlock,nextEnergy;
     public int Energy=>Me.Energy;
     public int HP=>Me.CurrentHp;
     public int Block=>Me.Block;
@@ -153,6 +154,9 @@ internal abstract partial class Kit
             "Aine"=>new AineKit(),"Oto"=>new OtoKit(),"Uru"=>new UruKit(),"Shiori"=>new ShioriKit(),_=>throw new Exception()};
         k.Late=p.RunState.CurrentActIndex>=1;k.Game=game; k.Gold=p.Gold; k.MaxHP=p.Creature.MaxHp;
         k.Me=new(p.Creature){Energy=ps.Energy};
+        k.nextDraw=p.Creature.GetPowerAmount<DrawCardsNextTurnPower>();
+        k.nextBlock=p.Creature.GetPowerAmount<BlockNextTurnPower>();
+        k.nextEnergy=p.Creature.GetPowerAmount<EnergyNextTurnPower>();
         k.TurnNo=(int)Field(live,"<TurnNo>k__BackingField")!;
         k.EnhancedStarter=(bool)Field(live,"<EnhancedStarter>k__BackingField")!;
         if(!fields.TryGetValue(k.GetType(),out var pairs))
@@ -202,10 +206,19 @@ internal abstract partial class Kit
     }
     protected Task<int> Choose(string prompt,params string[] options)=>
         Task.FromResult(Option(prompt,options,Game.Decide(prompt,options,this)));
-    protected Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false)
+    protected async Task<CardModel?> PickGenerated(string prompt,params string[] ids)
+    {
+        if(ids.Length==0)return null;
+        int pick=await Choose(prompt,[..ids,"跳过"]);
+        return pick<ids.Length?Game.Generated(ids[pick],false):null;
+    }
+    protected Task AddGenerated(CardModel card){Give(card);return Task.CompletedTask;}
+    protected Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false,bool revealOrder=false)
     {
         var a=cards.ToArray();
         if(a.Length==0)return Task.FromResult<CardModel?>(null);
+        // The engine auto-selects a single mandatory candidate without asking the selector.
+        if(a.Length==1&&!optional)return Task.FromResult<CardModel?>(a[0]);
         bool trash=prompt.Contains("弃")||prompt.Contains("变成肉肉")||prompt.Contains("消耗");
         var options=a.Select(c=>c.Title).ToList();
         if(optional)options.Add("跳过");
@@ -219,7 +232,7 @@ internal abstract partial class Kit
         var foe=target??Target??Lowest;
         if(foe is {IsAlive:true})
         {
-            int dmg=Math.Max(0,(int)((n+Me.Str)*(Me.Weak>0?.75:1)*(foe.Vul>0?1.5:1)));
+            int dmg=Math.Max(0,(int)((n+Me.Str)*(Me.Triple>0?3:1)*(this is KomoriKit {MoriAttack:true}?1.5:1)*(Me.Weak>0?.75:1)*(foe.Vul>0?1.5:1)));
             for(int i=0;i<times&&foe.IsAlive;i++)
             {
                 foe.Damage(dmg);
@@ -263,7 +276,14 @@ internal abstract partial class Kit
             case "str":e.Str+=n;buffs+=n*(e==Me?7:-5);break;
             case "tempStr":e.Str+=n;break;
             case "dex":e.Dex+=n;buffs+=n*7;break;
+            case "triple":e.Triple+=n;break;
+            case "slippery":e.Slippery+=n;break;
             case "tempDex":e.Dex+=n;break;
+            case "nextDraw":nextDraw+=n;break;
+            case "nextBlock":nextBlock+=n;break;
+            case "nextEnergy":nextEnergy+=n;break;
+            // These recurring powers first activate outside this turn's search.
+            case "demonForm":case "machineLearning":break;
             case "weak":e.Weak+=n;break;
             case "vulnerable":e.Vul+=n;break;
             case "artifact":e.Artifact+=n;buffs+=n*2;break;

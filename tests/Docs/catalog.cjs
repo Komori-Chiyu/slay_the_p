@@ -121,12 +121,12 @@ try{
  }
  await page.selectOption('#hero','Nano');
  await page.waitForFunction(()=>document.title.includes('椎名菜羽'));
- assert.equal(await visible(),91);
+ assert.equal(await visible(),cards.Nano.length);
  assert.equal(await page.locator('#school').getAttribute('aria-label'),'流派');
  assert.equal(await page.locator('thead th:nth-child(6)').textContent(),'流派');
  assert.equal(await page.locator('.picture').count(),8);
  assert.deepEqual(errors,[]);
- assert.deepEqual([n,illustrated,examples],[639,57,98]);
+ assert.deepEqual([n,illustrated,examples],[643,57,98]);
  console.log({n,illustrated,examples,filters,neutral:neutral.length,errors});
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

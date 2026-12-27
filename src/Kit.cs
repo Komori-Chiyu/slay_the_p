@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Rooms;
@@ -42,7 +44,7 @@ internal abstract class Kit
     // Starting in act two, the active starter gains its printed extra
     // effect. Borrowing a card does not grant the source character's relic.
     protected bool Late=>TurnNo>0 && P.RunState.CurrentActIndex>=1;
-    public bool IsInputTurn, Busy;
+    public bool IsInputTurn;
     public bool EnhancedStarter { get; internal set; }
     protected CardPlay? Playing {get;private set;}
     protected Creature? Target=>Playing?.Target;
@@ -98,9 +100,6 @@ internal abstract class Kit
     public virtual bool Can(string id,bool up)=>true;
     public abstract Task Play(string id,bool up);
     public virtual Task After()=>Task.CompletedTask;
-    public virtual string[] Buttons=>[];
-    public virtual Task Action(int i)=>Task.CompletedTask;
-    public virtual int Income(int amount)=>amount;
     public virtual int Price(string id,int amount)=>amount;
 
     protected async Task Hit(int damage,int times=1,Creature? target=null)
@@ -156,6 +155,10 @@ internal abstract class Kit
         if(n==0 || recipient.IsDead || (who==null && name is "weak" or "vulnerable" or "poison")) return;
         Task Apply<T>() where T:PowerModel => PowerCmd.Apply<T>(Ctx,recipient,n,Me,Playing?.Card);
         await (name switch {
+            "slippery"=>Apply<SlipperyPower>(), "triple"=>Apply<GigantificationPower>(),
+            "demonForm"=>Apply<DemonFormPower>(), "machineLearning"=>Apply<MachineLearningPower>(),
+            "nextBlock"=>Apply<BlockNextTurnPower>(), "nextEnergy"=>Apply<EnergyNextTurnPower>(),
+            "nextDraw"=>Apply<DrawCardsNextTurnPower>(),
             "str"=>Apply<StrengthPower>(), "dex"=>Apply<DexterityPower>(), "tempStr"=>Apply<FlexPotionPower>(),
             "tempDex"=>Apply<SpeedPotionPower>(), "thorns"=>Apply<ThornsPower>(), "weak"=>Apply<WeakPower>(),
             "vulnerable"=>Apply<VulnerablePower>(), "artifact"=>Apply<ArtifactPower>(), "regen"=>Apply<RegenPower>(),
@@ -169,18 +172,50 @@ internal abstract class Kit
         {
             var card=state.CreateCard(Info.Get(id),P);
             if(upgraded) CardCmd.Upgrade(card);
-            await CardPileCmd.AddGeneratedCardToCombat(card,PileType.Hand,P);
+            await AddGenerated(card);
         }
     }
     protected Task<int> Choose(string prompt,params string[] options)=>Hud.Choose(this,prompt,options);
-    protected async Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false)
+    protected Task AddGenerated(CardModel card)=>CardPileCmd.AddGeneratedCardToCombat(card,PileType.Hand,P);
+    protected async Task<CardModel?> PickGenerated(string prompt,params string[] ids)
     {
-        var a=cards.ToArray();
-        if(a.Length==0) return null;
-        var entries=a.Select((c,i)=>$"{i+1} · {c.Title}").ToList();
-        if(optional) entries.Add("跳过");
-        var index=await Choose(prompt,entries.ToArray());
-        return index>=0 && index<a.Length ? a[index] : null;
+        if(ids.Length==0 || Me.CombatState is not {} state || Me.IsDead || CombatManager.Instance.IsOverOrEnding)
+            return null;
+        // The native choose-a-card screen supplies its own heading.
+        var options=ids.Select(id=>state.CreateCard(Info.Get(id),P)).ToArray();
+        return await CardSelectCmd.FromChooseACardScreen(Ctx,options,P,canSkip:true);
+    }
+    static LocString SelectionPrompt(string prompt)
+    {
+        // One template per locale. Never put the current prompt or its counters in the table.
+        const string key="TEA_PARTY.PICK";
+        var table=LocManager.Instance.GetTable("card_selection");
+        if(!table.HasEntry(key)) table.MergeWith(new() {[key]="{TeaPrompt}"});
+        var text=table.GetLocString(key);
+        text.Add("TeaPrompt",prompt);
+        return text;
+    }
+    protected async Task<CardModel?> Pick(string prompt,IEnumerable<CardModel> cards,bool optional=false,bool revealOrder=false)
+    {
+        var choices=cards.ToArray();
+        if(choices.Length==0 || P.PlayerCombatState is not {} state || Me.IsDead || CombatManager.Instance.IsOverOrEnding)
+            return null;
+        // Only effects which explicitly inspect the top cards may show draw order.
+        bool hideOrder=!revealOrder && state.DrawPile.Cards.Contains(choices[0]);
+        var prefs=new CardSelectorPrefs(SelectionPrompt(optional?prompt+" · 可跳过":prompt),optional?0:1,1)
+        {
+            Cancelable=optional,
+            Comparison=hideOrder ? CompareDrawCards : null
+        };
+        var selected=choices.All(state.Hand.Cards.Contains)
+            ? await CardSelectCmd.FromHand(Ctx,P,prefs,choices.Contains,Playing?.Card!)
+            : await CardSelectCmd.FromSimpleGrid(Ctx,choices,P,prefs);
+        return selected.FirstOrDefault();
+    }
+    static int CompareDrawCards(CardModel x,CardModel y)
+    {
+        int order=x.Rarity.CompareTo(y.Rarity);
+        return order!=0 ? order : Comparer<CardModel>.Default.Compare(x,y);
     }
     protected Task Move(CardModel card,int index)
     {

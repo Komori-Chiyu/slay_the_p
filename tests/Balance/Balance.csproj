@@ -8,6 +8,8 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Cards/FormEffects.cs" Link="FormEffects.cs" />
+    <Compile Include="../Cards/TurnPowers.cs" Link="TurnPowers.cs" />
     <Compile Include="../../src/Nano.cs;../../src/Komori.cs;../../src/Rin.cs;../../src/Aine.cs;../../src/Oto.cs;../../src/Uru.cs;../../src/Shiori.cs" />
     <None Include="../../data/*.txt;../../data/heroes.json;../../TeaParty.json" Link="data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

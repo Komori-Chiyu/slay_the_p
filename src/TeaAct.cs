@@ -13,19 +13,19 @@ using MegaCrit.Sts2.Core.Runs;
 
 namespace Tea;
 
-// A single player's decision is persisted by the regular run save. Add the act
-// after GenerateRooms so the two A10 bosses stay in act 3, in their original order.
+// Append only after the Architect's invitation. Keep the initial room sets
+// intact, including the two original bosses in act 3 on ascension 10.
 internal static class TeaRoute
 {
     public static bool Available(Player p) =>
         p.Character is TeaHero && p.RunState is RunState s && s.GameMode==GameMode.Standard &&
-        s.Players.Count==1 && s.CurrentActIndex<3 && (s.Acts.Count==3 || Joined(p));
+        s.Players.Count==1 && s.CurrentActIndex<3 && s.Acts.Count==3 && !Joined(p);
     public static bool Joined(Player p) =>
         p.RunState.Acts.Any() && (p.RunState.Acts[^1] is TeaAct ||
             (p.RunState.Acts[^1].SecondBossEncounter??p.RunState.Acts[^1].BossEncounter) is TeaFinale);
     public static void Join(Player p)
     {
-        if(!Available(p)||Joined(p)) return;
+        if(!Available(p)) return;
         var state=(RunState)p.RunState;
         var act=ModelDb.Act<TeaAct>().ToMutable();
         act.SetRooms(new RoomSet {
@@ -43,7 +43,10 @@ internal static class TeaRoute
 public sealed class TeaAct : CustomActModel, ILocalizationProvider
 {
     public TeaAct():base(4,false) {}
-    public List<(string,string)> Localization=>new ActLoc("云上茶会");
+    public List<(string,string)> Localization=>new ActLoc("云上茶会",
+        ("end.title","结束旅程"),
+        ("invite.title","参加茶会"),
+        ("invite.description","进入第四幕，挑战太阳神帕里。"));
     public override IEnumerable<AncientEventModel> AllAncients=>[];
     public override IEnumerable<EventModel> AllEvents=>[];
     public override IEnumerable<EncounterModel> GenerateAllEncounters()=>

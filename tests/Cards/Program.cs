@@ -28,7 +28,8 @@ static class Program
         var code = File.ReadAllText(FilePath(hero+".cs"));
         var cases = Regex.Matches(code, @"\bcase\s+""([A-Z]\d\d)""\s*:")
             .Select(m => m.Groups[1].Value).ToArray();
-        if (Rows.Count != (hero=="Komori" ? 93 : 91) || cases.Length != Rows.Count ||
+        int tokens=hero switch { "Komori"=>4, "Nano" or "Aine"=>1, _=>0 };
+        if (Rows.Count != 91+tokens || cases.Length != Rows.Count ||
             !Rows.Keys.ToHashSet().SetEquals(cases))
             throw new InvalidDataException($"{hero} 数据 {Rows.Count} 行，代码 {cases.Length} 项，" +
                 $"缺实现 [{string.Join(",",Rows.Keys.Except(cases))}]，缺牌面 [{string.Join(",",cases.Except(Rows.Keys))}]");
@@ -62,7 +63,7 @@ static class Program
         k.hand.AddRange([k.Card("B01"), k.Card("B02")]);
         k.discard.AddRange([k.Card("B01"), k.Card("C03"), k.Card("B02")]);
         for(int i=0; i<6; i++) k.deck.AddRange([k.Card("B01"), k.Card("B02"), k.Card("C07")]);
-        await k.Use(id,up,scenario);
+        await k.Use(id,up,scenario==2 ? k.hand.Count : scenario);
         await k.End();
         await k.Begin();
         await k.Win();
@@ -89,8 +90,77 @@ static class Program
             await Regression(make());
             await Growth(make());
             await Tuning(make());
+            await TurnEffects(make());
         }
         Console.WriteLine($"通过 {total} 次单卡冒烟测试和 {checks} 项专项断言。");
+    }
+
+    static async Task TurnEffects(Kit k)
+    {
+        if (k is OtoKit) k.Gold=160;
+        await k.Start();
+        await k.Begin();
+        async Task Next()
+        {
+            await k.End();
+            k.Me.Block=0;
+            await k.Begin();
+        }
+        switch (k)
+        {
+            case NanoKit:
+                await k.Use("U26"); await k.Use("U26",true);
+                await k.Use("R20"); await k.Use("C14"); await k.Use("C14");
+                Check(k.Block==28 && k.Me.Draws==2 && k.Energy==3,
+                    "长休止立即挡 12 和 16，两次松手只抽出各自的 1 张");
+                await Next();
+                Check(k.Block==16 && k.Me.Draws==3 && k.Energy==4,
+                    "两次长休止延迟格挡相加，两只蝠离场只奖励一次抽牌和能量");
+                await Next();
+                Check(k.Block==0 && k.Me.Draws==3 && k.Energy==3,"单次延迟奖励结算后清除");
+                break;
+            case KomoriKit:
+                await k.Use("R25"); await k.Use("R25",true);
+                Check(!k.Me.Powers.ContainsKey("str"),"宅家训练打出时不立即加力量");
+                await Next(); await k.Use("B03");
+                Check(k.Me.Powers["str"]==2 && k.Damage==12,
+                    "两张宅家训练在下回合加 2 力量，小森先加力量再乘 1.5");
+                await Next(); await k.Use("B01");
+                Check(k.Me.Powers["str"]==4 && k.Damage==27,"宅家训练持续叠加力量");
+                break;
+            case AineKit:
+                k.hand.Add(k.Card("B01"));
+                await k.Use("R25"); await k.Use("R25",true,at:1);
+                k.Choices.Enqueue(1); await k.Use("U23");
+                await k.Use("R14",true);
+                Check(k.Me.Draws==0 && k.Energy==3,"超大份与下厨预告不提前发放奖励");
+                k.deck.AddRange([k.Card("B01"),k.Card("B02"),k.Card("C01"),k.Card("C02")]);
+                await Next();
+                Check(k.Block==13 && k.Me.Draws==2 && k.hand.Count==3 && k.Energy==4,
+                    "超大份叠加抽 2，温差后的备用冷柜加 13 格挡，下厨预告加 1 能量");
+                await Next();
+                Check(k.Block==0 && k.Me.Draws==4 && k.hand.Count==5 && k.Energy==3,
+                    "超大份持续抽牌，备用冷柜与下厨预告只结算一次");
+                break;
+            case OtoKit:
+                await k.Use("R25",true);
+                await k.Use("U17");
+                await Next();
+                Check(k.Me.Draws==2 && k.Energy==3,"不加购预售券，守财奴下回合抽 2");
+                k.Choices.Enqueue(1);
+                await k.Use("U17");
+                await Next();
+                Check(k.Gold==156 && k.Me.Draws==2 && k.Energy==4,"加购预售券，下回合多 1 能量且不触发守财奴");
+                break;
+            case ShioriKit:
+                await k.Use("R22"); await k.Use("R12");
+                await Next();
+                Check(k.Energy==4,"月月庆生在满困意的下回合多给 1 能量");
+                k.Choices.Enqueue(1); await k.Use("B04");
+                await Next();
+                Check(k.Energy==3,"清空困意后月月庆生不重复发放能量");
+                break;
+        }
     }
 
     // These are isolated checks on the printed numbers. The engine tests
@@ -114,9 +184,19 @@ static class Program
                 await k.End();await k.Begin();
                 Check(k.Status.Contains("后蝠 2 /"),"第一幕自动补一只 2 血蝠");
                 break;
-            case KomoriKit:
+            case KomoriKit komori:
                 await k.Use("C01");await k.Use("B04");await k.Use("R01");
-                Check(k.Damage==30 && k.Block==8 && k.Buttons.Length>0,"两次牌面切换不消耗免费切换");
+                Check(k.Damage==30 && k.Block==9 && komori.Switches==2,
+                    "小森登场打 12，回古守挡 9，两次切换后再次出道打 18");
+                await k.Use("B02");
+                Check(k.Block==17 && komori.TempDex==3,"切回古守的 3 临时敏捷持续到回合结束");
+                await k.Begin();await k.Use("B02");
+                Check(k.Block==22 && komori.TempDex==0,"下回合临时敏捷清零，普通防御挡 5");
+                await k.Use("C07");await k.Use("U06");
+                Check(k.Damage==43 && komori.Switches==3,"磨牙先切小森，5×1.5 向下取整，重复切入不计数");
+                await k.Use("U15");
+                Check(k.Status.StartsWith("古守") && k.Block==32 && komori.TempDex==3,
+                    "换下外套先切回古守再获得 10 格挡");
                 break;
             case RinKit:
                 k.Me.CurrentHp=79;
@@ -190,13 +270,37 @@ static class Program
         switch(k)
         {
             case NanoKit nano:
+                Check(k.hand.Single().Id=="T01","每回合抽牌后生成交换位置");
+                await k.Use("B03"); await k.PlayAt(0);
+                Check(k.Status.Contains("前蝠 3 · 后蝠 6") && k.hand.Count==0 && !k.discard.Any(c=>c.Id=="T01"),
+                    "交换位置调换两只蝠并消耗自身");
                 Check(nano.Preview(5,DamagePreviewTiming.None)==2,"前蝠最多拦 3 点");
                 await nano.Absorb();
-                Check(nano.Preview(4,DamagePreviewTiming.None)==1,"后蝠补位拦下一击");
+                Check(nano.Preview(7,DamagePreviewTiming.None)==1 && !k.Can("T01",false),
+                    "后蝠补位，单蝠时不能换位");
                 break;
-            case KomoriKit:
-                await k.Use("B02"); await k.Action(0); await k.Use("B01");
-                Check(k.Block==7 && k.Damage==10 && k.Income(10)==15,"古守防御、小森攻击与承伤");
+            case KomoriKit komori:
+                Check(k.hand.Single().Id=="T03" && k.hand[0].EnergyCost.Value==1,
+                    "开局获得一张 1 费翻面");
+                await k.Use("B02"); await k.PlayAt(0); await k.Use("B01");
+                Check(k.Block==5 && k.Damage==9 && komori.Unblocked(10)==10 && k.Status.StartsWith("小森"),
+                    "古守初始防御挡 5，小森攻击乘 1.5，承伤保持原值");
+                await k.Use("U07"); await k.Use("C11");
+                Check(k.Damage==9+7*2+13*2,"小森的每段和每个群攻目标分别结算倍率");
+                await k.Use("C04"); await k.Use("B03"); await k.Use("B04"); await k.Use("U06");
+                Check(k.Damage==76 && komori.Switches==5 && k.hand.Single(c=>c.Id=="T04").Exhaust &&
+                    k.Status.StartsWith("小森 · 变身 0/5"),"满五次切换只生成企鹅登场，等待玩家主动打出");
+                await k.PlayAt(k.hand.FindIndex(c=>c.Id=="T04"));
+                Check(k.Status.StartsWith("企鹅") && !k.Can("T03",false) && !k.Can("T04",false)
+                    && komori.Slippery==3 && komori.Triple==1,"企鹅锁定本回合形态，获得三层滑溜和一次超巨化");
+                Check(komori.Unblocked(0)==0 && komori.Slippery==3 &&
+                    komori.Unblocked(8)==1 && komori.Unblocked(1)==1 && komori.Unblocked(12)==1 &&
+                    komori.Unblocked(7)==7,"滑溜只消耗在实际穿透格挡的前三段");
+                await k.PlayAt(k.hand.FindIndex(c=>c.Id=="T02")); await k.Use("T02");
+                Check(k.Me.Draws==1 && komori.Triple==1,"企鹅的首张肉肉掩护抽牌，技能保留超巨化");
+                await k.Use("U03"); await k.Use("B03");
+                Check(k.Damage==76+11*2*3+6 && komori.Triple==0 && k.Status.StartsWith("企鹅"),
+                    "超巨化覆盖整次多段攻击，下一张恢复原伤害，企鹅期间不切小森");
                 break;
             case RinKit:
                 await k.Use("B03"); await k.Use("C01");
@@ -208,6 +312,13 @@ static class Program
                 k.hand.Add(k.Card("B01"));
                 await k.Use("B04"); await k.Use("B04",at:1);
                 Check(k.Damage==21 && k.Block==7,"冷端格挡与热端追击");
+                k.EnhancedStarter=true;
+                await k.Begin();
+                k.hand.Add(k.Card("B02"));
+                k.Choices=new([0,1]);
+                await k.PlayAt(1);
+                Check(k.hand.Select(c=>c.Id).SequenceEqual(["B02","B01"]) && !k.discard.Any(c=>c.Id=="T01"),
+                    "升级料理台生成转盘，可把最左牌移到最右并消耗自身");
                 break;
             case UruKit:
                 await k.Use("B03"); await k.End();
@@ -239,14 +350,28 @@ static class Program
                 await k.End();await k.Begin();
                 Check(k.Status.Contains("后蝠 4 /"),"第二幕起自动补回一只 4 血蝠");
                 break;
-            case KomoriKit:
-                await k.Action(0); await k.Use("B04");
-                Check(k.Energy==4 && k.Me.Draws==1,"第二次切换获得能量和抽牌");
-                await k.Use("R09"); await k.Action(1); await k.Use("B01");
-                Check(k.Me.Powers["str"]==2 && k.Block==12 && k.Status.StartsWith("企鹅"),
-                    "变身获得力量，企鹅攻击触发格挡");
+            case KomoriKit komori:
+                await k.PlayAt(0); await k.Use("B04");
+                Check(k.Energy==3 && k.Me.Draws==0,"第二幕不再自动为第二次切换赠送能量和抽牌");
+                await k.Use("R09"); await k.PlayAt(0); await k.Use("C06");
+                Check(k.Damage==72 && komori.Triple==0 && komori.Entries==1,
+                    "企鹅扇动翅膀先加 5 再三倍，两个目标各受 36 伤害");
                 await k.Begin();
-                Check(k.Status.StartsWith("古守") && k.Income(10)==10,"变身只持续一回合");
+                Check(k.Status.StartsWith("古守") && komori.TempDex==3 && komori.Switches==2 &&
+                    komori.Slippery==3 && k.hand.All(c=>c.Id!="T03"),
+                    "下回合恢复古守，获得临时敏捷，保留滑溜且不重复发翻面");
+                var upgraded=new KomoriKit { EnhancedStarter=true };
+                await upgraded.Start();await upgraded.Begin();
+                Check(upgraded.hand.Single().Up && upgraded.hand[0].EnergyCost.Value==0,
+                    "升级名牌提供零费翻面");
+                var original=upgraded.hand[0];
+                upgraded.Choices=new([0,2]);
+                await upgraded.Use("C15");
+                Check(upgraded.hand.Single()==original,"指挥肉肉跳过第二次选牌时保留原牌");
+                upgraded.Choices=new([0,0]);
+                await upgraded.Use("C15");
+                Check(upgraded.hand.Single().Id=="T01" && !upgraded.discard.Contains(original),
+                    "指挥肉肉移除原牌并生成选中的肉肉进攻");
                 break;
             case RinKit:
                 await k.Use("C15"); await k.Use("C12");

@@ -149,7 +149,19 @@ internal sealed partial class Campaign : ICardSelector
                 }
                 if(bosses[act-1]!=run.Act.BossEncounter.Id || second!=run.Acts[2].SecondBossEncounter?.Id)
                     throw new Exception("original boss changed");
+                bool visitArchitect=act==3;
                 await RM.EnterNextAct();
+                if(visitArchitect)
+                {
+                    if(run.CurrentRoom is not EventRoom {CanonicalEvent:MegaCrit.Sts2.Core.Models.Events.TheArchitect} ending ||
+                        run.Acts.Count!=3)throw new Exception("expected the Architect before act four");
+                    var options=ending.LocalMutableEvent.CurrentOptions;
+                    int choice=Enumerable.Range(0,options.Count).Single(i=>options[i].TextKey==ModelDb.Act<TeaAct>().Id.Entry+".invite");
+                    Log("architect "+options[choice].TextKey);
+                    RM.EventSynchronizer.ChooseLocalOption(choice);
+                    await RM.EventSynchronizer.AwaitPendingOptionTasks();
+                    await Wait(()=>run.Act is TeaAct && run.CurrentRoom is MapRoom,"architect invitation");
+                }
                 entering=hp;
             }
             else
@@ -213,8 +225,7 @@ internal sealed partial class Campaign : ICardSelector
                 await Shop();
                 break;
             case CombatRoom combat:
-                if(run.Acts.Count==3)Probe.Accept(p);
-                if(run.Acts.Count!=4) throw new Exception("join");
+                if(run.Acts.Count!=(act==4 ? 4 : 3)) throw new Exception("unexpected act count");
                 await Fight(combat,entering);
                 if(self.IsDead)break;
                 if(combat.Encounter.ShouldGiveRewards)
