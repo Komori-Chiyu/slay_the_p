@@ -58,8 +58,6 @@ abstract partial class Kit
     Scenario scenario = null!;
     DecisionPath path = null!;
     Events events;
-    bool firstGuard;
-    int coldRewards;
     uint rng;
 
     void Shuffle()
@@ -114,7 +112,6 @@ abstract partial class Kit
     {
         Me.Block = 0;
         Energy = 3;
-        coldRewards = 0;
         if (this is KomoriKit k) k.ExpireDex();
         await BeginTurnPowers();
         await Turn();
@@ -125,15 +122,23 @@ abstract partial class Kit
             int i = NextMove();
             if (i < 0) break;
             Index = i;
-            firstGuard = true;
             HandSize = hand.Count;
             Current = hand[i];
             Target = Current.Target == "enemy" ? Foe : null;
             Playing = ManualPlay;
             Energy -= Price(Id, Current.Cost);
             hand.RemoveAt(i);
+            if (this is ShioriKit shiori && Id == "B04" && shiori.CanTriggerPayment(Id,false)) events.Secondary++;
             await Play(Id, false);
             await After();
+            // Starter-only fixtures have no oven gloves. Use the same
+            // keyword and pre-play slot checks as the live card resolution.
+            if (this is AineKit)
+            {
+                var (cold, hot) = AineKit.Edges(Id, Index, HandSize);
+                if (cold) events.Primary++;
+                if (hot) events.Secondary++;
+            }
             if (!Current.Exhaust) discard.Add(Current);
             Target = null;
             Playing = null;

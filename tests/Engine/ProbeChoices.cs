@@ -37,6 +37,7 @@ internal sealed partial class Campaign
         {
             yield return AccessTools.Method(KitType,"Pick");
             yield return AccessTools.Method(KitType,"PickGenerated");
+            yield return AccessTools.Method(typeof(TeaHero).Assembly.GetType("Tea.NanoKit"),"PickBat");
         }
         [HarmonyPrefix]
         static void Capture(string __0,out string? __state)

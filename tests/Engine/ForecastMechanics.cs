@@ -11,6 +11,8 @@ namespace TeaForecast;
 internal sealed partial class NanoKit
 {
     void RewardFreeSwap(){}
+    Task<int> PickBat(string prompt,string frontText,string? rearText,bool optional=false) =>
+        Choose(prompt,[frontText,..(rearText==null ? Array.Empty<string>() : new[]{rearText}),..(optional ? new[]{"保留"} : Array.Empty<string>())]);
     internal override void ReadLists(object kit)
     {
         if(Field(kit,"previous") is object x && Enum.TryParse<CardType>(x.ToString(),out var type)) previous=type;
@@ -35,7 +37,7 @@ internal sealed partial class RinKit
 }
 internal sealed partial class AineKit
 {
-    Task<(bool,bool,bool)> GloveChoice()=>Task.FromResult((false,false,true));
+    Task<int> PickEdge(CardModel card)=>Choose("移到哪一端？","移到最左","移到最右");
     internal override void ReadLists(object kit)
     {
         var f=(IEnumerable<GCard>)Field(kit,"frozen")!;

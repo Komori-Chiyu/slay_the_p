@@ -63,21 +63,10 @@ internal sealed partial class RinKit
 
 internal sealed partial class AineKit
 {
-    bool gloveOffered;
-
     internal async Task IceSoda()
     {
-        coldRewards = hotRewards = 0;
-        if (Hand.Length >= 2 && await Choose("反转手牌？", "保持顺序", "反转") == 1)
-            await Flip();
-    }
-
-    Task<(bool, bool, bool)> GloveChoice()
-    {
-        if (gloveOffered || P.GetRelic<OvenGloves>() is not { } gloves) return Task.FromResult((false, false, true));
-        gloveOffered = true;
-        gloves.Flash();
-        return Task.FromResult((!Attack, Attack, false));
+        if (Hand.Length >= 2 && await PickFlip() == 1) await Flip();
+        await Add("B03", 1, true);
     }
 }
 
@@ -106,6 +95,7 @@ internal sealed partial class UruKit
     {
         if (medalUsed || P.GetRelic<StarBearMedal>() is not { } medal) return Task.CompletedTask;
         medalUsed = true;
+        lastingSignal++;
         medal.Flash();
         return Draw(2);
     }

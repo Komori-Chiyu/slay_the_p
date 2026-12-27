@@ -1,7 +1,6 @@
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Context;
-using MegaCrit.Sts2.Core.Combat;
 
 namespace Tea;
 
@@ -10,11 +9,17 @@ internal static class Hud
 {
     static Kit? owner;
     static CanvasLayer? layer;
-    static Label? line;
-    static HBoxContainer? bar;
-    static Label? boss;
-    static Paryi? Opponent(Kit k)=>k.Me.CombatState?.Enemies.Select(e=>e.Monster).OfType<Paryi>().FirstOrDefault();
+    static readonly TeaCounterBar counters = new();
+    internal static void RefreshCounters()
+    {
+        if (owner!=null && Valid(layer)) counters.Refresh(owner);
+    }
+    static void RefreshGold()
+    {
+        if (owner is OtoKit oto && Valid(layer)) counters.Refresh(oto);
+    }
     static bool Valid(Node? n)=>n!=null && GodotObject.IsInstanceValid(n) && n.IsInsideTree() && !n.IsQueuedForDeletion();
+    internal static bool Owns(Kit k)=>k==owner && Valid(layer);
     static void Paint(Control c,string bg,string border)
     {
         var box=new StyleBoxFlat{BgColor=new(bg),BorderColor=new(border)};
@@ -42,38 +47,28 @@ internal static class Hud
         var canvas=new CanvasLayer{Name="TeaCombat",Layer=2};
         room.AddChild(canvas);
         layer=canvas; owner=k;
-        var panel=new PanelContainer{Position=new Vector2(24,170),MouseFilter=Control.MouseFilterEnum.Ignore};
-        Paint(panel,"16202de8",k.Info.Color);
-        canvas.AddChild(panel);
-        bar=new HBoxContainer();bar.AddThemeConstantOverride("separation",12);panel.AddChild(bar);
-        bar.AddChild(Text(k.Info.Name,new Color(k.Info.Color).Lightened(.32f)));
-        line=Text("",new("fff8e3"));bar.AddChild(line);
-        if(Opponent(k)!=null)
-        {
-            boss=Text("",new Color("ffe2be"));
-            var hint=new PanelContainer {Position=new Vector2(24,232)};
-            Paint(hint,"2c1837df","deaf68");hint.AddChild(boss);canvas.AddChild(hint);
-        }
+        if (k is OtoKit) k.P.GoldChanged += RefreshGold;
         Refresh(k);
     }
     internal static void Close(Kit? k)
     {
         if(owner!=k) return;
+        if (k is OtoKit) k.P.GoldChanged -= RefreshGold;
+        counters.Clear();
         SupportArt.Clear();
         if(Valid(layer)) layer!.QueueFree();
-        layer=null;owner=null;bar=null;line=null;boss=null;
+        layer=null;owner=null;
     }
     internal static void RefreshEdges()
     {
-        if(owner is AineKit a && Valid(bar))SupportArt.Edges(a);
+        if(owner is AineKit a && Valid(layer))SupportArt.Edges(a);
     }
     internal static void Refresh(Kit k)
     {
-        if(k!=owner || !Valid(bar)) return;
+        if(!Owns(k)) return;
         BattleArt.Refresh(k);
         SupportArt.Update(k);
-        line!.Text=k.Status;
-        if(Valid(boss)) boss!.Text=Opponent(k) is { } foe ? foe.Heading+" · "+foe.Hint : "茶会散场";
+        counters.Refresh(k);
     }
     internal static async Task<int> Choose(Kit k,string title,string[] options)
     {

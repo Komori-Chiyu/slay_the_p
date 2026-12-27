@@ -93,7 +93,6 @@ abstract partial class Kit
     protected Task Fixed(int damage, Creature? target = null)
     {
         if (!Foe.IsAlive) return Task.CompletedTask;
-        if (this is AineKit) events.Secondary++;
         if (this is UruKit)
         {
             events.Primary++;
@@ -104,17 +103,10 @@ abstract partial class Kit
         return Task.CompletedTask;
     }
 
+    protected Task FixedBlock(int n) { Me.Block += n; return Task.CompletedTask; }
     protected Task Guard(int n, Creature? who = null)
     {
         if (who != null && who != Me) throw new NotSupportedException();
-        // With five drawn and at most four starter plays there is no singleton.
-        // Left rewards resolve before printed block, even on skills.
-        if (Playing != null && this is AineKit && Index == 0 && firstGuard && coldRewards < 2)
-        {
-            coldRewards++;
-            events.Primary++;
-        }
-        firstGuard = false;
         if (n > 0 && Playing != null && this is KomoriKit k) n += k.TempDex;
         Me.Block += n;
         return Task.CompletedTask;
@@ -153,11 +145,7 @@ abstract partial class Kit
     protected Task<int> Choose(string prompt, params string[] options)
     {
         int result = path.Next(options.Length);
-        if (result > 0)
-        {
-            if (this is OtoKit) events.Primary++;
-            if (this is ShioriKit && Id == "B04") events.Secondary++;
-        }
+        if (result > 0 && this is OtoKit) events.Primary++;
         return Task.FromResult(result);
     }
 

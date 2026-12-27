@@ -20,7 +20,6 @@ internal sealed partial class Campaign
         if(title.StartsWith("牵丝"))return options.Length>1 && (options[1].Contains("召回") || plan=="养蝠")?1:0;
         if(title.StartsWith("只剩") || title.StartsWith("移到哪"))return plan=="冷藏"?0:1;
         if(title.StartsWith("加购"))return plan=="花钱"||p.Gold>180?1:0;
-        if(title.Contains("层困意"))return plan=="持续"?0:1;
         if(title.Contains("MKK")||title.Contains("宠物罐头"))return plan=="蓄力"?2:0;
         if(title.Contains("肉肉")&&title.Contains("选择一张"))return options.Length>1?0:options.Length-1;
         if(title.Contains("换位"))return 0;

@@ -18,7 +18,8 @@ internal sealed class TeaPreview
     {
         damageProps=card.Target==TargetType.AllEnemies ? ValueProp.Move | ValueProp.IsAoe : ValueProp.Move;
         Dictionary<string,(bool Damage,int Segment,int Value)> basic=[],upgraded=[];
-        string normal=Format(card.Text,basic), final=Format(card.Final,upgraded);
+        string normal=TeaCardText.Format(Format(card.Text,basic));
+        string final=TeaCardText.Format(Format(card.Final,upgraded));
         Description=normal==final ? normal : "{IfUpgraded:show:"+final+"|"+normal+"}";
         slots=upgraded.Select(pair=>new Slot(pair.Key,pair.Value.Damage,pair.Value.Segment,
             basic.GetValueOrDefault(pair.Key).Value,pair.Value.Value)).ToArray();
@@ -35,8 +36,6 @@ internal sealed class TeaPreview
                 if(damage)
                 {
                     if(card.Type!=CardType.Attack) return m.Value;
-                    // Rin C02 folds its conditional bonus into a single hit.
-                    if(hits>0 && card is { Hero.Key:"Rin", Id:"C02" }) return m.Value;
                 }
                 else
                 {
@@ -121,18 +120,18 @@ internal sealed class TeaPreview
         }
     }
 
-    // Optional choices (spending gold, clearing sleep, sacrificing a bat) remain
+    // Optional choices (spending gold, sacrificing a bat) remain
     // conditional in the card text. Merely aiming a card must never make a choice.
     private static int DamageBonus(TeaCard card,Creature? target,int amount)
     {
         var kit=Kit.For(card.Owner,card.D.Hero);
         if(kit is RinKit rin) return rin.PreviewStrike(card);
+        if(kit is AineKit aine) return aine.PreviewStrike(card);
         if(card.PreviewSegment!=1) return 0;
         string id=card.D.Id;
         return kit switch {
             KomoriKit k=>k.PreviewStrike(card),
             NanoKit k=>k.PreviewStrike(id,card.IsUpgraded),
-            AineKit k=>k.PreviewStrike(card),
             OtoKit k=>k.PreviewStrike(id,amount),
             UruKit k=>k.PreviewStrike(id,card.IsUpgraded),
             ShioriKit k=>k.PreviewStrike(id,card.IsUpgraded,target),
@@ -234,10 +233,11 @@ internal sealed partial class ShioriKit
 {
     internal int PreviewStrike(string id,bool up,Creature? target)=>id switch {
         "C01" when Asleep(target)=>14, "C03"=>sleepy, "U02"=>lastSpent,
-        "U03" when Asleep(target)=>8+sleepy, "R08"=>Math.Min(6,totalSpent)*(up?8:6), _=>0
+        "U03" when Asleep(target)=>8+sleepy, "R08"=>Math.Min(6,totalSpent)*(up?8:6),
+        _=>CanDamageSpend ? DamagePerStack(id)*sleepy : 0
     };
     internal int PreviewGuard(string id)=>id switch {
-        "C17"=>sleepy/2, "R15"=>sleepy, "M01"=>sleepy/3, _=>0
+        "C17"=>sleepy/2, "U22" when CanSpend=>2*sleepy, "R15"=>sleepy, "M01"=>sleepy/3, _=>0
     };
 }
 
@@ -246,10 +246,11 @@ internal sealed partial class AineKit
     internal int PreviewStrike(TeaCard card)
     {
         var hand=Hand;
-        bool hot=hand.Length>1 && hand[^1]==card;
-        bool cold=hand.Length>1 && hand[0]==card;
-        bool both=contrast || (hot && coldPlays>0) || (cold && hotPlays>0);
-        return (hot ? nextAttack : 0)+(card.D.Id switch {
+        var (cold,hot)=Edges(card.D.Id,Array.IndexOf(hand,card),hand.Length);
+        int bonus=hot ? nextAttack : 0;
+        if(card.PreviewSegment!=1) return bonus;
+        bool both=contrast || (cold || coldPlays>0) && (hot || hotPlays>0);
+        return bonus+(card.D.Id switch {
             "C02" when hot=>11, "C04" when frozen.Count>0=>4, "C06" when both=>4,
             "U02"=>Math.Min(frozen.Count,3)*3, "U07"=>(kept.Contains(card)?7:0)+(hot?3:0),
             "R01"=>Math.Min(frozen.Count,3)*5, "R02"=>Math.Min(hotPlays,3)*6, _=>0
@@ -258,10 +259,10 @@ internal sealed partial class AineKit
     internal int PreviewGuard(TeaCard card)
     {
         var hand=Hand;
-        bool hot=hand.Length>1 && hand[^1]==card;
+        bool hot=Edges(card.D.Id,Array.IndexOf(hand,card),hand.Length).hot;
         return card.D.Id switch {
             "C17" when hot=>5, "U15"=>4*Math.Min(3,kept.Length),
-            "U17"=>Math.Min(hotPlays+(hot?1:0),3)*4, _=>0
+            "U17"=>Math.Min(hotPlays,3)*4, _=>0
         };
     }
 }
@@ -277,14 +278,13 @@ internal sealed partial class RinKit
         if(!Low && low && !crossedDown) bonus+=countdown;
         if(card.PreviewSegment>1 && card.D.Id is "C12" or "U06")
         {
-            if(heals==0 && Late) bonus+=2;
             if(low && (health+(card.D.Id=="C12"?3:5))*2>MaxHP)
             {
                 low=false;
                 if(!crossedUp) bonus+=angel;
             }
         }
-        return bonus+(low && Late?5:0)+(card.D.Id switch {
+        return bonus+(card.D.Id switch {
             "C02" when low=>12, "R01"=>Math.Min(24,((MaxHP-HP)/4)*2),
             "R03"=>Math.Min(32,2*totalHealed), "R07" when low=>18, _=>0
         });

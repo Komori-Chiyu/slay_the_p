@@ -76,6 +76,9 @@ internal sealed partial class Campaign
             if(upgrade)CardCmd.Upgrade(c);
             if(state.Hand.Cards.Count>=10)throw new Exception("fixture hand full");
             await CardPileCmd.AddGeneratedCardToCombat(c,PileType.Hand,p);
+            var colors=(c.ShouldGlowGold,c.ShouldGlowRed);
+            if(colors==(true,true) || colors!=(c.ShouldGlowGold,c.ShouldGlowRed))
+                throw new Exception("unstable or conflicting hand cues "+c.Id);
             var aim=c.TargetType==TargetType.AnyEnemy?combat.HittableEnemies.ElementAt(target):null;
             if(!c.CanPlay(out var reason,out var preventer) || !c.TryManualPlay(aim))
                 throw new Exception("refused "+model.Id+" "+reason+" "+preventer);

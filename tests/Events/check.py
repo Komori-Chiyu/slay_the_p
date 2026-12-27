@@ -34,6 +34,8 @@ def report(version, dll, lines, output):
     rows.extend([
         '', '七次离开均确认牌组、遗物、当前生命、生命上限和金币不变。'
         '金币为零时，预售和薯片的付费选项锁定。仅剩 7 血时不能撬开宠物箱。', '',
+        '另用七位角色逐一进入七场事件，核对开场和离开时的叙述视角。'
+        '「走失的 MKK」还核对每位角色让它带路、撬开箱子后的专属文本。', '',
         '## 测试条件', '',
         '每个选项都在独立对局中调用游戏事件的选择逻辑。指定菜羽，99 金，生命低于上限 22 点，另发一张普通攻击牌。'
         '延迟生效的遗物会经过序列化检查。需要跨战斗时，用测试命令进入房间并在观察后结束战斗。'
@@ -84,8 +86,10 @@ def main():
         ok, status = run.run_case(args, home, ('examples', 'Nano'))
         output = (args.logs / 'examples-Nano.stdout.log').read_text(errors='replace')
         lines = [s for s in output.splitlines() if s.startswith('TEAVISIT ')]
+        stories = {s.split()[1] for s in output.splitlines() if s.startswith('TEASTORY ')}
         print(*lines, status, sep='\n')
-        if not ok or 'TEATEST PASS visits 21' not in status or len(lines) != 21:
+        if (not ok or 'TEATEST PASS visits 21' not in status or len(lines) != 21
+                or stories != {h.upper() for h in run.HEROES}):
             return 1
         report(version, data, lines, args.logs / '事件检查.md')
         return 0

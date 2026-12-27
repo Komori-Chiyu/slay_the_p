@@ -14,10 +14,12 @@ internal sealed partial class KomoriKit : Kit
     private int coach, premiere;
 
     private bool Penguin => form == Form.Penguin;
+    internal bool RourouReady => minions > 0 || Hand.Any(c => Key(c) is "T01" or "T02");
+    partial void RourouActs(bool attack);
     private string FormName => form switch { Form.Mori => "小森", Form.Penguin => "企鹅", _ => "古守" };
 
     public override string Status =>
-        $"{FormName} · 变身 {points}/5 · 本回合切换 {swaps} · 肉肉 {minions}（本场 {totalMinions}）";
+        $"{FormName} · cup值 {points}/5 · 本回合变身 {swaps} · 肉肉 {minions}（本场 {totalMinions}）";
 
     public override bool Can(string id, bool up) => !Penguin || id is not ("T03" or "T04");
 
@@ -135,7 +137,7 @@ internal sealed partial class KomoriKit : Kit
             if (cards.Length == 0) break;
             var card = await Pick($"选择一张手牌变成肉肉（{i + 1}/{n}）", cards, true);
             if (card == null) break;
-            var order = await PickGenerated("指挥肉肉", "T01", "T02");
+            var order = await PickGenerated("储肉", "T01", "T02");
             if (order == null) break;
             await Remove(card);
             await AddGenerated(order);
@@ -287,8 +289,8 @@ internal sealed partial class KomoriKit : Kit
                 break;
             case "T03": await Toggle(); break;
             case "T04": await EnterPenguin(up); break;
-            case "T01": await Hit(V(4, 6) + rallies); break;
-            case "T02": await Guard(V(4, 6) + rallies); break;
+            case "T01": RourouActs(true); await Hit(V(4, 6) + rallies); break;
+            case "T02": RourouActs(false); await Guard(V(4, 6) + rallies); break;
         }
     }
 }

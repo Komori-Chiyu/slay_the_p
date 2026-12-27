@@ -37,7 +37,7 @@ public abstract class RefinedTeaRelic(HeroData hero, string extra) : TeaRelic
     public override bool IsAllowedInShops => false;
     public override bool IsAllowedAtNeow(Player player) => false;
     public override List<(string,string)> Localization => new RelicLoc(Info.Relic + "＋",
-        Info.Description.Replace("每战储存 6 治疗", "每战储存 9 治疗")
+        Info.Description.Replace("初始红酒为 6", "初始红酒为 9")
             .Replace("1 费、保留的《翻面》", "0 费、保留的《翻面＋》")
             .Replace("开战有 3 个宠物位", "开战有 4 个宠物位") + extra, "P塔高手 · " + Info.Name);
 }
@@ -50,7 +50,7 @@ public sealed class RefinedKomori() : RefinedTeaRelic(HeroCatalog.Komori,
     "");
 [Pool(typeof(RinRelics))]
 public sealed class RefinedRin() : RefinedTeaRelic(HeroCatalog.Rin,
-    "满足连击条件时，若治疗会使生命超过半血，自动推迟至回合结束。");
+    "");
 [Pool(typeof(AineRelics))]
 public sealed class RefinedAine() : RefinedTeaRelic(HeroCatalog.Aine,
     "每回合抽牌后获得一张 0 费的《转盘》。");

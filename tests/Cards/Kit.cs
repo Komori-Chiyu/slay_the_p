@@ -49,10 +49,18 @@ static class CreatureCmd
 }
 
 // No optional relics, potions or shop effects are equipped in these fixtures.
-internal sealed partial class NanoKit { void RewardFreeSwap() { } }
+internal sealed partial class NanoKit
+{
+    void RewardFreeSwap() { }
+    Task<int> PickBat(string prompt,string frontText,string? rearText,bool optional=false) =>
+        Choose(prompt,[frontText,..(rearText==null?Array.Empty<string>():new[]{rearText}),..(optional?new[]{"保留"}:Array.Empty<string>())]);
+}
 internal sealed partial class KomoriKit { Task IssueBadgeCards() => Task.CompletedTask; }
 internal sealed partial class RinKit { Task RewardKey() => Task.CompletedTask; }
-internal sealed partial class AineKit { Task<(bool, bool, bool)> GloveChoice() => Task.FromResult((false, false, true)); }
+internal sealed partial class AineKit
+{
+    Task<int> PickEdge(CardModel card) => Choose("移到哪一端？","左 · 冷冻","右 · 炙热");
+}
 internal sealed partial class UruKit { Task RewardFirstEvoke() => Task.CompletedTask; }
 internal sealed partial class ShioriKit { Task RestoreHeadphones() => Task.CompletedTask; }
 
@@ -84,7 +92,6 @@ abstract partial class Kit
     protected int V(int a, int b) => Up ? b : a;
     protected string Key(CardModel c) => c.Id;
     protected int Index, HandSize;
-    public bool Late {get;set;}
     public bool EnhancedStarter {get;set;}
     public int TurnNo, Gold = 99, MaxHP = 80;
     public int Energy => Me.Energy;
@@ -173,6 +180,7 @@ abstract partial class Kit
         k.AttackAmount(n+Me.Powers.GetValueOrDefault("str")) : n;
     protected Task Area(int n, int times=1) => Splash(AttackDamage(n)*times);
     protected Task Splash(int n) { foreach(var e in Enemies) e.CurrentHp -= n; return Task.CompletedTask; }
+    protected Task FixedBlock(int n) { Me.Block += n; return Task.CompletedTask; }
     protected Task Guard(int n, Creature? who=null)
     {
         if (n > 0 && (who ?? Me) == Me && Playing != null && this is KomoriKit k) n += k.TempDex;

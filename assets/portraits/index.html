@@ -71,11 +71,13 @@ dialog footer a{color:var(--peach)}
 <div class="tools">
  <fieldset aria-label="古守形态"><span>古守血遊</span>
  <button data-skin="Komori" aria-pressed="true">古守</button><button data-skin="Komori.mori" aria-pressed="false">小森</button><button data-skin="Komori.penguin" aria-pressed="false">企鹅装</button></fieldset>
+ <fieldset aria-label="铃的形态"><span>鈴宮鈴</span>
+ <button data-skin="Rin" aria-pressed="true">常服</button><button data-skin="Rin.rush" aria-pressed="false">莽宫莽形态</button></fieldset>
  <fieldset aria-label="乙女音装扮"><span>乙女音</span>
  <button data-skin="Oto" aria-pressed="true">常服</button><button data-skin="Oto.mask" aria-pressed="false">劫匪头套</button></fieldset>
  <div class="links"><a href="../../output/portraits/index.html">实机图册 ↗</a><a href="../../output/portraits-0.2.5/index.html">旧版对照 ↗</a></div>
 </div>
-<div class="note"><span>点击人物可放大，用方向键翻看全部十张立绘。</span><span>乙女音开战时有 240 金或更多就会戴上头套。</span></div>
+<div class="note"><span>点击人物可放大，用方向键翻看全部十一张立绘。</span><span>铃在半血及以下变装。乙女音开战时有 240 金或更多就会戴上头套。</span></div>
 </main>
 <dialog aria-labelledby="description">
 <img id="large" alt="">
@@ -89,7 +91,7 @@ const cast=[
  ['Aine','紫桃爱音','#d593e9'],['Oto','乙女音','#f8be67'],['Uru','星熊uru','#63e6c6'],['Shiori','夢乃栞','#afbbfa']
 ];
 const poses={Nano:'椎名菜羽',Komori:'古守血遊','Komori.mori':'小森','Komori.penguin':'古守 · 企鹅装',
- Rin:'鈴宮鈴',Aine:'紫桃爱音',Oto:'乙女音','Oto.mask':'乙女音 · 头套',Uru:'星熊uru',Shiori:'夢乃栞'};
+ Rin:'鈴宮鈴','Rin.rush':'鈴宮鈴 · 莽宫莽形态',Aine:'紫桃爱音',Oto:'乙女音','Oto.mask':'乙女音 · 头套',Uru:'星熊uru',Shiori:'夢乃栞'};
 const keys=Object.keys(poses), dialog=document.querySelector("dialog");
 let index=0;
 function show(i){
@@ -103,7 +105,7 @@ function show(i){
 }
 function apply(actor,key){
  actor.dataset.art=key;
- actor.querySelector('b').textContent=({'Komori.penguin':'企鹅古守','Oto.mask':'蒙面乙女音'})[key]||poses[key];
+ actor.querySelector('b').textContent=({'Komori.penguin':'企鹅古守','Rin.rush':'莽宫莽形态','Oto.mask':'蒙面乙女音'})[key]||poses[key];
  actor.setAttribute('aria-label','放大查看'+poses[key]);
  actor.querySelector('img').src=key+'.png';
 }

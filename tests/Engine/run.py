@@ -15,7 +15,6 @@ import concurrent.futures
 import json
 import os
 from pathlib import Path
-import resource
 import shutil
 import subprocess
 import sys
@@ -25,6 +24,11 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
 FLAGS = {
+    "mkk": ("TEA_MKK",),
+    "rooms": ("TEA_ROOMS",),
+    "edges": ("TEA_EDGES",),
+    "cues": ("TEA_CUES",),
+    "hair": ("TEA_HAIR",),
     "native": ("TEA_NATIVE",),
     "architect": ("TEA_ARCHITECT",), "ending": ("TEA_ARCHITECT","TEA_DECLINE"), "architect10": ("TEA_ARCHITECT","TEA_A10"),
     "examples": ("TEA_EXAMPLES",),
@@ -38,8 +42,10 @@ FLAGS = {
     "gate": ("TEA_BOSS", "TEA_GATE"), "select": ("TEA_SELECT",), "normal": (), "boss": ("TEA_BOSS",), "upgraded": ("TEA_UPGRADE",),
     "spend": ("TEA_SPEND",), "combo": ("TEA_COMBO",), "sleep": ("TEA_BOSS", "TEA_SLEEP"),
 }
-SPECIAL = {"native":"Komori","architect":"Komori","ending":"Aine","architect10":"Rin","examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
+SPECIAL = {"hair":"Nano","native":"Komori","architect":"Komori","ending":"Aine","architect10":"Rin","examples":"Nano","glass":"Nano","forms":"Komori","mask":"Oto","unmasked":"Oto","resume":"Aine","a10":"Rin","gate":"Nano","select":"Nano","spend":"Oto","combo": "Oto", "sleep": "Shiori"}
 EXE = "SlayTheSpire2"
+SPECIAL["edges"] = "Aine"
+SPECIAL["mkk"] = "Uru"
 DATA = "data_sts2_linuxbsd_x86_64"
 BIN = Path("bin/Release/net9.0")
 
@@ -200,6 +206,7 @@ def run_case(args, tmp, case, campaign=None, detail=False):
         settings = home / "share/SlayTheSpire2/default/1/settings.save"
         settings.parent.mkdir(parents=True)
         settings.write_text(json.dumps({"schema_version": 8, "language": "zhs", "skip_intro_logo": True,
+                                        "volume_master": 0, "volume_bgm": 0, "volume_sfx": 0, "volume_ambience": 0,
                                         "seen_ea_disclaimer": True,
                                         "mod_settings": {"mods_enabled": True}}), encoding="utf-8")
         # Copy the executable: Godot resolves the mod directory relative to the
@@ -260,6 +267,8 @@ def run_case(args, tmp, case, campaign=None, detail=False):
 
 
 def main():
+    # The Linux launcher disables core dumps. Log auditing is cross-platform.
+    import resource
     args = arguments()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     for path in (args.game / EXE, args.game / (EXE + ".pck"), args.game / DATA / "sts2.dll",

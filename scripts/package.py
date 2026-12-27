@@ -10,8 +10,8 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 BINARY=Path("bin/Release/net9.0/TeaParty.dll")
-ART=("tea-room","tea-guests","tea-sky","tea-finale","tea-supports","opening","second","rare","strike","guard","route1","route2","route3","visits","drinks","keepsakes","promises")
-PORTRAITS=("Nano","Komori","Komori.mori","Komori.penguin","Rin","Aine","Oto","Oto.mask","Uru","Shiori")
+ART=("tea-room","tea-guests","tea-sky","tea-finale","tea-supports","companions","compendium","tea-camp","tea-camp-games","tea-mkk","opening","second","rare","strike","guard","route1","route2","route3","visits","drinks","keepsakes","promises")
+PORTRAITS=("Nano","Komori","Komori.mori","Komori.penguin","Rin","Rin.rush","Aine","Oto","Oto.mask","Uru","Shiori")
 
 def fingerprint(data):
     return hashlib.sha256(data).hexdigest()

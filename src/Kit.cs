@@ -1,12 +1,15 @@
 using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Rooms;
 
 namespace Tea;
+
+internal enum CardCue { Normal, Gold, Red }
 
 // One state per player and combat. Cards remain ordinary saved game models.
 // Foreign cards can resolve without replacing the player's native state.
@@ -41,9 +44,6 @@ internal abstract class Kit
     public int Energy=>P.PlayerCombatState?.Energy??0;
     public int Gold=>P.Gold;
     public int TurnNo {get;private set;}
-    // Starting in act two, the active starter gains its printed extra
-    // effect. Borrowing a card does not grant the source character's relic.
-    protected bool Late=>TurnNo>0 && P.RunState.CurrentActIndex>=1;
     public bool IsInputTurn;
     public bool EnhancedStarter { get; internal set; }
     protected CardPlay? Playing {get;private set;}
@@ -92,12 +92,24 @@ internal abstract class Kit
         }
     }
     public virtual string Status=>"";
+    internal abstract void ShowCounters(TeaCounterBar bar);
     public virtual Task Start()=>Task.CompletedTask;
     public virtual Task Turn()=>Task.CompletedTask;
     public virtual Task Drawn()=>Task.CompletedTask;
     public virtual Task End()=>Task.CompletedTask;
     public virtual Task Win()=>Task.CompletedTask;
     public virtual bool Can(string id,bool up)=>true;
+    internal abstract CardCue Cue(TeaCard card);
+    // The played card leaves the hand before the first draw. A preview may
+    // also be requested for a newly created card that isn't in the hand yet.
+    protected bool CanDrawAfter(TeaCard card,int drawn=0) => CanDraw(P,card,drawn);
+    internal static bool CanDraw(Player player,CardModel card,int drawn=0)
+    {
+        if(player.PlayerCombatState is not {} state || player.Creature.HasPower<NoDrawPower>()) return false;
+        int occupied=state.Hand.Cards.Count-(state.Hand.Cards.Contains(card)?1:0);
+        return occupied+drawn<CardPile.MaxCardsInHand &&
+            state.DrawPile.Cards.Count+state.DiscardPile.Cards.Count>drawn;
+    }
     public abstract Task Play(string id,bool up);
     public virtual Task After()=>Task.CompletedTask;
     public virtual int Price(string id,int amount)=>amount;
@@ -129,6 +141,10 @@ internal abstract class Kit
     protected async Task Guard(int n,Creature? who=null)
     {
         if(n>0) await CreatureCmd.GainBlock(who??Me,n,Playing==null?ValueProp.Unpowered:ValueProp.Move,Playing);
+    }
+    protected async Task FixedBlock(int n)
+    {
+        if(n>0) await CreatureCmd.GainBlock(Me,n,ValueProp.Unpowered,null);
     }
     protected async Task Draw(int n,Creature? who=null)
     {
@@ -207,10 +223,20 @@ internal abstract class Kit
             Cancelable=optional,
             Comparison=hideOrder ? CompareDrawCards : null
         };
-        var selected=choices.All(state.Hand.Cards.Contains)
+        bool fromHand=choices.All(state.Hand.Cards.Contains);
+        var selected=fromHand
             ? await CardSelectCmd.FromHand(Ctx,P,prefs,choices.Contains,Playing?.Card!)
             : await CardSelectCmd.FromSimpleGrid(Ctx,choices,P,prefs);
-        return selected.FirstOrDefault();
+        var result=selected.FirstOrDefault();
+        if(fromHand && result!=null && this is AineKit && Playing?.Card is {} source)
+        {
+            // Native selection temporarily detaches the chosen holder. It is
+            // appended on ExecutionFinished, after Move has already resolved.
+            // Run after the native listener, including on repeated selections.
+            source.ExecutionFinished-=RestoreHandOrder;
+            source.ExecutionFinished+=RestoreHandOrder;
+        }
+        return result;
     }
     static int CompareDrawCards(CardModel x,CardModel y)
     {
@@ -222,18 +248,38 @@ internal abstract class Kit
         var pile=P.PlayerCombatState?.Hand;
         if(pile==null || !pile.Cards.Contains(card)) return Task.CompletedTask;
         index=Math.Clamp(index,0,pile.Cards.Count-1);
-        pile.RemoveInternal(card,true);
-        pile.AddInternal(card,index,true);
-        if(NPlayerHand.Instance is {} node)
+        if(index==0)pile.MoveToTopInternal(card);
+        else if(index==pile.Cards.Count-1)pile.MoveToBottomInternal(card);
+        else
         {
-            var holder=node.ActiveHolders.FirstOrDefault(h=>h.CardModel==card);
-            if(holder!=null)
-            {
-                node.CardHolderContainer.MoveChild(holder,Math.Min(index,node.CardHolderContainer.GetChildCount()-1));
-                node.CallDeferred("RefreshLayout");
-            }
+            pile.RemoveInternal(card,true);
+            pile.AddInternal(card,index,true);
         }
+        pile.InvokeContentsChanged();
+        SyncHandOrder(P);
         return Task.CompletedTask;
+    }
+    static void RestoreHandOrder(AbstractModel source)
+    {
+        source.ExecutionFinished-=RestoreHandOrder;
+        if(source is CardModel card)SyncHandOrder(card.Owner);
+    }
+    internal static void SyncHandOrder(Player player)
+    {
+        if(player.PlayerCombatState is not {} state || NPlayerHand.Instance is not {} node ||
+            !LocalContext.IsMe(player))return;
+        var holders=node.ActiveHolders;
+        int slot=0;
+        // Identity matters: two copies of a Strike have the same model ID.
+        foreach(var card in state.Hand.Cards)
+        {
+            var holder=holders.FirstOrDefault(h=>ReferenceEquals(h.CardModel,card));
+            if(holder==null)continue;
+            if(holder.GetIndex()!=slot)node.CardHolderContainer.MoveChild(holder,slot);
+            slot++;
+        }
+        node.ForceRefreshCardIndices();
+        foreach(var holder in holders)holder.UpdateCard();
     }
     protected Task PutOnTop(CardModel c)=>CardPileCmd.Add(c,PileType.Draw,CardPilePosition.Top);
     protected void ReorderDeck(CardModel c,int i)
@@ -252,12 +298,14 @@ internal abstract class Kit
 
     readonly Dictionary<Creature,int> sleepTurns=new();
     protected bool Asleep(Creature? e)=>e!=null && sleepTurns.TryGetValue(e,out var t) && t==TurnNo;
-    protected bool CanSleep(Creature? e)
+    protected int SleepCooldown(Creature e)
     {
-        if(e is not {IsHittable:true} || e.HasPower<ArtifactPower>()) return false;
+        if(!sleepTurns.TryGetValue(e,out var last)) return 0;
         int cooldown=Me.CombatState?.Encounter?.RoomType is RoomType.Elite or RoomType.Boss?2:0;
-        return !sleepTurns.TryGetValue(e,out var last) || TurnNo-last>cooldown;
+        return Math.Max(0, last+cooldown+1-TurnNo);
     }
+    protected bool CanSleep(Creature? e) =>
+        e is {IsHittable:true} && !e.HasPower<ArtifactPower>() && SleepCooldown(e)==0;
     protected async Task Sleep(Creature e)
     {
         if(!CanSleep(e)) return;

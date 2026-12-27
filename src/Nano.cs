@@ -8,21 +8,50 @@ internal sealed partial class NanoKit : Kit
     int encore, pedal, melody, echo, rescue, resonance, practice, hair, improv;
     int nextSinger, recall, tune, piano, endHit, wings, anniversary, score, chorus;
     bool attacked, sync, switched, newSong, doubleBat;
+    // Keep the departed position separate from the compacted HP queue.
+    // A promoted rear bat still holds its original lock on the left.
+    internal enum HairPose { Full, FrontGone, RearGone, BothGone }
+    internal HairPose Hairstyle { get; private set; }
+    internal bool FrontOnLeft => Hairstyle==HairPose.FrontGone;
+    internal int FrontSprite { get; private set; }
+    partial void BatsChanged();
     CardType? previous;
+    bool AlternatesWith(CardType next) =>
+        (previous, next) is (CardType.Skill, CardType.Attack) or (CardType.Attack, CardType.Skill);
+
+    internal bool HasPreviousBonus(string id) => id switch
+    {
+        "C03" or "C09" or "U05" or "U11" => AlternatesWith(CardType.Attack),
+        "C15" or "U22" => AlternatesWith(CardType.Skill),
+        "R06" => chain < 4 && AlternatesWith(CardType.Attack),
+        _ => false
+    };
     bool Pair=>rear>0;
     bool Gone=>left>0;
     bool Manual=>Playing is {IsAutoPlay:false, IsFirstInSeries:true};
     public override string Status=>$"前蝠 {front} · 后蝠 {rear} / {limit}　离场 {left}（共 {departed}）　交替 {chain}"+(echo>0?$" · 蝠击 +{echo}":"")+(doubleBat?" · 下次双击":"");
-    public override Task Start() { front=rear=3; return Task.CompletedTask; }
+    public override Task Start()
+    {
+        front=rear=3;
+        Hairstyle=HairPose.Full;
+        FrontSprite=0;
+        return Task.CompletedTask;
+    }
     async Task Switch()
     {
         if(!Pair) return;
         (front,rear)=(rear,front);
+        FrontSprite=1-FrontSprite;
+        BatsChanged();
         if(++swaps<=2 && wings>0 && Lowest!=null) await Bat(wings,aim:Lowest);
     }
     async Task OptionalSwap()
     {
-        if(Pair && await Choose("两只蝠交换位置？","保持","换位")==1) await Switch();
+        if(!Pair)return;
+        string change=$"交换位置。\n前蝠 {rear} 生命\n后蝠 {front} 生命";
+        if(wings>0 && swaps<2)change+=$"\n触发蝠击 {wings+echo}。";
+        if(await PickBat("两只蝠交换位置？",
+            $"保持位置。\n前蝠 {front} 生命\n后蝠 {rear} 生命",change)==1)await Switch();
     }
     public decimal Preview(decimal n,DamagePreviewTiming timing)
     {
@@ -41,34 +70,63 @@ internal sealed partial class NanoKit : Kit
     {
         if(slot==1 && front==0) slot=0;
         ref int hp=ref (slot==0?ref front:ref rear);
-        if(hp==0 && !revive)return;
-        hp=Math.Min(limit,hp+n+(hp==0?recall:0));
+        bool empty=hp==0;
+        if(empty && !revive)return;
+        hp=Math.Min(limit,hp+n+(empty?recall:0));
+        if(empty && hp>0)
+        {
+            Hairstyle=Pair?HairPose.Full:HairPose.RearGone;
+            BatsChanged();
+        }
     }
     void Both(int n,bool revive=true) { Stitch(0,n,revive); Stitch(1,n,revive); }
     void Fill(int n) { if(front==0) Stitch(0,n); if(!Pair) Stitch(1,n); }
     async Task<int> Thread(int n)
     {
-        int at=front==0 ? 0 : await Choose($"牵丝 {n}",$"前蝠 {front} → {Math.Min(limit,front+n)}",
-            Pair?$"后蝠 {rear} → {Math.Min(limit,rear+n)}":$"召回后蝠 · {Math.Min(limit,n+recall)}");
+        string PreviewThread(int hp)
+        {
+            int next=Math.Min(limit,hp+n+(hp==0?recall:0));
+            return hp==0 ? $"召回后蝠。\n生命 {next}/{limit}" : $"牵丝 {n}。\n生命 {hp} → {next}/{limit}";
+        }
+        int at=front==0 ? 0 : await PickBat($"牵丝 {n}",PreviewThread(front),
+            PreviewThread(rear)+(Id=="C13"?"\n额外获得 3 格挡。":""));
         Stitch(at,n); return at;
     }
     async Task<int> SelectBat(bool optional)
     {
         if(front==0) return -1;
-        var a=new List<string> { $"前蝠 · {front}" };
-        if(Pair)a.Add($"后蝠 · {rear}");
-        if(optional)a.Add("保留");
-        int i=await Choose("选择一只牵丝蝠",a.ToArray());
-        return optional&&i==a.Count-1?-1:i;
+        if(!Pair && !optional)return 0;
+        string PreviewBat(int hp)
+        {
+            string action=Id switch
+            {
+                "U16" => (hp<=4?"离场，抽 1 张。":$"失去 4 生命，剩余 {hp-4}。")
+                    +$"\n获得 {Math.Min(hp,4)*V(1,2)} 格挡。",
+                "C06" => $"离场，伤害增加 {hp}。",
+                "R04" => $"离场，群体伤害增加 {2*hp}。",
+                "M02" => $"离场，队友的格挡增加 {2*hp}。",
+                "R11" => $"离场，获得 {(hp>=6?2:1)} 能量。",
+                "U18" => $"离场，同伴回复 {hp} 生命。",
+                _ => "让这只蝠离场。"
+            };
+            return $"生命 {hp}/{limit}\n{action}";
+        }
+        int i=await PickBat("选择一只牵丝蝠",PreviewBat(front),Pair?PreviewBat(rear):null,optional);
+        return i >= (Pair?2:1) ? -1 : i;
     }
     async Task<int> Leave(int slot)
     {
         if(slot<0 || front==0 || (slot==1 && rear==0))return 0;
         var hp=slot==0?front:rear;
-        if(slot==0)front=rear;
+        if(slot==0)
+        {
+            front=rear;
+            if(front>0)FrontSprite=1-FrontSprite;
+        }
         rear=0;
+        Hairstyle=front==0?HairPose.BothGone:slot==0?HairPose.FrontGone:HairPose.RearGone;
+        BatsChanged();
         departed++;
-        if(Late)echo+=3;
         if(++left==1)
         {
             if(rescue>0) Stitch(front==0?0:1,rescue);
@@ -97,7 +155,7 @@ internal sealed partial class NanoKit : Kit
     {
         swaps=guardOnce=chain=duets=choir=discount=0;
         previous=null; attacked=doubleBat=false;
-        if(!Pair) Stitch(front==0?0:1,Late?4:2);
+        if(!Pair) Stitch(front==0?0:1,2);
         if(anniversary>0) {await Buff("str",anniversary);await Buff("dex",anniversary);}
     }
     public override async Task Drawn()
@@ -127,7 +185,7 @@ internal sealed partial class NanoKit : Kit
     internal bool Cheaper(CardModel card)=>discount>0 && card.Type==CardType.Skill && !card.EnergyCost.CostsX && card.EnergyCost.GetWithModifiers(CostModifiers.Local)>0;
     public override async Task Play(string id,bool up)
     {
-        sync=Manual&&((previous==CardType.Skill&&Attack)||(previous==CardType.Attack&&Skill));
+        sync=Manual && AlternatesWith(Current.Type);
         switched=Manual;
         newSong=id=="U23";
         if(Cheaper(Current)) discount--;
@@ -147,19 +205,19 @@ internal sealed partial class NanoKit : Kit
             case "B04":await Hit(V(5,8));await Bat(Pair?5:3);break;
             case "C01":await Hit(V(5,8)+rear);break;
             case "C02":await Hit(V(8,11));if(Gone){if(front>0)await Bat(8);else await Hit(8);}break;
-            case "C03":await Hit(V(3,5));if(previous==CardType.Skill)await Bat(3);break;
+            case "C03":await Hit(V(3,5));if(AlternatesWith(CardType.Attack))await Bat(3);break;
             case "C04":await Hit(8);if(enemy!=null&&enemy.CurrentHp<hp)await Thread(V(2,4));break;
             case "C05":await Hit(V(7,10));if(Pair){await OptionalSwap();await Bat(4);}break;
             case "C06":await Hit(V(13,18)+await Leave(await SelectBat(true)));break;
             case "C07":await Hit(V(8,11));if(!Pair) Stitch(front==0?0:1,4);break;
             case "C08":await Area(V(7,10));if(Pair)await Bat(6,all:true);break;
-            case "C09":await Hit(V(4,5),2);if(previous==CardType.Skill){await Draw(1);await Bat(4);}break;
+            case "C09":await Hit(V(4,5),2);if(AlternatesWith(CardType.Attack)){await Draw(1);await Bat(4);}break;
             case "C10":await Area(V(12,16));break;
             case "C11":await Hit(7);await Buff("vulnerable",V(1,2),enemy);break;
             case "C12":await Hit(V(13,18));await Buff("weak",2,enemy);break;
             case "C13":if(await Thread(V(5,7))==1) await Guard(3);break;
             case "C14":await Leave(await SelectBat(false));await Draw(V(1,2));break;
-            case "C15":await Guard(V(6,9));if(previous==CardType.Attack)await Draw(1);break;
+            case "C15":await Guard(V(6,9));if(AlternatesWith(CardType.Skill))await Draw(1);break;
             case "C16":await Guard(V(7,10));if(!Pair){Stitch(front==0?0:1,3);if(Pair)await Draw(1);}break;
             case "C17":await Guard(6);if(Pair)Both(V(2,3));break;
             case "C18":await Guard(V(7,10));if(Gone)await Thread(4);break;
@@ -169,7 +227,7 @@ internal sealed partial class NanoKit : Kit
             case "U02":await Hit(4);if(front>0&&!Pair)await Hit(V(5,8));break;
             case "U03":await Hit(8);if(front>=V(6,4))await Guard(8);break;
             case "U04":await Leave(await SelectBat(true));await Area(V(5,8)+4*Math.Min(3,left));break;
-            case "U05":await Hit(4);await Bat(V(3,4),(Pair?2:1)+(previous==CardType.Skill?1:0));break;
+            case "U05":await Hit(4);await Bat(V(3,4),(Pair?2:1)+(AlternatesWith(CardType.Attack)?1:0));break;
             case "U06":await Hit(V(16,21));break;
             case "U07":await Hit(V(8,11));if(Gone)await Buff("vulnerable",2,enemy);if(Pair)await Buff("weak",1,enemy);break;
             case "U08":await Bat(V(10,14));if(enemy is { IsDead:true, IsPrimaryEnemy:true })await Thread(8);break;
@@ -200,7 +258,7 @@ internal sealed partial class NanoKit : Kit
             case "U22":
                 var choices=Hand.ToList();
                 for(int i=0;i<V(1,2);i++) if(await Pick("保留手牌",choices,true) is {} keep){await Keep(keep);choices.Remove(keep);}else break;
-                if(previous==CardType.Attack)await Guard(5);break;
+                if(AlternatesWith(CardType.Skill))await Guard(5);break;
             case "U23":choir+=V(2,3);break;
             case "U24":foreach(var e in Enemies) await Buff("weak",V(1,2),e);if(!attacked)await Guard(6);break;
             case "U25":await Draw(V(2,3));if(await Pick("可消耗 1 张手牌",Hand,true) is {} burn)await Remove(burn);break;
@@ -265,7 +323,7 @@ internal sealed partial class NanoKit : Kit
         chain++;
         if(chain==1)
         {
-            Both(Late?3:1,false);
+            Both(1,false);
             if(Pair)await Bat(rear,aim:Lowest);
             if(score>0){bool summoned=!Pair;Both(3*score);if(summoned)await Draw(1);}
             if(chorus>0)foreach(var ally in Friends)await Guard(chorus,ally);

@@ -7,7 +7,19 @@ from pathlib import Path
 from run import FLAGS, HEROES, SPECIAL, ROOT, failed
 
 ARCHITECT = {"architect": (4, 0), "architect10": (4, 10), "ending": (3, 0)}
-NEW_MODES = {"native", *ARCHITECT}
+NEW_MODES = {"native", "hair", *ARCHITECT}
+
+def audit_cues(hero, lines):
+    checks=[s for s in lines if s.startswith("cue ")]
+    for row in checks:
+        cue=re.fullmatch(r"cue .+ (gold|red|normal) actual=(\S+) gold=(\w+) red=(\w+)",row)
+        if not cue: raise ValueError(row)
+        expected,actual,gold,red=cue.groups()
+        if (actual,gold,red)!=(expected,str(expected=="gold"),str(expected=="red")):
+            raise ValueError(row)
+    if not checks or f"PASS cues {hero} checks={len(checks)}" not in lines:
+        raise ValueError(f"{hero} 手牌边框检查记录不完整")
+    return len(checks)
 
 def card_cases(hero, modern):
     # Single-player pool plus generated cards. The Nano process also checks
@@ -77,7 +89,25 @@ def main():
     portraits=release >= (0,2,5)
     modern=release >= (0,3,0)
     tip_cards,tips=(547,741) if modern else (540,729)
+    # The published 0.3.0 predates the counter bar and the hair probe.
+    counter_build=any(s.startswith("counter ") for rows in logs.values() for s in rows)
+    cue_build=any(key.startswith("cues-") for key in logs)
+    edge_build="edges-Aine" in logs
+    rooms_build=any(key.startswith("rooms-") for key in logs)
+    mkk_build="mkk-Uru" in logs or release >= (0,3,1)
+    face_check="faces 650 basic and upgraded"
+    faces_build=any(face_check in rows for rows in logs.values()) or release >= (0,3,1)
+    if edge_build: tip_cards,tips=539,740
+    if mkk_build: tip_cards,tips=545,774
+    if faces_build: tip_cards,tips=545,873
+    rush_build=any(s.startswith("Rin HP=") for s in logs.get("cues-Rin", ())) or release >= (0,3,1)
+    if rush_build: tip_cards,tips=546,879
     checks=[(mode,h) for mode in FLAGS for h in HEROES if SPECIAL.get(mode,h)==h
+            and (mode!="rooms" or rooms_build or mkk_build)
+            and (mode!="mkk" or mkk_build)
+            and (mode!="edges" or edge_build)
+            and (mode!="cues" or cue_build)
+            and (mode!="hair" or counter_build)
             and (portraits or mode not in ("mask","unmasked")) and (modern or mode not in NEW_MODES)]
     labels={f"{mode}-{h}" for mode,h in checks}
     if labels!=logs.keys():
@@ -94,12 +124,34 @@ def main():
         lines=logs[key]
         success=line_with("PASS ")
         required=[] if mode in ("cards","glass","examples") else ["catalog valid","illustrated cards 64","24 item icons",f"tips cards={tip_cards} tips={tips}"]
+        if faces_build and required: required.append(face_check)
+        if mode=="cues":
+            audit_cues(h,lines)
+            if rush_build and h=="Rin":
+                required+=["Rin HP=38 pose=TeaPortrait/Rin.rush", "Rin HP=40 pose=TeaPortrait/Rin.rush",
+                           "Rin HP=46 pose=TeaPortrait/Rin"]
+        if mode=="mkk":
+            required+=["PASS mkk Uru 3 4 6 slots 5 breeds"]
+        if mode=="rooms":
+            line_with(f"camp TeaCamp/{h} ")
+            required+=[f"shop TeaPortrait/{h}",f"PASS rooms {h} camp shop dialogues=9 Neow"]
+        if mode=="edges":
+            line_with("option 移到最左 ")
+            line_with("option 移到最右 ")
+            required+=["PASS edges Aine left right singleton"]
         if mode=="examples":
             required+=["PASS examples 24"]
             if len(examples)!=24 or len(set(tuple(r[:2]) for r in examples))!=24:
                 raise ValueError("出牌示例不完整")
         if mode=="glass":required+=["PASS glass 49 pools 735 cards"]
         if mode=="forms": required+=["PASS forms Komori"]
+        if mode=="hair":
+            required+=["PASS hair Nano"]
+            if edge_build:
+                line_with("bat bars front=2 rear=3 ")
+                line_with("bat bars front=0 rear=0 ")
+                line_with("option 后蝠 ")
+            line_with("counter TeaBatExit 3 ")
         if modern and mode=="forms":
             for name,value in (("打击",6),("防御",5),("打击",9),("拉上兜帽",9),("防御",8),("双人冰舞",15)):
                 line_with(f"preview {name} {value} ")
@@ -141,7 +193,7 @@ def main():
             if mode=="sleep":required+=["interrupted finish without penalty"]
             if not any("太阳神帕里" in s and "next=DRAFT_MOVE" in s for s in lines): raise ValueError("转阶段 "+key)
             if not any("next=FINISH_MOVE" in s for s in lines): raise ValueError("画稿 "+key)
-            if mode=="sleep" and not any("使目标入眠" in s for s in lines): raise ValueError("催眠 "+key)
+            if mode=="sleep" and not any("gold Shiori automatic sleep" in s or "使目标入眠" in s for s in lines): raise ValueError("催眠 "+key)
         elif mode=="cards":
             expected=card_cases(h,modern)
             actual=exercised[key]
@@ -170,6 +222,10 @@ def main():
     out+=["",f"每局从满血、99 金开始，统计时还没领房间奖励。{choices}{route}14 局均验证了牌组、遗物和首领路线的存档往返，合计检查 756 张随机奖励候选。","",
           "## 单卡结算","",
           f"{total_cases//2-7} 张单人角色牌、5 张通用无色牌和 2 张事件奖励牌各测试基础与升级版。{total_cases:,} 个独立场景均在战斗记录中确认出牌结算。测试命令配发手牌、能量和目标，检查下一轮及胜利流程。35 张联机牌未做联机实测。",""]
+    if cue_build:
+        count=sum(sum(s.startswith("cue ") for s in logs["cues-"+h]) for h in HEROES)
+        out+=["## 手牌边框", "",
+              f"七名角色共检查 {count} 次。逐次对比牌面条件、红黄标记和原生手牌节点的实际颜色。",""]
     if modern:
         out+=["六张衍生牌都在覆盖范围内，包括菜羽的《交换位置》、古守的《肉肉进攻》《肉肉掩护》《翻面》《企鹅登场》和爱音的《转盘》。","",
               "## 建筑师的邀请","",

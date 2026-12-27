@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
-POSES = ("Komori.mori", "Komori.penguin", "Oto.mask")
+POSES = ("Komori.mori", "Komori.penguin", "Rin.rush", "Oto.mask")
 
 
 def check(condition, detail):
@@ -18,13 +18,20 @@ def check(condition, detail):
 def art():
     release = (ROOT / "TeaParty.json").read_bytes()
     tag = json.loads(release)["version"]
+    # Historical projects predate the combat atlas. Key the extra checks off
+    # the project rather than the DLL, so a missing resource cannot hide itself.
+    companions = "assets/companions.png" in (ROOT / "Tea.csproj").read_text(encoding="utf8")
+    portraits = HEROES + POSES
     with ZipFile(ROOT / f"output/TeaParty-{tag.lstrip('v')}.zip") as archive:
         check(archive.read("TeaParty/TeaParty.json") == release, "安装包版本不一致")
         dll = archive.read("TeaParty/TeaParty.dll")
-        for stem in HEROES + POSES:
+        if companions:
+            atlas = (ROOT / "assets/companions.png").read_bytes()
+            check(atlas.startswith(b"\x89PNG\r\n\x1a\n") and atlas in dll, "战斗伙伴图集缺失或损坏")
+        for stem in portraits:
             choices = [ROOT / "assets/portraits" / (stem + ext) for ext in (".png", ".webp")]
             check(any(p.is_file() and p.stat().st_size and p.read_bytes() in dll for p in choices), stem)
-    print(tag, "七人及三张换装已内嵌")
+    print(tag, f"{len(portraits)} 张立绘已内嵌" + ("，战斗伙伴图集已内嵌" if companions else ""))
 
 
 def audit(folder, case, *required):

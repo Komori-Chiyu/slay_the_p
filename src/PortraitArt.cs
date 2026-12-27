@@ -9,6 +9,7 @@ internal static class PortraitArt
 {
     static readonly Dictionary<string,Texture2D?> cache = [];
     static readonly Dictionary<string,Texture2D> faces = [];
+    static Texture2D? builtInNano;
     static readonly System.Reflection.Assembly assembly = typeof(PortraitArt).Assembly;
     static readonly string? directory = Path.GetDirectoryName(assembly.Location);
 
@@ -19,8 +20,38 @@ internal static class PortraitArt
     internal static Texture2D? Battle(HeroData hero) =>
         Find(hero,".battle") ?? Find(hero,"");
 
+    internal static Texture2D? Shop(HeroData hero) =>
+        Find(hero,".shop") ?? Find(hero,"") ?? Battle(hero);
+
+    internal static Texture2D? Camp(HeroData hero)
+    {
+        if(Find(hero,".camp") is {} local)return local;
+        // The revised companion and controller poses are on their own sheet.
+        // Leave a transparent gutter around every pose, including hats and wings.
+        var (sheet,rect)=hero.Key switch {
+            "Nano"   => ("tea-camp",new Rect2(9,22,416,422)),
+            "Komori" => ("tea-camp-games",new Rect2(40,38,790,849)),
+            "Rin"    => ("tea-camp-games",new Rect2(891,0,862,887)),
+            "Aine"   => ("tea-camp",new Rect2(1340,9,420,435)),
+            "Oto"    => ("tea-camp",new Rect2(6,448,415,435)),
+            "Uru"    => ("tea-camp",new Rect2(453,459,425,427)),
+            "Shiori" => ("tea-camp",new Rect2(926,466,407,412)),
+            _        => throw new ArgumentOutOfRangeException(nameof(hero))
+        };
+        if(CardArt.Load(sheet) is not {} texture || texture.GetSize()!=new Vector2(1774,887))
+            return Shop(hero);
+        return cache[hero.Key+".camp"]=new AtlasTexture {
+            Atlas=texture, Region=rect, FilterClip=true, ResourceName="TeaCamp/"+hero.Key
+        };
+    }
+
+    // External poses use the same resource name, but have different pivots.
+    internal static bool UsesBuiltInNano(HeroData hero) =>
+        hero.Key=="Nano" && Battle(hero) is {} art && art==builtInNano;
+
     internal static Texture2D? Alternate(HeroData hero,int cell) =>
         cell switch { 2=>Find(hero,".mori"), 3=>Find(hero,".penguin"), _=>null };
+    internal static Texture2D? Rush(HeroData hero) => Find(hero,".rush");
     internal static Texture2D? Mask(HeroData hero) => Find(hero,".mask");
 
     // Positions in the full-body drawings. Share the main texture
@@ -69,6 +100,7 @@ internal static class PortraitArt
                 using var stream=Open(file,local);
                 if(stream==null)continue;
                 var texture=Decode(stream,local?null:key);
+                if(!local && key=="Nano")builtInNano=texture;
                 texture.ResourceName="TeaPortrait/"+key;
                 GD.Print($"[TeaParty] 立绘 {file} · {texture.GetWidth()} × {texture.GetHeight()}");
                 return cache[key]=texture;

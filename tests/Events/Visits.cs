@@ -46,6 +46,17 @@ internal sealed partial class Campaign
             }
         }
         Expect(failures==0,"event failures "+failures);
+        foreach(var hero in heroes)
+        {
+            Current=new(hero,routes.Keys.First(k=>k.Item1==hero.Info.Key).Item2,"TEASTORY");
+            using var selector=CardSelectorStack.SetTestSelector(Current);
+            try { await Current.CheckStories(visits); }
+            finally
+            {
+                RM.CleanUp(false);
+                Current=null;
+            }
+        }
         GD.Print("TEATEST PASS visits 21");
     }
 
@@ -80,13 +91,51 @@ internal sealed partial class Campaign
         return before-target.CurrentHp;
     }
 
-    async Task<string> Exercise(TeaVisit source,int choice)
+    async Task BeginVisitRun()
     {
         RM.SetUpTest(run,new NetSingleplayerGameService());
         RM.GenerateRooms();
         await RM.FinalizeStartingRelics();
         RM.Launch();
         await RM.EnterAct(0,false);
+    }
+
+    async Task CheckStories(TeaVisit[] visits)
+    {
+        await BeginVisitRun();
+        var key=hero.Info.Key.ToUpperInvariant();
+        foreach(var source in visits)
+        {
+            var host=source switch {
+                TeaHalfPrice=>"NANO", TeaTwoEndings=>"KOMORI", TeaBlanket=>"RIN",
+                TeaCooktop=>"AINE", TeaDragonSale=>"OTO", TeaMissingPet=>"URU",
+                TeaBirthday=>"SHIORI", _=>throw new InvalidOperationException(source.Id.Entry)
+            };
+            var suffix=source is TeaMissingPet || key==host ? "_"+key : "";
+            void CheckPage(EventModel e,string page)
+            {
+                var loc=e.Description!;
+                var text=loc.GetFormattedText();
+                Expect(loc.LocEntryKey.EndsWith(".pages."+page+suffix+".description") &&
+                    !string.IsNullOrWhiteSpace(text),key+" "+source.Id.Entry+" "+page);
+                if(source is TeaMissingPet)
+                    Expect(!text.Contains("星熊"),"player confused with missing pet owner");
+            }
+            foreach(int choice in source is TeaMissingPet ? new[]{2,1,0} : new[]{2})
+            {
+                var e=source.ToMutable();
+                await e.BeginEvent(p,null,false);
+                CheckPage(e,"INITIAL");
+                await e.CurrentOptions[choice].Chosen();
+                CheckPage(e,choice switch { 0=>"LEFT",1=>"RIGHT",_=>"LEAVE" });
+            }
+        }
+        GD.Print("TEASTORY "+key+" shared visits and missing pet");
+    }
+
+    async Task<string> Exercise(TeaVisit source,int choice)
+    {
+        await BeginVisitRun();
         self.SetCurrentHpInternal(self.MaxHp-22);
         var deck=p.Deck.Cards;
         var extra=run.CreateCard<NanoC04>(p);

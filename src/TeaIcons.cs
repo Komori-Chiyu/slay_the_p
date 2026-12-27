@@ -38,15 +38,42 @@ internal static class TeaIcons
             Atlas=tex, FilterClip=true, Region=new Rect2(x,y,cell,cell)
         };
     }
-    public static string Path(HeroData info,object? model=null)
+    public static string Path(HeroData info,object? model=null) =>
+        Register(model?.GetType().Name ?? info.Key, () => Art(info,model) ?? TeaArt.Badge(info.Key,info.Color));
+
+    internal static string Power(PowerModel model) => Register(model.GetType().Name, () =>
     {
-        string path="res://TeaParty/"+(model?.GetType().Name??info.Key)+".tres";
+        using var image=TeaArt.PowerImage(model);
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
+    });
+
+    internal static string Compendium(HeroData hero,bool outline) =>
+        Register("Avatar_"+hero.Key+(outline?"_outline":""), () =>
+        {
+            using var image=CompendiumArt.Draw(hero,outline);
+            image.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(image);
+        });
+
+    // AssetCache releases loose textures at room changes. Atlas views follow
+    // the same lifetime rules as the game's own persistent UI sprite sheets.
+    private static string Register(string key,Func<Texture2D> create)
+    {
+        string path="res://TeaParty/"+key+".tres";
         lock(registered)
         {
-            if (registered.TryGetValue(path,out var existing) && GodotObject.IsInstanceValid(existing))return path;
-            var tex=Art(info,model) ?? TeaArt.Badge(info.Key,info.Color);
-            tex.TakeOverPath(path);
-            registered[path]=tex;
+            if (!registered.TryGetValue(path,out var tex) || !GodotObject.IsInstanceValid(tex) ||
+                tex is AtlasTexture atlas && !GodotObject.IsInstanceValid(atlas.Atlas))
+            {
+                var source=create();
+                tex=source is AtlasTexture ? source : new AtlasTexture {
+                    Atlas=source, Region=new Rect2(Vector2.Zero,source.GetSize()), FilterClip=true
+                };
+                tex.ResourceName="TeaParty/"+key;
+                registered[path]=tex;
+            }
+            if(tex.ResourcePath!=path) tex.TakeOverPath(path);
         }
         return path;
     }

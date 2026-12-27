@@ -23,7 +23,7 @@ public abstract partial class TeaRelic
         rin.Ctx = ctx;
         try { await rin.CountHits(segments); }
         finally { rin.Ctx = previous; }
-        // AfterCardPlayed calls Resolve once the whole card finishes. Only that
-        // final step may withdraw healing from the reserve.
+        // Wine accrues on the third hit. AfterCardPlayed applies any
+        // first-batch bonuses after all segments of the attack resolve.
     }
 }

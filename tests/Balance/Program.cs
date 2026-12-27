@@ -46,13 +46,13 @@ static class Program
         string b = results.Average(x => x.Events.Secondary).ToString("F2");
         return key switch
         {
-            "Nano" => $"挡刀 {a} 次，共挡 {b}",
-            "Komori" => $"形态切换 {a} 次，企鹅 {b} 次",
-            "Rin" => $"提前回血 {a} 次，共回 {b}",
-            "Aine" => $"冷奖 {a} 次，热奖 {b} 次",
+            "Nano" => $"前蝠承伤 {a} 次，共挡 {b}",
+            "Komori" => $"变身 {a} 次，进入企鹅形态 {b} 次",
+            "Rin" => $"出牌时治疗 {a} 次，含战后共回 {b}",
+            "Aine" => $"冷冻 {a} 次，炙热 {b} 次",
             "Oto" => $"成交 {a} 次，花 {b} 金，净 {results.Average(x=>x.Coins-99):+0.00;-0.00;0} 金",
             "Uru" => $"MKK 命中 {a} 次，共打 {b}",
-            "Shiori" => $"入眠 {a} 次，枕头清空 {b} 次",
+            "Shiori" => $"入眠 {a} 次，《枕头重击》释梦 {b} 次",
             _ => throw new NotSupportedException()
         };
     }

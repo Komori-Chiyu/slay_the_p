@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NuGetAudit>false</NuGetAudit>
+    <PythonExe Condition="'$(PythonExe)'=='' and '$(OS)'=='Windows_NT'">python</PythonExe>
+    <PythonExe Condition="'$(PythonExe)'==''">python3</PythonExe>
     <GameData Condition="'$(GameData)'==''">$(HOME)/.local/share/Steam/steamapps/common/Slay the Spire 2/data_sts2_linuxbsd_x86_64</GameData>
     <BaseDir Condition="'$(BaseDir)'==''">$(HOME)/.local/share/Steam/steamapps/workshop/content/2868840/3737335127/BaseLib</BaseDir>
   </PropertyGroup>
@@ -19,7 +21,7 @@
     <EmbeddedResource Include="../Campaign/routes.txt" LogicalName="TeaProbe.routes" />
   </ItemGroup>
   <Target Name="PlanSources" BeforeTargets="CoreCompile">
-    <Exec Command="python3 ../../scripts/plan_sources.py obj/forecast" />
+    <Exec Command="&quot;$(PythonExe)&quot; ../../scripts/plan_sources.py obj/forecast" />
     <ItemGroup>
       <Compile Include="obj/forecast/*.g.cs" />
     </ItemGroup>

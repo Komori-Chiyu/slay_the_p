@@ -123,7 +123,7 @@ internal abstract partial class Kit
     protected int V(int a,int b)=>Up?b:a;
     protected string Key(CardModel c)=>c.Id;
     protected int Index,HandSize;
-    public bool Late,EnhancedStarter;
+    public bool EnhancedStarter;
     public int TurnNo,Gold,MaxHP;
     protected int nextDraw,nextBlock,nextEnergy;
     public int Energy=>Me.Energy;
@@ -152,7 +152,7 @@ internal abstract partial class Kit
         var ps=p.PlayerCombatState!;
         Kit k=game.Info.Key switch {"Nano"=>new NanoKit(),"Komori"=>new KomoriKit(),"Rin"=>new RinKit(),
             "Aine"=>new AineKit(),"Oto"=>new OtoKit(),"Uru"=>new UruKit(),"Shiori"=>new ShioriKit(),_=>throw new Exception()};
-        k.Late=p.RunState.CurrentActIndex>=1;k.Game=game; k.Gold=p.Gold; k.MaxHP=p.Creature.MaxHp;
+        k.Game=game; k.Gold=p.Gold; k.MaxHP=p.Creature.MaxHp;
         k.Me=new(p.Creature){Energy=ps.Energy};
         k.nextDraw=p.Creature.GetPowerAmount<DrawCardsNextTurnPower>();
         k.nextBlock=p.Creature.GetPowerAmount<BlockNextTurnPower>();
@@ -248,6 +248,7 @@ internal abstract partial class Kit
     }
     protected async Task Area(int n,int times=1){foreach(var e in Enemies)await Hit(n,times,e);}
     protected async Task Splash(int n){foreach(var e in Enemies)await Fixed(n,e);}
+    protected Task FixedBlock(int n) { Me.Block+=n; return Task.CompletedTask; }
     protected Task Guard(int n,Creature? who=null)
     {
         Me.Block+=Math.Max(0,Playing==null?n:(int)((n+Me.Dex)*(Me.Frail>0?.75:1)));

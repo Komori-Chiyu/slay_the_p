@@ -39,7 +39,7 @@ if __name__=='__main__':
     ap.add_argument('menu',type=Path)
     ap.add_argument('uru',type=Path,nargs='?',help='升级星熊的 upgraded Uru 日志')
     ap.add_argument('forms',type=Path,nargs='?',help='古守形态的 forms 日志')
-    ap.add_argument('--native',type=Path,help='原生手牌选择和指挥肉肉的 native 日志')
+    ap.add_argument('--native',type=Path,help='原生手牌选择和储肉的 native 日志')
     ap.add_argument('--architect',type=Path,help='建筑师接受邀请的 architect 日志')
     ap.add_argument('--architect10',type=Path,help='进阶 10 两位首领后的 architect10 日志')
     ap.add_argument('--ending',type=Path,help='建筑师拒绝邀请的 ending 日志')

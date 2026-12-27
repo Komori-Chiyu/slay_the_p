@@ -7,7 +7,7 @@ namespace Tea;
 
 // A hand-drawn emblem for each hero and variations for their three card families.
 // Coordinates in the emblem are relative to its centre, roughly -80 to 80.
-internal static class TeaArt
+internal static partial class TeaArt
 {
 #if !TEA_ART_PREVIEW
     private static readonly Dictionary<(string, string, string), Texture2D> Cache = new();
@@ -75,11 +75,30 @@ internal static class TeaArt
         Path("M0 -12 C-32 -48 -45 7 -24 29 Q0 60 24 29 C45 7 32 -48 0 -12Z", Light) +
         Mirror(Disc(18, -3, 4, Ink)) + Path("M-13 6 L0 19 L13 6 L0 1Z", "#f7af49", Ink, 2);
 
-    private static string Meat(string accent) =>
-        Turn(-27, Mirror(Path("M15 -11H55 Q67 -33 77 -13 Q83 -3 73 0 Q83 3 77 13 Q67 33 55 11H15Z", Light)) +
-            Path("M-32 -41 Q-9 -55 30 -45 Q65 -4 30 45 Q-9 55 -32 41Z", accent) +
-            Oval(-29, 0, 22, 41, "#ff9b86") + Oval(-29, 0, 10, 19, Light, Ink, 3) +
-            Pen("M2 -30 L14 -16 M9 6 L22 20", Light, 5));
+    private static string ThreadBat(string accent) =>
+        Mirror(Path("M29-2Q47-4 49-35Q74-26 86 9Q65-1 57 14Q47 10 34 18Z",
+            "#090912", accent, 5)) +
+        Path("M-43 6Q-43-24-18-47L0-30L18-47Q43-24 43 6C43 57-43 57-43 6Z",
+            "#080811", accent, 5) +
+        Mirror(Turn(32, Oval(13,-8,6,12,"#ff263f","none",0)));
+
+    private static string RourouFace() =>
+        Mirror(Path("M39-8L60-28Q78-20 84 0Q71-5 65 8Q56 1 49 13L36 6Z",
+            "#655e78", Light, 4)) +
+        Path("M-49 1Q-68-62-19-46Q0-40 19-46Q68-62 49 1Q71 59 24 48Q0 42-24 48Q-71 59-49 1Z",
+            "#d67513", Light, 5) +
+        Path("M-46 0Q-63-55-18-42Q0-36 18-42Q63-55 46 0Q54 43 20 31Q0 27-20 31Q-54 43-46 0Z",
+            "#ffa348","none",0) +
+        Mirror(Disc(17,-14,5,"#44232b","none",0) + Disc(34,-30,5,"#ffebb8","none",0)) +
+        Pen("M-10-2Q-5 6 0-1Q5 6 10-2","#9e3714",4);
+
+    private static string StarBear() =>
+        Pen("M-2-42L3-53 -3-59 4-66",Light,5) + Disc(4,-66,8,"#ffe175",Light,2) +
+        Mirror(Disc(36,-35,20,"#a1dfb3",Light,4) + Disc(36,-35,11,"#fff2c1","none",0)) +
+        Oval(0,1,50,45,"#a1df91",Light,4) + Oval(0,-3,48,39,"#d8f9a2","none",0) +
+        Mirror(Oval(17,-12,4,10,"#182437","none",0) + Disc(25,3,3,"#ffffff","none",0)) +
+        Turn(-17, Pen("M-48-7C-100-4-89 24 0 24S100-4 48-7", Ink,10) +
+            Pen("M-48-7C-100-4-89 24 0 24S100-4 48-7",Light,6));
 
     private static string Halo(string accent) =>
         Mirror(Turn(-32, Oval(0, 0, 76, 25, "none", Ink, 14) +
@@ -145,9 +164,10 @@ internal static class TeaArt
     {
         ("Nano", "离场") => Group("scale(.85)", Drop("#ef5b70")) + Mirror(Star(49, -11, 15)),
         ("Nano", "合奏") => Keys(accent),
+        ("Nano", "养蝠") => Group("scale(.86)", ThreadBat(Light)),
         ("Nano", _) => Bat(accent),
         ("Komori", "企鹅") => Penguin(),
-        ("Komori", "肉肉") => Meat(accent),
+        ("Komori", "肉肉") => Group("scale(.86)", RourouFace()),
         ("Komori", _) => Swap(accent),
         ("Rin", "残血") => Drop(accent),
         ("Rin", "回血追击") => Healing(accent),
@@ -159,6 +179,7 @@ internal static class TeaArt
         ("Oto", "花钱") => Group("translate(27 -19) scale(.67)", Coin()) + Group("translate(-20 14) scale(.85)", Coin()),
         ("Oto", _) => Coin(),
         ("Uru", "轮换") => Planet(accent),
+        ("Uru", "自动") => Group("scale(.86)", StarBear()),
         ("Uru", "蓄力") => Path("M10 -77L-48 11H-8L-23 73L51 -14H13L33 -77Z", accent) + Star(44, -41, 15),
         ("Uru", _) => Paw(accent),
         ("Shiori", "物理") => Pillow(),
@@ -186,6 +207,11 @@ internal static class TeaArt
         foreach (char c in hero + id) seed = unchecked(seed * 31 + c);
         var random = new System.Random(seed);
         string glyph = Emblem(hero, tags[0], accent);
+        if (hero=="Komori" && id is "T01" or "T02")
+            glyph += id=="T01"
+                ? Path("M-42 58L-2 31L-5 46L42 25L10 59L10 50Z", "#ff5645", Light, 4)
+                : Path("M14 24L39 16L64 24Q64 54 39 69Q14 54 14 24Z", "#347ee0", Light, 4)
+                    + Star(39, 40, 14);
         var body = new StringBuilder();
         if (badge)
         {

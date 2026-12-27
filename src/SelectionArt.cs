@@ -63,13 +63,13 @@ internal static class SelectionArt
     // mutating the relic or changing the other characters' labels.
     static string Summary(HeroData info)=>info.Key switch
     {
-        "Nano"=>"前蝠挡刀，后蝠出击，用牌换位。\n交替打出攻击和技能能养大牵丝蝠。",
+        "Nano"=>"前蝠承伤，后蝠出击，双蝠在场即合奏。\n交替打出攻击和技能能养大牵丝蝠。",
         "Komori"=>"开战获得 1 费保留牌《翻面》。\n回古守获 3 临时敏捷，小森攻击多打 50%。",
-        "Rin"=>"每战存 6 治疗，付血后命中三段回 2 血。\n获胜时回复剩余的治疗量。",
-        "Aine"=>"左出挡 3，右出打 3，每回合各两次。\n每回合首次换边制造温差。",
+        "Rin"=>"起始 6 点红酒。酿酒后当回合命中 3 段，\n将损失的生命酿成红酒。胜利按余量回血。",
+        "Aine"=>"最左触发冷冻，最右触发炙热。\n同回合集齐两种词条制造温差，独张可双触发。",
         "Oto"=>"胜利收 6 金，每满 100 金多收 3 金。\n开战每 40 金亮一鳞，满六鳞戴上头套。",
-        "Uru"=>"MKK 回合结束时自动行动。\n三格都满时再召唤，激发并送走最左一只。",
-        "Shiori"=>"每回合获得 3 层困意，攒够 6 层可清空。\n用牌让敌人入眠，或把困意换成伤害。",
+        "Uru"=>"在头顶的宠物位编排五种 MKK。\n没有空位时，召唤会先激发队首。",
+        "Shiori"=>"每回合获得 6 层困意，最多 12 层。\n3 层可用枕头重击，9 层可让敌人入眠。",
         _=>info.Description
     };
     static string Rules(string text)

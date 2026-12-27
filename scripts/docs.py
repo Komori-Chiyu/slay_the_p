@@ -27,7 +27,7 @@ ILLUSTRATIONS = [
 SCHOOLS = {
     "Nano": ["养蝠", "离场", "合奏"],
     "Komori": ["情绪", "企鹅", "肉肉"],
-    "Rin": ["卖血连击", "残血", "回血追击"],
+    "Rin": ["酿酒连击", "残血", "回血追击"],
     "Aine": ["冷藏", "热端", "温差"],
     "Oto": ["存钱", "花钱", "物理"],
     "Uru": ["自动", "轮换", "蓄力"],
@@ -50,6 +50,9 @@ def catalog(key):
         prefix = uid[0]
         pool = {"B": "基础", "A": "先古", "M": "多人", "T": "衍生"}.get(prefix, "常规")
         rarity = RARITIES.get(prefix) or ("罕见" if uid < "M04" else "稀有")
+        # The campaign fixtures still identify this route by its original key.
+        if key == "Rin":
+            labels = labels.replace("卖血连击", "酿酒连击")
         tags = sorted(labels.split("/"), key=order.index)
         out.append(dict(id=uid, name=name, type=kind, rarity=rarity, pool=pool,
                         tags=tags, cost=cost, text=text, upgrade=upgrade))

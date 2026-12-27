@@ -38,13 +38,13 @@ public sealed class HeroData
     internal Func<Kit> Factory;
     internal string Introduction => Key switch
     {
-        "Nano" => "吸血姬的两只牵丝蝠，一只挡刀，一只出击。换位保护它们，或让它们离场再登台。",
-        "Komori" => "用牌在古守与小森间切换，切回古守获得临时敏捷。每次切换攒 1 点，满 5 点获得《企鹅登场》。",
-        "Rin" => "好胜的天使把生命押在下一次连击上。压低血线打出重拳，再靠命中回血。",
-        "Aine" => "料理台左边冷藏，右边加热。调整手牌顺序，左右开弓制造温差。",
+        "Nano" => "前蝠承伤，后蝠出击。两只牵丝蝠同时在场即可合奏，交替打出攻击与技能让它们回复生命。",
+        "Komori" => "回到古守时获得临时敏捷。每次变身获得 1 点cup值，满 5 点获得《企鹅登场》。",
+        "Rin" => "好胜的天使用生命酿酒。半血时进入莽宫莽形态。红酒能留到胜利回血，也能当场干杯。",
+        "Aine" => "最左触发冷冻，最右触发炙热。用锅铲调整手牌顺序，让两种词条在同一回合触发，制造温差。",
         "Oto" => "想攒五千兆的龙女。存钱养鳞，花钱加购，也可以靠越打越强的零费龙爪解决对手。",
         "Uru" => "熊熊星的访客带着 MKK 来了。让宠物轮流出击，或把蓄满力的那只送出队列。",
-        _ => "守夢人的晚安会让敌人睡着。攒够困意之后，也能选择用枕头把它们打睡。"
+        _ => "守夢人每回合获得 6 层困意。攒到 3 层就能释梦重击，也可以攒到 9 层让敌人入眠。"
     };
     internal HeroData(string key,string name,int hp,string color,string relic,string desc,Func<Kit> factory)
     {
@@ -58,6 +58,9 @@ public abstract class TeaHero : PlaceholderCharacterModel
     public abstract HeroData Info { get; }
     public override MegaCrit.Sts2.Core.Nodes.Combat.NCreatureVisuals CreateCustomVisuals() =>
         BattleArt.Create(Info);
+    // Compendium filters and dialogue bubbles read the two textures directly.
+    public override string CustomIconTexturePath => TeaIcons.Compendium(Info,false);
+    public override string CustomIconOutlineTexturePath => TeaIcons.Compendium(Info,true);
     public override Control CustomIcon {
         get {
             var icon=new TextureRect {
@@ -161,7 +164,24 @@ public abstract class TeaCard : CustomCardModel
         preview.Upgrade(DynamicVars);
         if(D.Delta!=0) EnergyCost.UpgradeBy(D.Delta);
         if(D.Upgrade.Contains("移除消耗")) RemoveKeyword(CardKeyword.Exhaust);
+        if(D.Upgrade.Contains("获得保留")) AddKeyword(CardKeyword.Retain);
     }
+    // Use the game's normal hand highlights. Energy, play phase and selection
+    // overlays remain the responsibility of NHandCardHolder.
+    private CardCue CurrentCue
+    {
+        get
+        {
+            if(!IsMutable || CombatState==null || Owner?.PlayerCombatState==null) return CardCue.Normal;
+            var kit=Kit.For(Owner,D.Hero);
+            if(!kit.Can(D.Id,IsUpgraded)) return CardCue.Red;
+            if(D.Target==TargetType.AnyAlly && !CombatState.Players.Any(p=>p!=Owner && p.Creature.IsAlive))
+                return CardCue.Red;
+            return kit.Cue(this);
+        }
+    }
+    protected override bool ShouldGlowGoldInternal => CurrentCue==CardCue.Gold;
+    protected override bool ShouldGlowRedInternal => CurrentCue==CardCue.Red;
     protected override bool IsPlayable => !IsMutable || CombatState==null || Kit.For(Owner,D.Hero).Can(D.Id,IsUpgraded);
     protected override Task OnPlay(PlayerChoiceContext ctx,CardPlay play) => Kit.For(play.Player,D.Hero).Resolve(ctx,play,D.Id);
 }
@@ -188,6 +208,7 @@ public abstract partial class TeaRelic : CustomRelicModel
         if (!ClaimStarter()) return;
         var k=Kit.Reset(Owner,Info);
         k.EnhancedStarter = this is RefinedTeaRelic;
+        if (k is RinKit rin) rin.BindRing(this);
         await k.Start();
         Hud.Show(k);
     }
@@ -213,8 +234,12 @@ public abstract partial class TeaRelic : CustomRelicModel
             await k.Resolve(choiceContext,cardPlay,"");
         Hud.Refresh(k);
     }
-    public override Task AfterCurrentHpChanged(Creature creature,decimal delta) =>
-        delta!=0 && creature==Owner.Creature && CombatManager.Instance.IsInProgress && Live is RinKit k ? k.OnHeal((int)delta) : Task.CompletedTask;
+    public override async Task AfterCurrentHpChanged(Creature creature,decimal delta)
+    {
+        if (delta==0 || creature!=Owner.Creature || !CombatManager.Instance.IsInProgress || Live is not RinKit k) return;
+        await k.OnHeal((int)delta);
+        Hud.Refresh(k);
+    }
     public override async Task AfterCombatVictory(CombatRoom room)
     {
         if (Live is not { } k) return;

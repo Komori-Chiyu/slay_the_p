@@ -10,6 +10,6 @@ internal sealed partial class Campaign
         new("Aine",   "右右左",   OpeningHand, "B02 B04 B01",     23,8,0),
         new("Oto",    "初次龙爪", OpeningHand, "B04 C03 B01 B01", 15,7,0),
         new("Uru",    "一次集火", OpeningHand, "B04 B01 B02",     15,5,0),
-        new("Shiori", "三层困意", OpeningHand, "B04 B01 B02",     14,5,0)
+        new("Shiori", "六层困意", OpeningHand, "B04 B01 B02",     26,5,1)
     ];
 }

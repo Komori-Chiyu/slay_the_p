@@ -60,8 +60,7 @@ internal sealed partial class Campaign
     void NoteChoice(string prompt,string option)
     {
         string name=prompt.StartsWith("加购")&&option!="不加购"?"purchase":
-            option.StartsWith("清空")?(option.Contains("入眠")?"sleep":"spend"):
-            prompt.StartsWith("指挥肉肉")? "command":
+            prompt.StartsWith("储肉")? "command":
             prompt.StartsWith("冷藏")&&option!="跳过"?"retain":
             prompt.StartsWith("牵丝")?"thread":"";
         if(name!="")commands[name]=commands.GetValueOrDefault(name)+1;

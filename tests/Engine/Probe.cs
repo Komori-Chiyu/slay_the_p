@@ -54,6 +54,30 @@ public static partial class Probe
     static bool Flag(string key)=>System.Environment.GetEnvironmentVariable("TEA_"+key)=="1";
     static CanvasLayer Hud=>NCombatRoom.Instance!.GetNode<CanvasLayer>("TeaCombat");
     static string Readout()=>string.Join(" ",Hud.FindChildren("*","Label",true,false).Cast<Label>().Select(l=>l.Text));
+    static TeaCounter[] Counters(Creature creature) =>
+        NCombatRoom.Instance!.GetCreatureNode(creature)!.FindChildren("*","",true,false)
+            .OfType<NPower>().Where(n=>n.IsVisibleInTree() && !n.IsQueuedForDeletion())
+            .Select(n=>n.Model).OfType<TeaCounter>().ToArray();
+    static void CheckCounter<T>(Creature creature,int? expected) where T:TeaCounter
+    {
+        var model=Counters(creature).OfType<T>().SingleOrDefault();
+        Check(model?.DisplayAmount==expected,
+            $"{typeof(T).Name} expected {expected} got {model?.DisplayAmount} on {creature}");
+        Check(!creature.Powers.OfType<TeaCounter>().Any(),"display counter affected gameplay");
+        if(model!=null)
+        {
+            var slot=NCombatRoom.Instance!.GetCreatureNode(creature)!.FindChildren("*","",true,false)
+                .OfType<NPower>().Single(n=>n.Model==model && n.IsVisibleInTree() && !n.IsQueuedForDeletion());
+            Check(slot.GetNode<TextureRect>("%Icon").Texture is AtlasTexture texture &&
+                texture==model.Icon && texture.Atlas!=null && texture.GetWidth()==128,
+                "empty power icon "+typeof(T).Name);
+            string tooltip=model.Description.GetFormattedText();
+            Check(tooltip.Length>0 && !tooltip.Contains("{Tea"),"unresolved tooltip "+tooltip);
+            Check(model.HoverTips.OfType<HoverTip>().Any(t=>t.Description.Contains(tooltip)),
+                "missing power tooltip "+typeof(T).Name);
+            GD.Print($"TEATEST counter {typeof(T).Name} {model.DisplayAmount} {tooltip}");
+        }
+    }
     static Rect2 Frame(Creature c)
     {
         var sprite=NCombatRoom.Instance!.GetCreatureNode(c)!.Visuals.GetNode<Sprite2D>("%Visuals");
@@ -95,8 +119,26 @@ public static partial class Probe
         };
         Check(icons.Length==count,$"{Hero} indicators {icons.Length} expected {count}");
         foreach(var icon in icons)
-            Check(icon.GetNode<Sprite2D>("Art").Texture is AtlasTexture t && t.Atlas.GetSize()==new Vector2(1254,1254),
+        {
+            var t=icon.GetNode<Sprite2D>("Art").Texture as AtlasTexture;
+            Check(t!=null && t.Region.HasArea() && (Hero is "Nano" or "Uru" or "Komori"
+                ? t.ResourceName.StartsWith("TeaCompanion/") : t.Atlas.GetSize()==new Vector2(1254,1254)),
                 "missing indicator sprite "+icon.Name);
+            Check(!icon.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.IsVisibleInTree() &&
+                !(Hero=="Nano" && l.FindParent("Tea*BatHealth") is NHealthBar)),
+                "floating companion label "+icon.Name);
+        }
+        if(Hero=="Uru")
+        {
+            CheckCounter<TeaPetLine>(p.Creature,null);
+            CheckCounter<TeaEvoke>(p.Creature,null);
+            Check(room.GetCreatureNode(p.Creature)!.Visuals.GetNode<Node2D>("TeaMkkRack").GetChildCount()
+                ==(Flag("UPGRADE")?4:3),"missing MKK slots");
+        }
+        if(Hero=="Nano" && first)
+        {
+            CheckBatBars(p.Creature,3,3);
+        }
         if(Hero=="Aine")
         {
             var cards=p.PlayerCombatState!.Hand.Cards;
@@ -108,7 +150,7 @@ public static partial class Probe
         {
             var body=room.GetCreatureNode(p.Creature)!.Visuals.GetNode<Sprite2D>("%Visuals");
             var head=body.Position.Y-body.Texture.GetHeight()*body.Scale.Y/2;
-            Check(icons.All(icon=>icon.Position.Y+64<head),"MKK overlaps head");
+            Check(icons.All(icon=>Math.Abs(icon.Position.X)>165 || icon.Position.Y+45<head),"MKK overlaps head");
         }
         GD.Print($"TEATEST indicators {Hero} {count} first={first} sleep={asleep}");
     }
@@ -143,10 +185,69 @@ public static partial class Probe
         Check(count==735,"foreign coverage "+count);
         GD.Print("TEATEST PASS glass 49 pools 735 cards");
     }
+    static async Task CheckHair(Player p,Creature enemy)
+    {
+        var self=p.Creature;
+        var visual=NCombatRoom.Instance!.GetCreatureNode(self)!.Visuals;
+        async Task Inspect(string suffix,int? front,int? rear,params int[] frames)
+        {
+            await Delay(.45);
+            PlayerFrame(self);
+            bool right=visual.GetNode<Node2D>("TeaLockRight").Visible;
+            bool left=visual.GetNode<Node2D>("TeaLockLeft").Visible;
+            Check(right==(suffix is "" or ".rearGone") && left==(suffix is "" or ".frontGone"),
+                $"wrong hair right={right} left={left} expected {suffix}");
+            CheckBatBars(self,front,rear);
+            var units=visual.FindChildren("TeaCompanion*","Node2D",true,false)
+                .OfType<Node2D>().OrderByDescending(n=>n.Position.X).ToArray();
+            Check(units.Any(n=>n.Position.X>0)==right && units.Any(n=>n.Position.X<0)==left,
+                "bat and hair separated "+suffix);
+            var art=units.Select(n=>n.GetNode<Sprite2D>("Art").Texture.ResourceName).ToArray();
+            Check(art.SequenceEqual(frames.Select(i=>"TeaCompanion/"+i)),"wrong bats "+string.Join(",",art));
+            await Capture("nano"+suffix+"-"+(front??0));
+        }
+        Task Hit(int damage)=>CreatureCmd.Damage(new BlockingPlayerChoiceContext(),self,damage,
+            ValueProp.Move,enemy,null,null);
+        await Inspect("",3,3,0,1);
+        await CheckBatTip(self,true);
+        await CheckBatTip(self,false);
+        int hp=self.CurrentHp;
+        await Hit(1);
+        await Inspect("",2,3,2,1);
+        await Hit(2);
+        await Inspect(".frontGone",3,null,0);
+        await CheckBatTip(self,true);
+        await Hit(3);
+        await Inspect(".bothGone",null,null);
+        Check(self.CurrentHp==hp,"bat interception changed player health");
+        // Leave room for the three probes, the revive draw and 松手！.
+        foreach(var card in p.PlayerCombatState!.Hand.Cards.Take(2).ToArray())
+            await CardPileCmd.Add(card,PileType.Discard);
+        var black=await Give(p,ModelDb.Card<NanoC03>());
+        var white=await Give(p,ModelDb.Card<NanoC15>());
+        var duet=await Give(p,ModelDb.Card<TeaDuet>());
+        Check(!black.ShouldGlowGold && !white.ShouldGlowGold && !duet.ShouldGlowGold,"gold before first play");
+        await Play(p,await Give(p,ModelDb.Card<NanoC16>()),null);
+        Check(black.ShouldGlowGold && !white.ShouldGlowGold && duet.ShouldGlowGold,"gold after skill");
+        await Inspect(".rearGone",3,null,0);
+        await Play(p,await Give(p,ModelDb.Card<NanoC16>()),null);
+        await Inspect("",3,3,0,1);
+        await Play(p,await Give(p,ModelDb.Card<NanoC14>()),null,"后蝠");
+        await Inspect(".rearGone",3,null,0);
+        CheckCounter<TeaBatExit>(self,3);
+        await Play(p,black,enemy);
+        Check(white.ShouldGlowGold && !duet.ShouldGlowGold,"gold after attack");
+        await Play(p,await Give(p,ModelDb.Card<NanoU15>()),null);
+        await CheckBatTip(self,true,true);
+        GD.Print("TEATEST gold Nano skill and attack");
+        GD.Print("TEATEST PASS hair Nano");
+        Tree.Quit();
+    }
     static async Task CheckForms(Player p)
     {
         var self=p.Creature;
         var normal=PlayerFrame(self);
+        CheckCounter<TeaTransformCharge>(self,0);
         var combat=self.CombatState!;
         var state=p.PlayerCombatState!;
         var enemy=combat.HittableEnemies.First();
@@ -170,7 +271,8 @@ public static partial class Probe
         await Play(p,flip,null);
         Check(state.Energy==2 && self.HasPower<TeaMoriStance>() && !self.HasPower<TeaHomeStance>(),"flip cost and power");
         var mori=PlayerFrame(self);
-        Check(mori!=normal && Readout().Contains("小森"),"mori");
+        Check(mori!=normal,"mori");
+        CheckCounter<TeaTransformCharge>(self,1);
         Preview(strike,9);
         var hood=state.Hand.Cards.OfType<KomoriB04>().FirstOrDefault()??await Give(p,ModelDb.Card<KomoriB04>());
         Preview(hood,9,false);
@@ -184,18 +286,24 @@ public static partial class Probe
         await Play(p,await Give(p,ModelDb.Card<KomoriB04>()),null);
         Check(self.GetPowerAmount<DexterityPower>()==3,"same form cannot stack");
         await Play(p,await Give(p,ModelDb.Card<KomoriC14>()),null);
+        CheckCounter<TeaTransformCharge>(self,4);
         await Play(p,await Give(p,ModelDb.Card<KomoriC19>()),null);
+        CheckCounter<TeaTransformCharge>(self,0);
         var ticket=state.Hand.Cards.OfType<KomoriT04>().Single();
         Check(ticket.Keywords.Contains(CardKeyword.Retain) && self.HasPower<TeaHomeStance>(),"manual penguin");
         await Play(p,ticket,null);
         var penguin=PlayerFrame(self);
-        Check(penguin!=normal && penguin!=mori && Readout().Contains("企鹅"),"penguin");
+        var companion=NCombatRoom.Instance!.GetCreatureNode(self)!.Visuals
+            .FindChildren("TeaCompanion*","Node2D",true,false).OfType<Node2D>().Single();
+        Check(companion.GetNode<Sprite2D>("Art").Texture.ResourceName=="TeaCompanion/3","idle Rourou");
+        Check(penguin!=normal && penguin!=mori && self.HasPower<TeaPenguinStance>(),"penguin");
         Check(self.GetPowerAmount<SlipperyPower>()==3 && self.GetPowerAmount<GigantificationPower>()==1,"penguin buffs");
         var dance=await Give(p,ModelDb.Card<KomoriU07>());
         Preview(dance,15);
         await Capture("penguin");
         var handCount=state.Hand.Cards.Count;
         await Play(p,state.Hand.Cards.OfType<KomoriT02>().Single(),null);
+        CheckCounter<TeaRourou>(self,1);
         Check(state.Hand.Cards.Count==handCount && self.HasPower<GigantificationPower>(),"helper draws, triple stays");
         await Play(p,dance,enemy);
         Check(enemy.CurrentHp==561 && !self.HasPower<GigantificationPower>(),"triple both hits only");
@@ -212,7 +320,7 @@ public static partial class Probe
                 p.PlayerCombatState!.Phase==PlayerTurnPhase.Play)break;
         }
         await Delay(.5);
-        Check(combat.RoundNumber>turn && PlayerFrame(self)==normal && Readout().Contains("古守"),"restore komori");
+        Check(combat.RoundNumber>turn && PlayerFrame(self)==normal,"restore komori");
         Check(self.GetPowerAmount<DexterityPower>()==3 && self.HasPower<TeaHomeStance>(),"one temporary dex on return");
         GD.Print("TEATEST PASS forms Komori");
         Tree.Quit();
@@ -225,7 +333,7 @@ public static partial class Probe
         var sprite=NCombatRoom.Instance!.GetCreatureNode(p.Creature)!.Visuals.GetNode<Sprite2D>("%Visuals");
         string outfit=sprite.Texture.ResourceName;
         Check(mask?outfit=="TeaPortrait/Oto.mask":outfit is "TeaPortrait/Oto" or "TeaPortrait/Oto.battle","threshold art");
-        Check(Readout().Contains(mask?"亮鳞 6":"亮鳞 5"),"threshold scales");
+        CheckCounter<TeaScales>(p.Creature,mask?6:5);
         if(Flag("RENDER"))
         {
             // The animated top bar can still show the previous amount on a slow frame.
@@ -269,19 +377,28 @@ public static partial class Probe
         await Delay(.3);
         return c;
     }
-    static async Task Play(Player p,CardModel c,Creature? target)
+    static async Task Play(Player p,CardModel c,Creature? target,string? pick=null)
     {
         var state=p.PlayerCombatState!;
+        Check(state.Hand.Cards.Contains(c),"test card did not enter hand "+c.Title);
         Check(c.TryManualPlay(target),"play refused "+c.Title);
         for(int i=0;i<90;i++)
         {
             await Delay(.12);
+            if(pick is "前蝠" or "后蝠" && ChoiceScreen() is {} screen)
+            {
+                await SelectOption(screen,pick);
+                pick=null;
+            }
             var grid=Hud.FindChildren("*","GridContainer",true,false).OfType<GridContainer>()
                 .LastOrDefault(g=>g.IsVisibleInTree()&&!g.IsQueuedForDeletion());
             if(grid!=null && grid.GetChildCount()>0)
             {
+                Check(Hero is not ("Nano" or "Aine"),"unexpected custom choice window");
                 var opts=grid.GetChildren().OfType<Button>().ToArray();
-                var button=opts.FirstOrDefault(o=>o.Text.StartsWith("清空")||o.Text.Contains("龙爪")||
+                Check(!opts.Any(o=>o.Text.Contains("保留困意")),"unexpected sleep payment dialog");
+                var button=pick!=null ? opts.Single(o=>o.Text.StartsWith(pick)) :
+                    opts.FirstOrDefault(o=>o.Text.Contains("龙爪")||
                     Flag("SPEND")&&o.Text.Contains("余 198 金")||Flag("MASK")&&o.Text.Contains("余 236 金"))??opts[0];
                 GD.Print("TEATEST picked "+button.Text);
                 button.EmitSignal(Button.SignalName.Pressed);
@@ -314,7 +431,7 @@ public static partial class Probe
         await Play(p,await Give(p,ModelDb.Card<OtoU15>()),null);
         Check(pcs.Hand.Cards.OfType<OtoC07>().Count()==1,"missing recovered eye");
         await Attack(pcs.Hand.Cards.OfType<OtoC03>().Single(),5);
-        Check(Readout().Contains("12"),"interest display "+Readout());
+        CheckCounter<TeaInterest>(p.Creature,12);
         await Attack(pcs.Hand.Cards.OfType<OtoC07>().Single(),6);
         // The game checks victory after a player action. Leave one HP, then use
         // the standard input path so the after-victory hooks run normally.
@@ -345,8 +462,9 @@ public static partial class Probe
         var purchase=pcs.Hand.Cards.OfType<OtoB03>().FirstOrDefault()??await Give(p,ModelDb.Card<OtoB03>());
         await Play(p,purchase,target);
         Check(p.Gold==198 && p.Creature.Block==4 && before-target.CurrentHp==25,"purchase");
-        Check(Readout().Contains("亮鳞 5")&&Readout().Contains("预计利息 9"),"scales moved "+Readout());
-        GD.Print($"TEATEST cash purchase hp={p.Creature.MaxHp}, gold={p.Gold}, HUD="+Readout());
+        CheckCounter<TeaScales>(p.Creature,5);
+        CheckCounter<TeaInterest>(p.Creature,9);
+        GD.Print($"TEATEST cash purchase hp={p.Creature.MaxHp}, gold={p.Gold}");
         await CreatureCmd.Damage(new BlockingPlayerChoiceContext(),target,target.CurrentHp-1,ValueProp.Unpowered,p.Creature,null,null);
         var final=pcs.Hand.Cards.OfType<OtoB01>().FirstOrDefault()??await Give(p,ModelDb.Card<OtoB01>());
         Check(final.TryManualPlay(target),"finisher refused");
@@ -366,6 +484,8 @@ public static partial class Probe
         if(Flag("GATE"))GD.Print("TEATEST Paryi hp 700");
         int weakened=max/2-5;
         Check(Frame(boss).Position==Vector2.Zero,"projection sprite");
+        CheckCounter<TeaProjection>(boss,1);
+        Check(string.IsNullOrWhiteSpace(Readout()),"boss banner "+Readout());
         await Capture("paryi");
         var ctx=new BlockingPlayerChoiceContext();
         async Task Round()
@@ -378,29 +498,56 @@ public static partial class Probe
                 if(combat.RoundNumber>before && combat.CurrentSide==CombatSide.Player && p.PlayerCombatState!.Phase==PlayerTurnPhase.Play)break;
             }
             await Delay(.7);
-            GD.Print($"TEATEST boss hp={boss.CurrentHp}, player={p.Creature.CurrentHp} round={combat.RoundNumber} next={boss.Monster!.NextMove.Id} phase={p.PlayerCombatState!.Phase} HUD={Readout()}");
+            GD.Print($"TEATEST boss hp={boss.CurrentHp}, player={p.Creature.CurrentHp} round={combat.RoundNumber} next={boss.Monster!.NextMove.Id} phase={p.PlayerCombatState!.Phase} {boss.Monster.Title.GetFormattedText()}");
             Check(combat.RoundNumber>before,"stuck enemy turn");
         }
         Engine.TimeScale=2;
+        if(Flag("SLEEP"))
+        {
+            CheckCounter<TeaSleepiness>(p.Creature,6);
+            var strike=await Give(p,ModelDb.Card<ShioriB04>());
+            var quiet=await Give(p,ModelDb.Card<ShioriC16>());
+            Check(strike.ShouldGlowGold && !quiet.ShouldGlowGold,"incorrect gold at six stacks");
+            await Play(p,quiet,boss);
+            CheckCounter<TeaSleepiness>(p.Creature,9);
+            Check(!boss.IsStunned,"sleep rechecked after fallback");
+        }
         await CreatureCmd.Damage(ctx,boss,4,ValueProp.Unpowered,p.Creature,null,null);
         Check(boss.CurrentHp==max,"projection "+boss.CurrentHp);
         await CreatureCmd.Damage(ctx,boss,max-weakened,ValueProp.Unpowered,p.Creature,null,null);
         Check(boss.CurrentHp==weakened,"break projection "+boss.CurrentHp);
         await Round();
         Check(boss.Monster!.NextMove.Id=="DRAFT_MOVE","phase switch");
-        Check(boss.Monster.Title.GetFormattedText()=="太阳神帕里" && Readout().Contains("太阳神帕里"),"solar title "+Readout());
+        Check(boss.Monster.Title.GetFormattedText()=="太阳神帕里","solar title");
+        CheckCounter<TeaProjection>(boss,null);
+        CheckCounter<TeaSolar>(boss,1);
         Check(Frame(boss).Position==new Vector2(627,0),"solar sprite");
         if(Flag("SLEEP"))
         {
-            await Play(p,await Give(p,ModelDb.Card<ShioriC16>()),boss);
+            CheckCounter<TeaSleepiness>(p.Creature,12);
+            var strike=await Give(p,ModelDb.Card<ShioriB04>());
+            var shield=await Give(p,ModelDb.Card<ShioriU22>());
+            var quiet=await Give(p,ModelDb.Card<ShioriC16>());
+            Check(strike.ShouldGlowGold && shield.ShouldGlowGold && quiet.ShouldGlowGold,"missing gold at twelve stacks");
+            strike.UpdateDynamicVarPreview(CardPreviewMode.Normal,boss,strike.DynamicVars);
+            shield.UpdateDynamicVarPreview(CardPreviewMode.Normal,null,shield.DynamicVars);
+            Check(strike.DynamicVars["Damage"].PreviewValue==32 && shield.DynamicVars["Block"].PreviewValue==36,
+                "sleep damage/block preview at twelve");
+            await Play(p,quiet,boss);
             Check(boss.IsStunned,"not asleep");
+            CheckCounter<TeaSleepiness>(p.Creature,0);
+            Check(!strike.ShouldGlowGold && !shield.ShouldGlowGold,"gold remained after automatic payment");
+            GD.Print("TEATEST gold Shiori automatic sleep");
+            CheckCounter<TeaAsleep>(boss,1);
             CheckSupport(p,false,true);
             await Round();
             Check(boss.Monster.NextMove.Id=="DRAFT_MOVE","did not return to solar phase");
+            CheckCounter<TeaAsleep>(boss,null);
             CheckSupport(p,false);
         }
         await Round();
         Check(combat.HittableEnemies.Any(e=>e.Monster is Sketch && e.CurrentHp==e.MaxHp),"missing sketch");
+        CheckCounter<TeaDraft>(combat.HittableEnemies.Single(e=>e.Monster is Sketch),1);
         await Capture("solar");
         await CreatureCmd.Heal(p.Creature,70);
         await Round();
@@ -411,8 +558,8 @@ public static partial class Probe
             await CreatureCmd.Heal(p.Creature,70);
             await Round();
             var sketch=combat.HittableEnemies.Single(c=>c.Monster is Sketch);
-            await Play(p,await Give(p,ModelDb.Card<ShioriR11>()),sketch);
-            await Play(p,await Give(p,ModelDb.Card<ShioriU18>()),boss);
+            await Play(p,await Give(p,ModelDb.Card<ShioriR09>()),null);
+            CheckCounter<TeaSleepiness>(p.Creature,0);
             Check(sketch.IsStunned && boss.IsStunned,"double sleep");
             await Round();
             Check(!combat.HittableEnemies.Any(e=>e.Monster is Sketch) && boss.Monster.NextMove.Id=="DRAFT_MOVE","did not interrupt finish");
@@ -563,9 +710,23 @@ public static partial class Probe
         Check(p.PlayerCombatState?.Phase==PlayerTurnPhase.Play && p.Creature.CurrentHp==hero.Creature.CurrentHp &&
             p.Gold==hero.Gold && p.Deck.Cards.Select(c=>c.Id).SequenceEqual(hero.Deck.Cards.Select(c=>c.Id)) &&
             p.Relics.Select(r=>r.Id).SequenceEqual(hero.Relics.Select(r=>r.Id)),"lost state or healed twice");
-        Check(Readout().Contains("帕里"),"boss HUD not restored");
+        CheckCounter<TeaProjection>(p.Creature.CombatState!.HittableEnemies.Single(),1);
         GD.Print($"TEATEST cold resume {Hero} hp={p.Creature.CurrentHp} deck={p.Deck.Cards.Count} gold={p.Gold}");
         await CheckBoss(p);
+    }
+    // Compare the actual native rich text to the data row, independently of
+    // the preview variable bindings. Keep all numbers, punctuation and units.
+    static void CheckFace(string actual, string source, string card)
+    {
+        const string energy="[img]res://images/packed/sprite_fonts/ironclad_energy_icon.png[/img]";
+        string expected=System.Text.RegularExpressions.Regex.Replace(source,@"(?<=\d) (?=伤害|固定伤害|格挡|生命|(?:临时)?(?:力量|敏捷))","点");
+        for(int i=1;i<=3;i++)expected=expected.Replace($"{i} 能量",string.Concat(Enumerable.Repeat(energy,i)));
+        expected=expected.Replace(" ","");
+        string plain=actual.Replace("[gold]","").Replace("[/gold]","").Replace("\n","");
+        if(source.TrimEnd('。').Contains('。'))Check(actual.Contains('\n'),"missing line break "+card);
+        Check(plain.Contains(expected) && !actual.Contains('{') && !actual.Contains('}') &&
+              actual.Split("[gold]").Length==actual.Split("[/gold]").Length,
+              $"wrong face {card}: {actual} expected {expected}");
     }
     static async Task Verify(NMainMenu menu)
     {
@@ -618,6 +779,18 @@ public static partial class Probe
                     if(card.Portrait is AtlasTexture) illustrated++;
                     Check(card.Portrait!=null,card.Title+" no portrait");
                     var expected=card.Localization.Where(e=>e.Item1.StartsWith("help")).Select(e=>e.Item2).ToArray();
+                    if(h.Info.Key=="Nano")
+                    {
+                        Check(!expected.Contains("挡刀"),"obsolete bat keyword");
+                        if(card.D.Text.Contains("交替"))Check(expected.Contains("交替"),"missing alternation "+card.Title);
+                        if(card.D.Text.Contains("合奏"))Check(expected.Contains("合奏"),"missing duet "+card.Title);
+                    }
+                    if(h.Info.Key=="Aine")
+                    {
+                        var flags=TeaForecast.AineKit.Keywords(card.D.Id);
+                        Check(flags==(card.D.Text.Contains("冷冻："),card.D.Text.Contains("炙热：")),"temperature text "+card.Title);
+                        Check(flags==(card.D.Final.Contains("冷冻："),card.D.Final.Contains("炙热：")),"temperature upgrade "+card.Title);
+                    }
                     if(expected.Length>0)
                     {
                         var tips=card.HoverTips.OfType<HoverTip>().Where(t=>t.Id.Contains(".help")).ToArray();
@@ -625,19 +798,37 @@ public static partial class Probe
                         withTips++; tipsCount+=tips.Length;
                     }
                     var initial=copy.GetDescriptionForPile(PileType.None);
-                    Check(initial.Contains(card.D.Text),"wrong description "+card.Title+" "+initial);
+                    CheckFace(initial,card.D.Text,card.Title);
+                    foreach(string term in new[]{"交替","合奏","释梦","添火","磨爪","酿酒","饮酒","储肉","变身","cup值","莽宫莽形态","醉酒","入眠","换位","冷藏","激发"})
+                    {
+                        if(!card.D.Text.Contains(term))continue;
+                        Check(expected.Contains(term) || expected.Contains("已"+term),card.Title+" missing "+term);
+                        Check(initial.Contains(term+"[/gold]"),card.Title+" missing color "+term);
+                    }
                     copy.UpgradeInternal(true);
                     copy.FinalizeUpgradeInternal();
                     var upgraded=copy.GetDescriptionForPile(PileType.None);
-                    Check(copy.IsUpgraded&&upgraded.Contains(card.D.Final),"upgrade "+card.Title+" "+upgraded);
+                    Check(copy.IsUpgraded,"upgrade "+card.Title);
+                    CheckFace(upgraded,card.D.Final,card.Title+"+");
                     if(card.D.Cost>=0)Check(copy.EnergyCost.GetResolved()==card.D.Cost+card.D.Delta,"cost "+card.Title);
                     if(card.D.Upgrade.Contains("移除消耗"))Check(!copy.Keywords.Contains(CardKeyword.Exhaust),"keyword");
+                    if(card is AineB03)Check(!card.Keywords.Contains(CardKeyword.Retain) && copy.Keywords.Contains(CardKeyword.Retain),"spatula retain");
                     if(card.D.Id=="B03")GD.Print("TEATEST upgraded "+card.Title+" "+upgraded.Replace("\n"," "));
                 }
             }
             var neutral=ModelDb.CardPool<ColorlessCardPool>().AllCards
                 .Concat(ModelDb.CardPool<EventCardPool>().AllCards).OfType<NeutralTeaCard>().ToList();
             Check(neutral.Count==7 && neutral.All(c=>c.Portrait!=null),"neutral portraits");
+            foreach(var card in neutral)
+            {
+                var copy=card.ToMutable();
+                string normal=copy.GetDescriptionForPile(PileType.None);
+                copy.UpgradeInternal(true);
+                copy.FinalizeUpgradeInternal();
+                string upgraded=copy.GetDescriptionForPile(PileType.None);
+                Check(normal!=upgraded && !normal.Contains('{') && !upgraded.Contains('{'),"neutral text "+card.Title);
+            }
+            GD.Print("TEATEST faces 650 basic and upgraded");
             illustrated+=neutral.Count(c=>c.Portrait is AtlasTexture);
             GD.Print($"TEATEST tips cards={withTips} tips={tipsCount}");
             Check(withTips>=350 && tipsCount>=400,"missing glossary");
@@ -668,8 +859,14 @@ public static partial class Probe
                 Check(h.StartingRelics[0].Icon!=null,"missing relic icon "+h.Info.Key);
             }
             GD.Print("TEATEST catalog valid");
+            if(Flag("FACES"))
+            {
+                await RenderFaces(heroes.SelectMany(h=>h.CardPool.AllCards.OfType<TeaCard>()).Concat<CardModel>(neutral));
+                Tree.Quit();return;
+            }
             if(Flag("SELECT"))
             {
+                await CheckIcons(heroes);
                 MegaCrit.Sts2.Core.Saves.SaveManager.Instance.SetFtuesEnabled(false);
                 var screen=menu.SubmenuStack.GetSubmenuType<NCharacterSelectScreen>();
                 screen.InitializeSingleplayer();
@@ -746,12 +943,22 @@ public static partial class Probe
             {
                 var visit=original.ToMutable();
                 await visit.BeginEvent(p,null,false);
+                if(original is TeaMissingPet)
+                {
+                    Check(visit.InitialDescription.LocEntryKey.EndsWith(".pages.INITIAL_"+Hero!.ToUpperInvariant()+".description"),
+                        "missing pet perspective "+visit.InitialDescription.LocEntryKey);
+                    GD.Print("TEATEST pet visitor "+Hero+" "+visit.InitialDescription.GetFormattedText());
+                }
                 Check(visit.CurrentOptions.Count==3,original.Title.GetFormattedText());
                 Check(visit.CurrentOptions.All(o=>o.Title.GetFormattedText().Length>0),"option text");
                 Check(visit.CreateInitialPortrait() is AtlasTexture t && t.Region.Size==new Vector2(608,304),"event icon");
                 await visit.CurrentOptions.Last().Chosen();
+                if(original is TeaMissingPet)
+                    Check(visit.Description!.LocEntryKey.EndsWith(".pages.LEAVE_"+Hero!.ToUpperInvariant()+".description"),
+                        "missing pet farewell");
             }
             GD.Print("TEATEST visits 7/7");
+            if(Flag("ROOMS")){await CheckRooms(p);return;}
             if(Flag("ARCHITECT")){await ArchitectChecks.Run(p,Flag("DECLINE"),Capture);return;}
             if(Flag("MASK")||Flag("UNMASKED"))await PlayerCmd.SetGold(Flag("MASK")?240:239,p);
             if(Flag("SPEND"))
@@ -773,8 +980,14 @@ public static partial class Probe
                 var from=p.Relics.OfType<TeaRelic>().Single();
                 var to=from.GetUpgradeReplacement()!;
                 Check(to is RefinedTeaRelic,"upgrade missing");
+                if(from is RinRelic ring)ring.WineBonus=1; // prior combat with Champion's Key
                 await RelicCmd.Replace(from,to.ToMutable());
                 Check(p.Relics.OfType<TeaRelic>().Single() is RefinedTeaRelic,"upgrade duplicate");
+                if(from is RinRelic)
+                {
+                    var loaded=Player.FromSerializable(p.ToSerializable()).Relics.OfType<RefinedRin>().Single();
+                    Check(loaded.WineBonus==1 && ((RefinedRin)to).WineBonus==0,"wine bonus lost on upgrade or save");
+                }
                 GD.Print("TEATEST starter upgraded "+to.Title.GetFormattedText());
             }
             bool boss=Flag("BOSS");
@@ -788,9 +1001,13 @@ public static partial class Probe
             var state=p.PlayerCombatState!;
             GD.Print("TEATEST initial hand "+string.Join(",",state.Hand.Cards.Select(c=>c.Title)));
             Check(state.Hand.Cards.Count>=5,"no cards drawn");
+            if(Hero=="Shiori" && !boss)CheckCounter<TeaSleepiness>(p.Creature,Flag("UPGRADE")?9:6);
+            if(Hero=="Rin" && !boss)CheckCounter<TeaHalo>(p.Creature,Flag("UPGRADE")?10:6);
             if(Flag("NATIVE")){await NativeHand(p);return;}
+            if(Flag("EDGES")){await CheckEdges(p);return;}
             var nativeChoices=new ProbeChoices();
-            using var selection=RunManager.Instance.CardSelectorStack.UseLocalSelector(nativeChoices);
+            using var selection=Hero=="Nano" && (Flag("HAIR") || Flag("CUES"))
+                ? null : RunManager.Instance.CardSelectorStack.UseLocalSelector(nativeChoices);
             PlayerFrame(p.Creature);
             if (Flag("RESUME"))
             {
@@ -802,9 +1019,15 @@ public static partial class Probe
             }
             var target=p.Creature.CombatState!.HittableEnemies.First();
             if(boss) {await CheckBoss(p);return;}
+            if(Flag("MKK")) {await CheckMkk(p,target);return;}
+            if(Flag("CUES")) {await CheckHandCues(p,target);return;}
             if(Flag("SPEND")) {await CheckSpending(p,target);return;}
             if(Flag("COMBO")) {await CheckClaw(p,target);return;}
             Check(!Hud.FindChildren("*","Button",true,false).OfType<Button>().Any(),"combat action button");
+            Check(string.IsNullOrWhiteSpace(Readout()),"persistent number banner "+Readout());
+            if(Hero=="Nano") CheckBatBars(p.Creature,3,3);
+            else if(Hero=="Uru") Check(Counters(p.Creature).Length==0,"unexpected MKK player counter");
+            else Check(Counters(p.Creature).Length>0,"missing player counters "+Hero);
             Check(p.RunState.Acts.Count==3 && p.RunState.Acts[^1].BossEncounter is not TeaFinale,"premature join");
             var restored=RunState.FromSerializable(RunManager.Instance.ToSave(null));
             var rp=restored.Players.Single();
@@ -813,9 +1036,16 @@ public static partial class Probe
             Check(restored.Acts[^1].BossEncounter.Id==p.RunState.Acts[^1].BossEncounter.Id,"save roundtrip route");
             GD.Print("TEATEST inventory + route restored");
             if(Flag("FORMS")) {await CheckForms(p);return;}
+            if(Flag("HAIR")) {await CheckHair(p,target);return;}
             if(Flag("MASK")||Flag("UNMASKED")) {await CheckMask(p);return;}
             CheckSupport(p,true);
             await Capture("battle");
+            // The new 9-stack opener deals 44. Keep a second turn to test the turn-start relic.
+            if(Hero=="Shiori" && target.MaxHp<50)
+            {
+                target.SetMaxHpInternal(50);
+                target.SetCurrentHpInternal(50);
+            }
             var card1=state.Hand.Cards.OfType<TeaCard>().First(c=>c.D.Id=="B01");
             var hp=target.CurrentHp;
             Check(card1.TryManualPlay(target),"play refused");
@@ -826,7 +1056,7 @@ public static partial class Probe
             var room=NCombatRoom.Instance!;
             var hud=room.GetNodeOrNull<CanvasLayer>("TeaCombat");
             Check(hud!=null,"no HUD");
-            string Status()=>string.Join(" ",hud!.FindChildren("*","Label",true,false).Cast<Label>().Select(l=>l.Text));
+            string Status()=>string.Join(" ",Counters(p.Creature).Select(c=>$"{c.GetType().Name}={c.DisplayAmount}"));
             GD.Print("TEATEST status "+Status());
             int actions=1;
             var combat=p.Creature.CombatState!;

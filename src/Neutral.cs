@@ -6,7 +6,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
-using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace Tea;
 
@@ -32,6 +31,7 @@ public abstract class NeutralTeaCard : CustomCardModel
             _move = (int.Parse(move.Groups[2].Value), int.Parse(move.Groups[1].Value));
             _effect = effect.Replace(move.Value, type == CardType.Attack ? "{Damage:diff()}" : "{Block:diff()}");
         }
+        _effect = TeaCardText.Format(_effect);
     }
     private readonly HeroData _hero;
     private readonly string _title, _effect;
@@ -60,9 +60,15 @@ public abstract class NeutralTeaCard : CustomCardModel
             DynamicVars[Type==CardType.Attack ? "Damage" : "Block"].UpgradeValueBy(move.Upgraded-move.Basic);
     }
     protected int V(int basic, int upgraded) => IsUpgraded ? upgraded : basic;
+    private protected virtual CardCue Cue => CardCue.Normal;
+    protected sealed override bool ShouldGlowGoldInternal => IsMutable && CombatState!=null &&
+        Owner?.PlayerCombatState!=null && Cue==CardCue.Gold;
+    protected sealed override bool ShouldGlowRedInternal => IsMutable && CombatState!=null &&
+        Owner?.PlayerCombatState!=null && Cue==CardCue.Red;
+    protected int OtherCards => Owner.PlayerCombatState!.Hand.Cards.Count(c=>c!=this);
 
     // The game records the current card immediately before OnPlay.
-    protected IEnumerable<CardModel> Earlier(CardPlay current) =>
+    protected IEnumerable<CardModel> Earlier(CardPlay? current = null) =>
         CombatManager.Instance.History.CardPlaysStarted
             .Where(entry => entry.Actor == Owner.Creature && entry.HappenedThisTurn(CombatState))
             .TakeWhile(entry => entry.CardPlay != current).Select(entry => entry.CardPlay.Card);
@@ -73,11 +79,14 @@ public abstract class NeutralTeaCard : CustomCardModel
 
 [Pool(typeof(ColorlessCardPool))]
 public sealed class TeaDuet() : NeutralTeaCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy,
-    HeroCatalog.Nano, "四手伴奏", "造成 {IfUpgraded:show:10|7} 伤害。若本回合上一张打出的牌是技能，抽 1 张。")
+    HeroCatalog.Nano, "四手伴奏", "造成 {IfUpgraded:show:10|7} 伤害。若本回合上张牌是技能牌，抽 1 张牌。")
 {
+    bool FollowsSkill(CardPlay? current = null) => Earlier(current).LastOrDefault()?.Type == CardType.Skill;
+    private protected override CardCue Cue => FollowsSkill() && Kit.CanDraw(Owner,this) ? CardCue.Gold : CardCue.Normal;
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        bool draw = Earlier(play).LastOrDefault()?.Type == CardType.Skill;
+        bool draw = FollowsSkill(play);
         if (play.Target is { IsHittable: true } target)
             await DamageCmd.Attack(V(7, 10)).FromCard(this, play).Targeting(target)
                 .WithHitFx("vfx/vfx_attack_slash").Execute(ctx);
@@ -87,8 +96,9 @@ public sealed class TeaDuet() : NeutralTeaCard(1, CardType.Attack, CardRarity.Un
 
 [Pool(typeof(ColorlessCardPool))]
 public sealed class TeaMisread() : NeutralTeaCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self,
-    HeroCatalog.Komori, "念错名字", "抽 {IfUpgraded:show:2|1} 张。可将一张手牌放到抽牌堆顶。", true)
+    HeroCatalog.Komori, "念错名字", "抽 {IfUpgraded:show:2|1} 张牌。可将 1 张手牌放回抽牌堆顶。", true)
 {
+    private protected override CardCue Cue => OtherCards==0 && !Kit.CanDraw(Owner,this) ? CardCue.Red : CardCue.Normal;
     public override List<(string,string)> Localization =>
         [..base.Localization, ("selectionPrompt", "选择一张手牌放到抽牌堆顶，或直接跳过。")];
 
@@ -104,8 +114,10 @@ public sealed class TeaMisread() : NeutralTeaCard(0, CardType.Skill, CardRarity.
 
 [Pool(typeof(ColorlessCardPool))]
 public sealed class TeaSwapPlates() : NeutralTeaCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self,
-    HeroCatalog.Aine, "交换餐盘", "对调最左和最右的手牌，抽 {IfUpgraded:show:2|1} 张。", true)
+    HeroCatalog.Aine, "交换餐盘", "交换两端的手牌。抽 {IfUpgraded:show:2|1} 张牌。", true)
 {
+    private protected override CardCue Cue => OtherCards>=2 ? CardCue.Gold :
+        Kit.CanDraw(Owner,this) ? CardCue.Normal : CardCue.Red;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var hand = Owner.PlayerCombatState!.Hand;
@@ -113,22 +125,10 @@ public sealed class TeaSwapPlates() : NeutralTeaCard(0, CardType.Skill, CardRari
         if (cards.Count >= 2)
         {
             var (first, last) = (cards[0], cards[^1]);
-            hand.RemoveInternal(first, true);
-            hand.RemoveInternal(last, true);
-            hand.AddInternal(last, 0, true);
-            hand.AddInternal(first, -1, true);
-            if (NPlayerHand.Instance is { } node)
-            {
-                var left = node.ActiveHolders.FirstOrDefault(h => h.CardModel == first);
-                var right = node.ActiveHolders.FirstOrDefault(h => h.CardModel == last);
-                if (left != null && right != null)
-                {
-                    int index = left.GetIndex();
-                    node.CardHolderContainer.MoveChild(left, right.GetIndex());
-                    node.CardHolderContainer.MoveChild(right, index);
-                    node.CallDeferred("RefreshLayout");
-                }
-            }
+            hand.MoveToTopInternal(last);
+            hand.MoveToBottomInternal(first);
+            hand.InvokeContentsChanged();
+            Kit.SyncHandOrder(Owner);
         }
         await CardPileCmd.Draw(ctx, V(1, 2), Owner);
     }
@@ -136,8 +136,9 @@ public sealed class TeaSwapPlates() : NeutralTeaCard(0, CardType.Skill, CardRari
 
 [Pool(typeof(ColorlessCardPool))]
 public sealed class TeaJointShop() : NeutralTeaCard(1, CardType.Skill, CardRarity.Rare, TargetType.Self,
-    HeroCatalog.Oto, "合资开店", "获得 {IfUpgraded:show:14|10} 格挡。可付 10 金获得 2 能量。选择本牌付款，跳过则保留金币。", true)
+    HeroCatalog.Oto, "合资开店", "获得 {IfUpgraded:show:14|10} 格挡。可支付 10 金获得 2 能量。", true)
 {
+    private protected override CardCue Cue => Owner.Gold>=10 ? CardCue.Gold : CardCue.Normal;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await BlockSelf(V(10, 14), play);
@@ -151,23 +152,28 @@ public sealed class TeaJointShop() : NeutralTeaCard(1, CardType.Skill, CardRarit
 
 [Pool(typeof(ColorlessCardPool))]
 public sealed class TeaFriendlyChat() : NeutralTeaCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy,
-    HeroCatalog.Uru, "友好交流", "获得 {IfUpgraded:show:9|6} 格挡。若本回合没打过攻击牌，给予目标 1 层虚弱。")
+    HeroCatalog.Uru, "友好交流", "获得 {IfUpgraded:show:9|6} 格挡。若本回合未打出攻击牌，给予 1 层虚弱。")
 {
+    bool BeforeAttack(CardPlay? current=null) => !Earlier(current).Any(c=>c.Type==CardType.Attack);
+    private protected override CardCue Cue => BeforeAttack() ? CardCue.Gold : CardCue.Normal;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await BlockSelf(V(6, 9), play);
-        if (play.Target is { IsAlive: true } target && !Earlier(play).Any(c => c.Type == CardType.Attack))
+        if (play.Target is { IsAlive: true } target && BeforeAttack(play))
             await PowerCmd.Apply<WeakPower>(ctx, target, 1, Owner.Creature, this);
     }
 }
 
 [Pool(typeof(EventCardPool))]
 public sealed class TeaEarlyCall() : NeutralTeaCard(0, CardType.Skill, CardRarity.Event, TargetType.Self,
-    HeroCatalog.Rin, "提前报点", "有敌人打算攻击时，获得 {IfUpgraded:show:8|5} 格挡。否则抽 2 张。", true)
+    HeroCatalog.Rin, "提前报点", "若有敌人打算攻击，获得 {IfUpgraded:show:8|5} 格挡，否则抽 2 张牌。", true)
 {
+    bool Incoming => CombatState!.HittableEnemies.Any(e=>e.Monster?.NextMove.Intents.Any(i=>i is AttackIntent)==true);
+    private protected override CardCue Cue => Incoming ? CardCue.Gold :
+        Kit.CanDraw(Owner,this) ? CardCue.Normal : CardCue.Red;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        if (CombatState!.HittableEnemies.Any(e => e.Monster?.NextMove.Intents.Any(i => i is AttackIntent) == true))
+        if (Incoming)
             await BlockSelf(V(5, 8), play);
         else await CardPileCmd.Draw(ctx, 2, Owner);
     }
@@ -175,8 +181,10 @@ public sealed class TeaEarlyCall() : NeutralTeaCard(0, CardType.Skill, CardRarit
 
 [Pool(typeof(EventCardPool))]
 public sealed class TeaEighthSlice() : NeutralTeaCard(1, CardType.Skill, CardRarity.Event, TargetType.Self,
-    HeroCatalog.Shiori, "第八块蛋糕", "获得 {IfUpgraded:show:11|8} 格挡。若刚好是本回合打出的第 3 张牌，回复 3 生命。", true)
+    HeroCatalog.Shiori, "第八块蛋糕", "获得 {IfUpgraded:show:11|8} 格挡。若是本回合第 3 张牌，回复 3 生命。", true)
 {
+    private protected override CardCue Cue => Earlier().Count()==2 && Owner.Creature.CurrentHp<Owner.Creature.MaxHp
+        ? CardCue.Gold : CardCue.Normal;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await BlockSelf(V(8, 11), play);

@@ -28,12 +28,12 @@ internal static class BattleArt
             Region=new Rect2(x[col],y[row],x[col+1]-x[col],y[row+1]-y[row])
         };
     }
-    static void Dress(Sprite2D body,HeroData hero,int cell,bool mask=false)
+    static void Dress(Sprite2D body,HeroData hero,int cell,bool mask=false,bool rush=false)
     {
         if(PortraitArt.Battle(hero) is {} normal)
         {
             var pose=hero.Key=="Komori"?PortraitArt.Alternate(hero,cell):
-                mask?PortraitArt.Mask(hero):null;
+                rush?PortraitArt.Rush(hero):mask?PortraitArt.Mask(hero):null;
             var image=pose??normal;
             if(body.Texture!=image)
             {
@@ -76,23 +76,25 @@ internal static class BattleArt
             bounds.Size=new(240,height);
             visuals.GetNode<Marker2D>("%CenterPos").Position=new(0,-height*.48f);
             visuals.GetNode<Marker2D>("IntentPos").Position=new(0,-height-70);
-            var shade=new GradientTexture2D {
-                Width=164,Height=24,Fill=GradientTexture2D.FillEnum.Radial,
-                FillFrom=new(.5f,.5f),FillTo=new(1,.5f),
-                Gradient=new Gradient {Colors=[new Color("07051cc0"),new Color("07051c00")]}
-            };
-            var shadow=new Sprite2D{Name="TeaShadow",Texture=shade,Position=new(0,-2)};
+            var shadow=Shadow(164,24,new(0,-2));
             visuals.AddChild(shadow);
             visuals.MoveChild(shadow,0);
         }
         return visuals;
     }
+    internal static Sprite2D Shadow(int width,int height,Vector2 position)=>new() {
+        Name="TeaShadow",Position=position,Texture=new GradientTexture2D {
+            Width=width,Height=height,Fill=GradientTexture2D.FillEnum.Radial,
+            FillFrom=new(.5f,.5f),FillTo=new(1,.5f),
+            Gradient=new Gradient {Colors=[new Color("07051cc0"),new Color("07051c00")]}
+        }
+    };
     internal static void Refresh(Kit k)
     {
-        if(k is KomoriKit or OtoKit && NCombatRoom.Instance?.GetCreatureNode(k.Me)?.Visuals is {} visuals &&
+        if(k is KomoriKit or OtoKit or RinKit && NCombatRoom.Instance?.GetCreatureNode(k.Me)?.Visuals is {} visuals &&
            GodotObject.IsInstanceValid(visuals) && visuals.GetNodeOrNull<Sprite2D>("%Visuals") is {} sprite)
             Dress(sprite,k.Info,k is KomoriKit komori?komori.BattleFrame:Index(k.Info.Key),
-                k is OtoKit { StartedWithFullScales:true });
+                k is OtoKit { StartedWithFullScales:true },k is RinKit { Low:true });
     }
 }
 

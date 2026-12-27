@@ -28,7 +28,7 @@ namespace TeaForecast
     internal sealed partial class RinKit
     {
         internal override bool Signal(string plan,bool ending) => plan switch {
-            "卖血连击" => paidHits >= 3,
+            "卖血连击" => brewed,
             "残血" => Low && hits > 0,
             "回血追击" => heals > 0 && hits > 0,
             _ => throw new ArgumentException(plan)
@@ -38,7 +38,7 @@ namespace TeaForecast
     {
         internal override bool Signal(string plan,bool ending) => plan switch {
             "冷藏" => kept.Length > 0,
-            "热端" => hotRewards >= 2,
+            "热端" => hotPlays >= 2,
             "温差" => contrast,
             _ => throw new ArgumentException(plan)
         };

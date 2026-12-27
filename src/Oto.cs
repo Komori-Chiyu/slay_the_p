@@ -35,7 +35,7 @@ internal sealed partial class OtoKit : Kit
     public override async Task Turn()
     {
         groupOrders = deals = zeroAttacks = 0;
-        paidScales = false; clawPlayed = false;
+        clawPlayed = false;
         if (insurance > 0) await Guard(insurance);
         if (scaleArmor > 0) await Guard(scaleArmor);
         Sharpen(dailySharpen);
@@ -71,17 +71,9 @@ internal sealed partial class OtoKit : Kit
         }
     }
 
-    bool paidScales;
-    async Task Light()
-    {
-        if (paidScales || !Late) return;
-        paidScales = true;
-        await Buff("str", 1);
-    }
-
     async Task PlayedZeroAttack()
     {
-        zeroAttacks++; await Light();
+        zeroAttacks++;
         if (zeroAttacks <= 3 && zeroGuard > 0) await Guard(zeroGuard);
         if (zeroAttacks == 1 && scaleGuard > 0) await Guard(scaleGuard);
         if (zeroAttacks != 3) return;
@@ -103,7 +95,7 @@ internal sealed partial class OtoKit : Kit
         if (choice != 1 || Gold < price) return false;
         await Spend(price);
         ++deals;
-        ++totalDeals; await Light();
+        ++totalDeals;
         return true;
     }
 
@@ -112,12 +104,7 @@ internal sealed partial class OtoKit : Kit
         if (deals <= 2 && dragonSpeech > 0 && Highest != null) await Fixed(dragonSpeech, Highest);
         if (deals == 1)
         {
-            await Mana(membership + (Late ? 1 : 0));
-            if (Late)
-            {
-                await Guard(4);
-                scales=Math.Min(6, scales+1);
-            }
+            await Mana(membership);
             if (rebate > 0) await Add("C03", rebate);
             if (rebatePlus > 0) await Add("C03", rebatePlus, true);
             if (glitter > 0) await Splash(glitter);

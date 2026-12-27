@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, re
 from upgrade import upgraded_text
-from terms import hints
+from terms import TIPS, hints
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'data'
 heroes=json.loads((DATA/'heroes.json').read_text(encoding='utf8'))
@@ -58,6 +58,12 @@ public sealed class {key}{i} : TeaCard{extra} {{
     {impl}
 }}''')
     out.append('internal static class HeroCatalog {')
+    # Highlight the same terms the player can look up. Longest first so that
+    # a condition like 已酿酒 wins over a shorter word inside it.
+    words={title for entries in TIPS.values() for title, _ in entries}
+    words.update("已变身 已冷藏 已成交 未成交 成交 已激发 队首 队尾 已释梦 溢出".split())
+    pattern="|".join(re.escape(word) for word in sorted(words, key=lambda w: (-len(w), w)))
+    out.append(f'internal const string KeywordPattern={q(pattern)};')
     for key,(name,hp,color,relic,desc,tooth) in heroes.items():
         out.append(f'internal static readonly HeroData {key}=new("{key}",{q(name)},{hp},"{color}",{q(relic)},{q(desc)},()=>new {key}Kit());')
     out.append('internal static readonly Dictionary<(string,string),string> Tags = new() {')
@@ -67,7 +73,9 @@ public sealed class {key}{i} : TeaCard{extra} {{
     out.append('internal static readonly Dictionary<(string,string),(string Title,string Text)[]> Hints = new() {')
     for key in heroes:
         for row in read(key):
-            notes=hints(key, row[1], row[5])
+            # The two Rourou tokens have the minion tag even when their text only says damage or block.
+            text="肉肉" if key=="Komori" and row[0] in ("T01","T02") else row[5]
+            notes=hints(key, text)
             if not notes:continue
             pairs=','.join(f'({q(a)},{q(b)})' for a,b in notes)
             out.append(f'[("{key}","{row[0]}")]=[{pairs}],')

@@ -102,7 +102,8 @@ internal sealed partial class Campaign
     public Task<IEnumerable<CardModel>> GetSelectedCards(IEnumerable<CardModel> cards,int minSelect,int maxSelect)
     {
         var list=cards.ToArray();
-        if(nativePrompt is {} prompt && maxSelect==1 && list.Length>0)
+        var label=list.FirstOrDefault() is AineLeftChoice ? "移到哪一端？" : nativePrompt;
+        if(label is {} prompt && maxSelect==1 && list.Length>0)
         {
             var options=list.Select(c=>c.Title).ToList();
             if(minSelect==0)options.Add("跳过");

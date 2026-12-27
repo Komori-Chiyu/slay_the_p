@@ -139,19 +139,30 @@ public sealed class Paryi : CanvasMonster
         badge=visuals.GetNodeOrNull<Sprite2D>("%Visuals");
         return visuals;
     }
-    internal string Heading => solar ? "太阳神帕里" : "帕里";
     internal string? WakeMove => solar ? "DRAFT_MOVE" : null;
     Creature? paper;
     string Character=>CombatState.Players.FirstOrDefault()?.Character is TeaHero h?h.Info.Key:"";
     bool HasPaper=>paper is {IsAlive:true} && CombatState.Enemies.Contains(paper);
-    internal string Hint=>!solar?(projection?"投影挡下第一段伤害 · 半血后下回合变身":"投影已破"):HasPaper? "击破画稿，否则完稿时"+(Character switch {
-        "Nano"=>"追加 4×2","Komori"=>"追加 6 并挡 12","Rin"=>"回复 20","Aine"=>"下轮两端费用 +1","Oto"=>"获得 24 格挡","Uru"=>"追加 3×3","Shiori"=>"下轮少抽 2 张",_=>"追加 6" }):"投影消失 · 起稿后可攻击画稿";
+    internal void ShowCounters(TeaCounterBar bar)
+    {
+        if(projection)bar.Show<TeaProjection>(Creature);
+        if(!solar)return;
+        bar.Show<TeaSolar>(Creature);
+        if(!HasPaper)return;
+        var penalty=Character switch {
+            "Nano"=>"追加 4×2 伤害","Komori"=>"追加 6 伤害并获得 12 格挡","Rin"=>"回复 20 生命",
+            "Aine"=>"使下回合手牌两端费用 +1","Oto"=>"获得 24 格挡","Uru"=>"追加 3×3 伤害",
+            "Shiori"=>"使你下回合少抽 2 张",_=>"追加 6 伤害"
+        };
+        bar.Show<TeaDraft>(paper!,note:$"画稿仍在场时，帕里完稿将{penalty}。");
+    }
 
     public override decimal ModifyDamageCap(Creature? target,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? play)
         =>projection && target==Creature && CombatState.CurrentSide==CombatSide.Player ? 0 : decimal.MaxValue;
     public override Task AfterModifyingDamageAmount(CardModel? source)
     {
         projection=false;
+        Hud.RefreshCounters();
         return Task.CompletedTask;
     }
     public override Task AfterSideTurnStart(CombatSide side,IReadOnlyList<Creature> participants,ICombatState state)

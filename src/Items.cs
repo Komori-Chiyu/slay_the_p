@@ -45,7 +45,7 @@ public sealed class TomatoJuice() : TeaDrink(HeroCatalog.Nano, "番茄原汁", "
 }
 
 [Pool(typeof(KomoriPotions))]
-public sealed class PenguinSoda() : TeaDrink(HeroCatalog.Komori, "企鹅汽水", "获得 3 点变身值，抽 1 张牌。")
+public sealed class PenguinSoda() : TeaDrink(HeroCatalog.Komori, "企鹅汽水", "获得 3 点cup值，抽 1 张牌。")
 {
     internal override Task Apply(Kit kit) => ((KomoriKit)kit).PenguinSoda();
 }
@@ -58,7 +58,7 @@ public sealed class DoubleGrapeJuice() : TeaDrink(HeroCatalog.Rin, "双倍葡萄
 }
 
 [Pool(typeof(AinePotions))]
-public sealed class CrushedIceSoda() : TeaDrink(HeroCatalog.Aine, "碎冰苏打", "重置本回合左右两端的遗物奖励次数。可反转手牌。温差不会重置。")
+public sealed class CrushedIceSoda() : TeaDrink(HeroCatalog.Aine, "碎冰苏打", "可反转手牌顺序。将一张升级版《锅铲》加入手牌。")
 {
     internal override Task Apply(Kit kit) => ((AineKit)kit).IceSoda();
 }
@@ -104,7 +104,17 @@ public sealed class StarlightKey() : TeaKeepsake(HeroCatalog.Rin, "星沙杯的�
 
 [Pool(typeof(AineRelics))]
 public sealed class OvenGloves() : TeaKeepsake(HeroCatalog.Aine, "隔热手套",
-    "每场战斗第一次从中央出牌时，攻击牌视为热出，其他牌视为冷出。", "左手端冷面，右手接烤盘。");
+    "每场战斗的第一个回合开始时，将一张《锅铲》加入手牌。", "左手端冷面，右手接烤盘。")
+{
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext ctx, Player player)
+    {
+        if (player != Owner || Kit.Active(player) is not AineKit { TurnNo: 1 } ||
+            player.Creature.CombatState is not { } state) return;
+        Flash();
+        var card = state.CreateCard(ModelDb.Card<AineB03>(), player);
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
+    }
+}
 
 [Pool(typeof(OtoRelics))]
 public sealed class HeartCurl() : TeaKeepsake(HeroCatalog.Oto, "心形呆毛",
@@ -139,11 +149,11 @@ public sealed class HeartCurl() : TeaKeepsake(HeroCatalog.Oto, "心形呆毛",
 
 [Pool(typeof(UruRelics))]
 public sealed class StarBearMedal() : TeaKeepsake(HeroCatalog.Uru, "星星熊徽章",
-    "每场战斗第一次激发 MKK 时，抽 2 张牌。", "投票时，熊团子也投给了星星熊。");
+    "每场战斗首次激发 MKK 后，抽 2 张牌，并获得 1 点母星信号，持续至战斗结束。MKK 的伤害与格挡各加 1。", "投票时，熊团子也投给了星星熊。");
 
 [Pool(typeof(ShioriRelics))]
 public sealed class DreamHeadphones() : TeaKeepsake(HeroCatalog.Shiori, "守夢人的耳机",
-    "每场战斗第一次清空困意后，恢复 3 层困意。", "那句晚安好像还在耳边。");
+    "每场战斗首次释梦后，恢复 3 层困意。", "那句晚安好像还在耳边。");
 
 // Shared items also work on base-game characters, without relying on a Tea Kit.
 [Pool(typeof(SharedRelicPool))]

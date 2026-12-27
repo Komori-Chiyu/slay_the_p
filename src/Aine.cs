@@ -5,8 +5,7 @@ internal sealed partial class AineKit : Kit
     // Preserve the order of selection, even when the hand is subsequently rearranged.
     readonly List<CardModel> frozen = [];
     CardModel[] kept = [];
-    int coldPlays, hotPlays, middlePlays, coldRewards, hotRewards, nextAttack;
-    int trainingCold, trainingHot, kitchenBonus;
+    int coldPlays, hotPlays, middlePlays, nextAttack, kitchenBonus;
     bool contrast;
 
     // Passive effects store the combined value of the powers actually played.
@@ -14,14 +13,31 @@ internal sealed partial class AineKit : Kit
     int queenDraw, queenEnergy, slowCook, preheat, cycle, quench, refill, spatula, spatulaPlus;
     int menu, dinner;
 
+    // Only explicit effects on the played card are temperature keywords.
+    // Passive powers and cards that read the counters do not advance them.
+    internal static (bool cold,bool hot) Keywords(string id) => id switch
+    {
+        "B04" or "C05" or "U08" or "U19" or "R15" or "A01" or "M04" => (true,true),
+        "C01" or "C08" or "C12" or "C13" or "U06" or "U10" or "U16" or "U22" or "R07" => (true,false),
+        "C02" or "C03" or "C07" or "C17" or "U03" or "U05" or "U07" or "U11" or "U21"
+            or "R03" or "R05" or "R06" or "M02" => (false,true),
+        _ => (false,false)
+    };
+
+    internal static (bool cold,bool hot) Edges(string id,int index,int count)
+    {
+        var (cold,hot) = Keywords(id);
+        return (cold && count>0 && index==0, hot && count>0 && index==count-1);
+    }
+
     public override string Status =>
-        $"冷 {coldRewards}/2 · 热 {hotRewards}/2 · 冷藏 {frozen.Count} · 温差{(contrast ? "√" : "×")}"
-        + (nextAttack > 0 ? $" · 热攻+{nextAttack}" : "")
-        + (kitchenBonus > 0 ? $" · 台+{kitchenBonus}" : "");
+        $"冷冻 {coldPlays} · 炙热 {hotPlays} · 冷藏 {frozen.Count} · 温差{(contrast ? "√" : "×")}"
+        + (nextAttack > 0 ? $" · 添火 {nextAttack}" : "")
+        + (kitchenBonus > 0 ? $" · 菜单+{kitchenBonus}" : "");
 
     public override async Task Turn()
     {
-        coldPlays = hotPlays = middlePlays = coldRewards = hotRewards = nextAttack = 0;
+        coldPlays = hotPlays = middlePlays = nextAttack = 0;
         contrast = false;
         var hand = Hand;
         kept = frozen.Where(c => hand.Contains(c)).ToArray();
@@ -64,7 +80,7 @@ internal sealed partial class AineKit : Kit
         if (Hand.Length < 2) return;
         var card = await Pick(rightOnly ? "选一张牌移到最右" : "选一张牌移到一端", Hand, true);
         if (card == null) return;
-        bool right = rightOnly || await Choose("移到哪一端？", "左 · 冷", "右 · 热") == 1;
+        bool right = rightOnly || await PickEdge(card) == 1;
         await Move(card, right ? Hand.Length - 1 : 0);
     }
 
@@ -88,15 +104,10 @@ internal sealed partial class AineKit : Kit
 
     public override async Task Play(string id, bool up)
     {
-        bool cold = Index == 0 && HandSize > 0;
-        bool hot = Index >= 0 && Index == HandSize - 1;
-        if (cold && hot)
-        {
-            cold = await Choose("只剩一张牌，从哪一端打出？", "左 · 冷出", "右 · 热出") == 0;
-            hot = !cold;
-        }
-        bool middle = !cold && !hot && Index >= 0;
-        if (middle) (cold, hot, middle) = await GloveChoice();
+        // The game already moved the card out of the hand. Use the snapshot
+        // taken before the play, including both edges on a singleton.
+        var (cold, hot) = Edges(id, Index, HandSize);
+        bool middle = Index > 0 && Index < HandSize - 1;
         int previousHot = hotPlays;
         bool wasFrozen = kept.Contains(Current);
         bool hadFrozen = frozen.Count > 0;
@@ -106,33 +117,18 @@ internal sealed partial class AineKit : Kit
         bool madeContrast = !contrast && coldPlays > 0 && hotPlays > 0;
         contrast |= madeContrast;
 
-        int reward = kitchenBonus + 3;
-        bool payCold = cold && coldRewards < 2;
-        bool payHot = hot && hotRewards < 2;
-        if (payCold) coldRewards++;
-        if (payHot) hotRewards++;
-        if (payCold) await Guard(reward);
-
-        // A hot bonus enhances the first hit only. Keep a single target across all hits.
+        // Spend once per card, keeping the bonus for every hit and follow-up.
         int bonus = hot && Attack ? nextAttack : 0;
         if (bonus > 0) nextAttack = 0;
         Creature? victim = Target != null && Enemies.Contains(Target) ? Target : Lowest;
         bool Alive() => victim != null && Enemies.Contains(victim);
         async Task Strike(int damage, int times = 1)
         {
-            if (!Alive()) return;
-            if (bonus > 0)
-            {
-                await Hit(damage + bonus, 1, victim);
-                bonus = 0;
-                times--;
-            }
-            if (times > 0 && Alive()) await Hit(damage, times, victim);
+            if (times > 0 && Alive()) await Hit(damage + bonus, times, victim);
         }
         async Task Sweep(int damage)
         {
             if (Enemies.Length > 0) await Area(damage + bonus);
-            bonus = 0;
         }
         async Task Debuff(string kind, int amount)
         {
@@ -164,7 +160,11 @@ internal sealed partial class AineKit : Kit
                 if (hot) await Debuff("vulnerable", 1);
                 break;
             case "C06": await Sweep(V(5, 8) + (contrast ? 4 : 0)); break;
-            case "C07": await Strike(V(8, 11)); if (madeContrast) await Draw(2); break;
+            case "C07":
+                await Strike(V(8, 11));
+                if (hot) await Draw(1);
+                if (madeContrast) await Draw(1);
+                break;
             case "C08": await Strike(V(4, 6)); if (cold) await SwapEnds(); break;
             case "C09": await Strike(V(13, 18)); if (previousHot > 0) await Strike(15); break;
             case "C10": await Strike(V(4, 5), 2); break;
@@ -187,12 +187,12 @@ internal sealed partial class AineKit : Kit
             case "U03": await Strike(V(7, 9), hot ? 3 : 2); break;
             case "U04": await Strike(V(8, 12)); if (wasFrozen) await Debuff("weak", 2); break;
             case "U05": await Sweep(V(7, 10)); if (hot) await AllDebuff("vulnerable", 2); break;
-            case "U06": await Strike(V(4, 7)); if (madeContrast) await Strike(7); break;
+            case "U06": await Strike(V(4, 7)); if (cold) await Strike(madeContrast ? 7 : 3); break;
             case "U07": await Strike(V(8, 11) + (wasFrozen ? 7 : 0) + (hot ? 3 : 0)); break;
             case "U08":
                 await Strike(V(14, 19));
-                if (hot) await Freeze(2);
                 if (cold) await Strike(7);
+                if (hot) await Freeze(2);
                 break;
             case "U09": await Strike(V(6, 10)); await Draw(1); break;
             case "U10":
@@ -203,7 +203,7 @@ internal sealed partial class AineKit : Kit
             case "U11":
                 await Strike(V(7, 10));
                 await Flip();
-                if (madeContrast) nextAttack += 8;
+                if (hot) nextAttack += madeContrast ? 8 : 4;
                 break;
             case "U12":
                 if (Alive()) await CreatureCmd.LoseBlock(Ctx, victim!, victim!.Block, Me);
@@ -212,8 +212,13 @@ internal sealed partial class AineKit : Kit
             case "U13": await Draw(V(2, 3)); await Freeze(2); break;
             case "U14": if (await Freeze(1) > 0) await Guard(V(4, 7)); break;
             case "U15": await Guard(V(12, 17) + 4 * Math.Min(3, kept.Length)); break;
-            case "U16": await Draw(V(2, 3)); await Flip(); if (madeContrast) await Mana(1); break;
-            case "U17": await Guard(V(7, 10) + Math.Min(hotPlays, 3) * 4); break;
+            case "U16":
+                await Draw(V(2, 3));
+                await Flip();
+                if (cold) await Draw(1);
+                if (madeContrast) await Mana(1);
+                break;
+            case "U17": await Guard(V(7, 10) + Math.Min(previousHot, 3) * 4); break;
             case "U18": await Draw(V(1, 2)); if (contrast) await Mana(1); break;
             case "U19":
                 if (cold) await Draw(2);
@@ -224,7 +229,8 @@ internal sealed partial class AineKit : Kit
             case "U21": await AllDebuff("weak", V(2, 3)); if (hot) await Splash(6); break;
             case "U22":
                 await Guard(V(8, 12));
-                if (madeContrast) { await Draw(1); await Freeze(1); }
+                if (cold) await Draw(1);
+                if (madeContrast) await Freeze(1);
                 break;
             case "U23": await Buff("nextEnergy", 1); await Freeze(V(1, 2)); break;
             case "U24": await Guard(V(7, 10)); await SwapEnds(); if (contrast) await Guard(7); break;
@@ -233,9 +239,9 @@ internal sealed partial class AineKit : Kit
                 if (Hand.Length > 1) await Move(Hand[^1], 0);
                 await Draw(V(2, 3));
                 break;
-case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
+            case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
             case "R02": await Strike(V(14, 19) + Math.Min(previousHot, 3) * 6); break;
-            case "R03": await Strike(V(9, 11), madeContrast ? 3 : 1); break;
+            case "R03": await Strike(V(9, 11), madeContrast ? 3 : hot ? 2 : 1); break;
             case "R04": await Strike(V(15, 19), wasFrozen ? 2 : 1); break;
             case "R05":
                 await Sweep(V(13, 17));
@@ -276,7 +282,11 @@ case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
                 await Guard(V(10, 13));
                 if (contrast) await Buff("nextBlock", V(10, 13));
                 break;
-            case "R15": coldRewards = hotRewards = 0; await Draw(V(1, 2)); break;
+            case "R15":
+                await Draw(V(1, 2));
+                if (cold) await Draw(1);
+                if (hot) await Mana(1);
+                break;
             case "R16": await Heal(V(4, 6)); await Guard(7); break;
             case "R17":
                 for (int i = 0; i < 2 && Hand.Length > 0; i++)
@@ -316,9 +326,12 @@ case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
                 break;
         }
 
-        // Resolve table rewards after attacks, so they cannot redirect a killing blow.
-        if (bonus > 0 && id == "" && Lowest != null) await Fixed(bonus, Alive() ? victim : Lowest);
-        if (payHot && Lowest != null) await Fixed(reward, Alive() && Target == victim ? victim : Lowest);
+        // Only 使徒的菜单 grants these bonuses, from stacks earned on prior plays.
+        if (kitchenBonus > 0)
+        {
+            if (cold) await Guard(kitchenBonus);
+            if (hot && Lowest is { } enemy) await Fixed(kitchenBonus, enemy);
+        }
         if (cold && coldPlays == 1)
         {
             if (coldDraw > 0) await Draw(coldDraw);
@@ -350,7 +363,6 @@ case "R01": await Sweep(V(10, 14) + Math.Min(frozen.Count, 3) * 5); break;
             if (hadFrozen && cycle > 0) await Buff("dex", cycle);
             if (dinner > 0) foreach (var friend in Friends) await Draw(dinner, friend);
             kitchenBonus += menu;
-            if(Late && (cold ? ++trainingCold : ++trainingHot)<=3)await Buff(cold?"dex":"str",cold?1:2);
         }
 
         // A power cannot trigger retroactively on its own play.
