@@ -4,7 +4,9 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using Tea;
@@ -22,6 +24,14 @@ public static partial class Probe
         foreach(var card in hand.ToArray())
             await CardPileCmd.Add(card,PileType.Draw);
         Task<CardModel> Add<T>() where T:CardModel => Give(player,ModelDb.Card<T>());
+        async Task PlayPower(CardModel power)
+        {
+            await Play(player,power,null);
+            // Power cards leave the hand before their animation finishes.
+            bool Settled()=>CombatManager.Instance.History.CardPlaysFinished.Any(e=>e.CardPlay.Card==power);
+            for(int t=0;t<60 && !Settled();t++)await Delay(.1);
+            Check(Settled(),power.Title+" not settled");
+        }
         int checks=0;
         // Inspect what the native holder actually displays, without forcing
         // a refresh. This catches stale borders after mutations to a kit.
@@ -75,11 +85,28 @@ public static partial class Probe
                 await Play(player,await Add<NanoB01>(),enemy);
                 await Expect(swap,"gold");
                 await Sample<NanoB02>("gold");
+                var presto=await Add<NanoU06>();
+                var auto=new BlockingPlayerChoiceContext();
                 int hp=enemy.CurrentHp;
-                await Play(player,swap,null);
+                await CardCmd.AutoPlay(auto,swap,null);
+                await Delay(.25);
                 Check(hp-enemy.CurrentHp==4,"first alternation rear hit");
                 CheckBatBars(player.Creature,9,4);
-                await Play(player,await Add<NanoB01>(),enemy);
+                CheckCounter<TeaAlternation>(player.Creature,1);
+                Check(presto.EnergyCost.GetResolved()==1,"manual to automatic discount");
+                var black=await Add<NanoC03>();
+                await Expect(black,"gold");
+                hp=enemy.CurrentHp;
+                await CardCmd.AutoPlay(auto,black,enemy);
+                await Delay(.25);
+                Check(hp-enemy.CurrentHp==6,"automatic to automatic Black Key");
+                CheckCounter<TeaAlternation>(player.Creature,2);
+                Check(presto.EnergyCost.GetResolved()==0,"automatic to automatic discount");
+                hp=enemy.CurrentHp;
+                await CardCmd.AutoPlay(auto,await Add<NanoC03>(),enemy);
+                Check(hp-enemy.CurrentHp==3,"same-type auto must not repeat bonus");
+                CheckCounter<TeaAlternation>(player.Creature,2);
+                await CardPileCmd.Add(presto,PileType.Draw);
                 await Sample<NanoR06>("gold");
                 await Sample<NanoT01>("normal");
                 await Play(player,await Add<NanoC14>(),null,"后蝠");
@@ -99,11 +126,7 @@ public static partial class Probe
                 await Play(player,await Add<NanoU13>(),null,"后蝠");
                 CheckBatBars(player.Creature,4,9);
                 var growth=await Add<NanoR18>();
-                await Play(player,growth,null);
-                // Power cards leave the hand before their animation finishes.
-                bool Settled()=>CombatManager.Instance.History.CardPlaysFinished.Any(e=>e.CardPlay.Card==growth);
-                for(int t=0;t<60 && !Settled();t++)await Delay(.1);
-                Check(Settled(),"bat limit power not settled");
+                await PlayPower(growth);
                 CheckBatBars(player.Creature,7,12,17);
                 Check(!hand.Concat(state.DrawPile.Cards).Concat(state.DiscardPile.Cards).Any(c=>c is TeaChoice),
                     "option leaked into deck");
@@ -118,7 +141,8 @@ public static partial class Probe
                 await Expect(hit,"gold");
                 await Expect(feed,"red");
                 await Expect(evoke,"gold");
-                await Sample<UruB04>("gold");
+                var relay=await Add<UruB04>();
+                await Expect(relay,"gold");
                 var walk=await Add<UruU23>();
                 await Expect(walk,"gold");
                 await Play(player,await Add<UruC13>(),null);
@@ -126,11 +150,16 @@ public static partial class Probe
                 await Expect(draw,"normal");
                 await Expect(walk,"normal");
                 await Expect(evoke,"red");
+                await Expect(relay,"normal");
+                int hp=enemy.CurrentHp;
+                await Play(player,relay,enemy);
+                Check(enemy.CurrentHp==hp-6,"empty relay should still deal 6");
+                await Expect(hit,"red");
                 await Expect(await Add<UruC13>(),"red");
                 await Expect(await Add<UruR09>(),"red");
                 await Expect(await Add<UruC05>(),"gold");
                 await Play(player,await Add<UruB03>(),null);
-                await Sample<UruB04>("normal");
+                await Sample<UruB04>("gold");
                 await Sample<UruU24>("gold");
                 await Play(player,await Add<UruU19>(),null);
                 await Sample<UruC03>("gold");
@@ -169,7 +198,7 @@ public static partial class Probe
                 }
                 CheckRush(false);
                 var bandage=await Add<RinR15>();
-                await Expect(bandage,"red");
+                await Expect(bandage,"normal"); // Full HP still permits a healing trigger.
                 player.Creature.SetCurrentHpInternal(43);
                 await Expect(await Add<RinR05>(),"gold");
                 await Expect(bandage,"normal");
@@ -180,7 +209,17 @@ public static partial class Probe
                 await Expect(follow,"normal");
                 await Sample<RinC18>("normal");
                 await Sample<RinU21>("normal");
-                await Play(player,await Add<RinU03>(),enemy);
+                int Strength()=>player.Creature.GetPowerAmount<StrengthPower>();
+                var brew=await Add<RinU03>();
+                brew.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,brew.DynamicVars);
+                Check(Strength()==0 && brew.DynamicVars.Damage.PreviewValue==4,"初始遗物不提供力量");
+                var courage=await Add<RinU38>();
+                Check(courage.GetDescriptionForPile(PileType.Hand).Contains("当前可获得2点力量"),"越喝越勇的手牌预览");
+                await PlayPower(courage);
+                Check(Strength()==2,"6 点红酒应立即提供 2 力量");
+                int beforeBrew=enemy.CurrentHp;
+                await Play(player,brew,enemy);
+                Check(Strength()==2 && beforeBrew-enemy.CurrentHp==18,"8 红酒应维持 2 力量");
                 Check(player.Creature.CurrentHp==41,"brewing must not heal");
                 CheckCounter<TeaHalo>(player.Creature,8);
                 CheckRush(false);
@@ -188,10 +227,12 @@ public static partial class Probe
                 await Sample<RinC18>("gold");
                 await Sample<RinU21>("gold");
                 await Play(player,await Add<RinC13>(),null);
+                Check(Strength()==2,"待酿不提供力量");
                 CheckRush(true);
                 if(Flag("RENDER")) await Capture("rush");
                 await Play(player,await Add<RinC01>(),enemy);
                 CheckCounter<TeaHalo>(player.Creature,11);
+                Check(Strength()==3,"11 点红酒应提供 3 力量");
                 await Expect(follow,"gold");
                 if(Flag("RENDER"))
                 {
@@ -205,11 +246,18 @@ public static partial class Probe
                 await Expect(key,"gold");
                 await Play(player,key,null);
                 CheckCounter<TeaHalo>(player.Creature,15);
+                Check(Strength()==5,"冠军的钥匙应立即增加红酒力量");
                 await Sample<RinR17>("normal");
                 Check(player.Relics.OfType<RinRelic>().Single().WineBonus==1,"missing permanent wine bonus");
                 Check(Player.FromSerializable(player.ToSerializable()).Relics.OfType<RinRelic>().Single().WineBonus==1,
                     "wine bonus lost on save");
-                await Play(player,await Add<RinU10>(),null);
+                await Play(player,await Add<RinU22>(),null);
+                var rescue=await Add<RinU10>();
+                rescue.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,rescue.DynamicVars);
+                Check(rescue.DynamicVars.Damage.PreviewValue==10,"火线救援的预览应先扣 2 红酒");
+                int beforeRescue=enemy.CurrentHp;
+                await Play(player,rescue,null);
+                Check(Strength()==4 && beforeRescue-enemy.CurrentHp==30,"火线救援应以 13 红酒攻击 3 次");
                 CheckCounter<TeaHalo>(player.Creature,13);
                 await Play(player,await Add<RinU17>(),null);
                 CheckCounter<TeaHalo>(player.Creature,11);
@@ -220,11 +268,59 @@ public static partial class Probe
                 CheckCounter<TeaHealing>(player.Creature,2);
                 if(Flag("RENDER")) await Capture("recovered");
                 CheckCounter<TeaHalo>(player.Creature,8);
+                Check(Strength()==4,"8 红酒提供 2 力量，干杯额外提供 2 临时力量");
+                foreach(var card in hand.ToArray())await CardPileCmd.Add(card,PileType.Draw);
+                var barrel=await Add<RinU37>();
+                var vintage=await Add<RinR26>();
+                var volley=await Add<RinR27>();
+                var bottle=await Add<RinU36>();
+                void CheckWinePreview(int wine,int shots)
+                {
+                    int damage=wine+wine/3+2; // 干杯 also gave 2 temporary Strength.
+                    barrel.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,barrel.DynamicVars);
+                    Check(barrel.DynamicVars["Damage"].PreviewValue==damage,"酒桶爆破预览未计入红酒和力量");
+                    void Face(CardModel card,string expected)
+                    {
+                        string text=System.Text.RegularExpressions.Regex.Replace(
+                            card.GetDescriptionForPile(PileType.Hand),@"\[.*?\]|\s+","");
+                        Check(text.Contains(expected),card.Title+" 预览 "+text);
+                    }
+                    Face(barrel,$"本次造成{damage}点伤害");
+                    Face(vintage,$"本次回复{wine/2}点生命");
+                    Face(volley,$"本次攻击{shots}次");
+                }
+                await Expect(bottle,"gold");
+                await Expect(barrel,"gold");
+                await Expect(vintage,"gold");
+                await Expect(volley,"gold");
+                CheckWinePreview(8,3);
+                await Play(player,bottle,null);
+                Check(Strength()==3 && player.Creature.GetPowerAmount<ArtifactPower>()==1,
+                    "红酒减少只撤回对应的力量，不消耗人工制品");
+                GD.Print("TEATEST wine strength 6/8/11/15/13 -> 2/2/3/5/4, artifact kept");
+                Check(player.Creature.CurrentHp==50,"提前开瓶应回复 4 生命");
+                CheckCounter<TeaHalo>(player.Creature,4);
+                CheckCounter<TeaHealing>(player.Creature,3);
+                await Expect(barrel,"normal");
+                await Expect(vintage,"normal");
+                CheckWinePreview(4,4);
+                await Play(player,vintage,null);
+                Check(player.Creature.CurrentHp==52,"天使佳酿应回复 2 生命");
+                CheckCounter<TeaHalo>(player.Creature,4);
+                CheckCounter<TeaHealing>(player.Creature,4);
+                int targetHp=enemy.CurrentHp;
+                await Play(player,barrel,enemy);
+                Check(targetHp-enemy.CurrentHp==7,"酒桶爆破实际伤害应与预览一致");
+                CheckCounter<TeaHalo>(player.Creature,4);
+                targetHp=enemy.CurrentHp;
+                await Play(player,volley,enemy);
+                Check(targetHp-enemy.CurrentHp==5*7,"醉酒扫射应打 5 段，每段均受力量影响");
+                GD.Print("TEATEST wine burst 8 -> 4, heals 4, damage 7 + 5x7");
                 int hp=player.Creature.CurrentHp;
                 await CreatureCmd.Kill(new[]{enemy},true);
                 await CombatManager.Instance.CheckWinCondition();
                 for(int i=0;i<90 && player.Creature.CurrentHp==hp;i++)await Delay(.1);
-                Check(player.Creature.CurrentHp==hp+8,$"win should restore remaining wine {hp} -> {player.Creature.CurrentHp}");
+                Check(player.Creature.CurrentHp==hp+4,$"win should restore remaining wine {hp} -> {player.Creature.CurrentHp}");
                 GD.Print($"TEATEST wine victory {hp} -> {player.Creature.CurrentHp}");
                 break;
             }
@@ -240,14 +336,24 @@ public static partial class Probe
                 foreach(var card in hand.ToArray()) await CardPileCmd.Add(card,PileType.Draw);
                 await Play(player,await Add<AineR10>(),null);
                 CheckCounter<TeaHotAttack>(player.Creature,12);
+                var splash=await Add<AineC06>();
+                splash.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,splash.DynamicVars);
+                Check(splash.DynamicVars.Damage.PreviewValue==7,"滋啦一声基础预览");
+                await CardPileCmd.Add(splash,PileType.Draw);
                 var both=await Add<AineB04>();
                 await Expect(both,"gold");
                 both.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,both.DynamicVars);
-                Check(both.DynamicVars["Damage"].PreviewValue==19 && both.DynamicVars["Damage2"].PreviewValue==16,
+                Check(both.DynamicVars["Damage"].PreviewValue==21 && both.DynamicVars["Damage2"].PreviewValue==16,
                     "添火应同时预览两面煎的首击和炙热追击");
                 int hp=enemy.CurrentHp;
                 await Play(player,both,enemy);
-                Check(enemy.CurrentHp==hp-35,"两面煎的实际伤害应与添火预览一致");
+                Check(enemy.CurrentHp==hp-37,"两面煎的实际伤害应与添火预览一致");
+                splash=await Add<AineC06>();
+                splash.UpdateDynamicVarPreview(CardPreviewMode.Normal,enemy,splash.DynamicVars);
+                Check(splash.DynamicVars.Damage.PreviewValue==9,"温差时群攻预览应为 9");
+                hp=enemy.CurrentHp;
+                await Play(player,splash,null);
+                Check(enemy.CurrentHp==hp-9,"温差时滋啦一声的总伤害不变");
                 CheckCounter<TeaHotAttack>(player.Creature,null);
 
                 await Play(player,await Add<AineR10>(),null);

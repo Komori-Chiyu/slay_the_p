@@ -6,28 +6,34 @@ internal sealed partial class RinKit : Kit
 {
     private int reserve, pending, hits, paidHits, heals, totalHealed, landingRefunds;
     private bool paid, brewed, rewardReady, cellarRaised, crossedDown, crossedUp;
-    private int lastHp;
-    private bool inTurn, restoring;
+    private int lastHp, startingWine;
+    private bool inTurn, restoring, finished;
     private readonly List<(int Remaining, int Amount)> delayed = [];
     private int thirdGuard, extraDraw, interview, shield, rush, tower;
-    private int alternating, angel, ranked, finals, pursuit, crystal;
+    private int alternating, angel, ranked, winePowers, finals, pursuit, crystal;
     private int broadcast, returnBonus, countdown, station, lockOn;
 
     // Only the bonus to future starts belongs to the run. All other wine
     // bookkeeping lives in this combat, including the once-per-fight limit.
     internal int WineBonus { get; set; }
     internal int Wine => reserve;
+    internal int StrengthPerCopy => reserve / 3;
+    private int WineStrength => winePowers * StrengthPerCopy;
     internal int Pending => pending;
     internal int BrewHits => paidHits;
+    internal int HealingCount { get; private set; }
+    internal int VolleyHits => 1 + HealingCount;
+    internal int VintageHeal(bool upgraded) => reserve * (upgraded ? 3 : 2) / 4;
     partial void SaveWineBonus(int amount);
     internal bool Low => HP * 2 <= MaxHP;
     private bool CanDrink(int amount) => HP < MaxHP && reserve >= amount;
     public override string Status =>
-        $"{(Low ? "莽宫莽形态" : "普通形态")} · 红酒 {reserve} · 待酿 {pending}（{paidHits}/3） · 命中 {hits} 段 · 醉酒 {heals} 次";
+        $"{(Low ? "莽宫莽形态" : "普通形态")} · 红酒 {reserve} · 待酿 {pending}（{paidHits}/3） · 命中 {hits} 段 · 醉酒 {heals} 次 · 本场回血 {HealingCount} 次";
 
     public override Task Start()
     {
-        reserve = (EnhancedStarter ? 9 : 6) + WineBonus;
+        reserve = startingWine = (EnhancedStarter ? 9 : 6) + WineBonus;
+        lastHp = HP;
         return Task.CompletedTask;
     }
 
@@ -40,7 +46,19 @@ internal sealed partial class RinKit : Kit
         _ => 0
     };
 
-    public override bool Can(string id, bool up) => HP > Cost(id, up);
+    public override bool Can(string id, bool up) => HP > Cost(id, up) && (id != "U36" || reserve >= 4);
+
+    // Pay only the difference. Other Strength and temporary Strength remain
+    // independent, even when a second copy is played at a nonzero reserve.
+    private async Task ChangeWine(int amount, int powers = 0)
+    {
+        int before = WineStrength;
+        reserve += amount;
+        winePowers += powers;
+        int change = WineStrength - before;
+        if (change > 0) await Buff("str", change);
+        else if (change < 0) await WithdrawWineStrength(-change);
+    }
 
     private async Task Brew(int amount)
     {
@@ -53,7 +71,6 @@ internal sealed partial class RinKit : Kit
         if (!paid)
         {
             paid = true;
-            await Buff("str", 1);
             if (rush > 0) await Guard(rush);
             if (ranked > 0 && Low) await Draw(ranked);
             if (finals > 0) await Buff("tempStr", finals);
@@ -67,7 +84,7 @@ internal sealed partial class RinKit : Kit
 
     private async Task Restore(int n)
     {
-        if (HP >= MaxHP || HP <= 0 || n <= 0) return;
+        if (HP <= 0 || n <= 0) return;
         int before = HP;
         restoring = true;
         try { await Heal(n); }
@@ -75,24 +92,23 @@ internal sealed partial class RinKit : Kit
         await CountHealing(before);
     }
 
-    // AfterCurrentHpChanged reports the requested healing, including any overflow.
-    // Track negative changes too, so only actual gains count. Local effects call
-    // CountHealing directly after Heal returns.
+    // The game reports the requested heal, including overflow. Count the event
+    // once even at full HP, but only credit real HP gain to 满场欢呼.
     public Task OnHeal(int n)
     {
         int before = lastHp;
         lastHp = HP;
-        if (!inTurn || restoring || n <= 0 || HP <= before) return Task.CompletedTask;
+        if (finished || restoring || n <= 0 || HP <= 0) return Task.CompletedTask;
         return CountHealing(Math.Max(before, HP - n));
     }
 
     private async Task CountHealing(int before)
     {
-        int actual = HP - before;
-        if (actual <= 0) return;
+        HealingCount++;
+        totalHealed += Math.Max(0, HP - before);
+        if (!inTurn) return;
         bool startedLow = before * 2 <= MaxHP;
         heals++;
-        totalHealed += actual;
         if (heals == 1 && interview > 0) await Draw(interview);
         if (heals <= 2)
         {
@@ -139,6 +155,7 @@ internal sealed partial class RinKit : Kit
 
     public override async Task Win()
     {
+        finished = true;
         inTurn = false;
         int amount = reserve;
         reserve = pending = paidHits = 0;
@@ -166,8 +183,9 @@ internal sealed partial class RinKit : Kit
             // never count towards another batch. This includes foreign cards.
             if (pending > 0 && ++paidHits == 3)
             {
-                reserve += pending;
+                int batch = pending;
                 pending = paidHits = 0;
+                await ChangeWine(batch);
                 if (!brewed) rewardReady = true;
                 brewed = true;
             }
@@ -235,7 +253,7 @@ internal sealed partial class RinKit : Kit
             case "C09": await Shoot(V(6, 9), 1, true); break;
             case "C10": await Shoot(6); await Mark("vulnerable", V(1, 2)); break;
             case "C11": await Shoot(V(13, 18)); if (paid) await Shoot(6); break;
-            case "C12": await Shoot(V(9, 13)); int beforeHeal = HP; await Restore(3); if (HP > beforeHeal) await Shoot(6); await Draw(1); break;
+            case "C12": await Shoot(V(9, 13)); await Restore(3); await Shoot(6); await Draw(1); break;
             case "C13": await Mana(1); await Draw(V(1, 2)); break;
             case "C14": await Draw(1 + (Low ? V(1, 2) : 0)); break;
             case "C15": await Restore(V(3, 4));await Draw(1); break;
@@ -256,7 +274,7 @@ internal sealed partial class RinKit : Kit
             case "U09": await Shoot(V(8, 12)); if (Low) await Draw(2); break;
             case "U10":
                 bool volley = reserve >= 2;
-                if (volley) reserve -= 2;
+                if (volley) await ChangeWine(-2);
                 await Shoot(V(6, 8), volley ? 3 : 2, true);
                 break;
             case "U11": await Shoot(V(10, 14)); if (Low || heals > 0) await Guard(10); if (heals > 0) await Shoot(5); break;
@@ -268,7 +286,7 @@ internal sealed partial class RinKit : Kit
             case "U17":
                 if (CanDrink(2))
                 {
-                    reserve -= 2;
+                    await ChangeWine(-2);
                     int beforeToast = HP;
                     await Restore(2);
                     if (HP > beforeToast) await Buff("tempStr", 2);
@@ -293,6 +311,13 @@ internal sealed partial class RinKit : Kit
             case "U33": alternating += V(1, 2); break;
             case "U34": angel++; break;
             case "U35": ranked += V(1, 2); break;
+            case "U36":
+                if (reserve < 4) break;
+                await ChangeWine(-4);
+                await Restore(V(4, 6));
+                break;
+            case "U37": await Shoot(reserve); break;
+            case "U38": await ChangeWine(0, powers: 1); break;
 
             case "R01": await Shoot(V(16, 21) + Math.Min(24, ((MaxHP - HP) / 4) * 2)); break;
             case "R02": await Shoot(V(4, 5), 6); break;
@@ -306,7 +331,7 @@ internal sealed partial class RinKit : Kit
             case "R07": await Shoot(V(30, 40) + (Low ? 18 : 0)); break;
             case "R08": await Shoot(V(18, 24), 1, true); await MarkAll("weak", 2); break;
             case "R09":
-                if (CanDrink(3)) { reserve -= 3; await Restore(6); }
+                if (CanDrink(3)) { await ChangeWine(-3); await Restore(6); }
                 await Draw(2);
                 break;
             case "R10": await Mana(2); await Draw(2); break;
@@ -321,7 +346,7 @@ internal sealed partial class RinKit : Kit
                 break;
             case "R16": await Draw(4); await Guard(V(8, 14)); break;
             case "R17":
-                reserve += V(4, 6);
+                await ChangeWine(V(4, 6));
                 if (!cellarRaised)
                 {
                     cellarRaised = true;
@@ -338,6 +363,8 @@ internal sealed partial class RinKit : Kit
             case "R23": countdown += V(2, 3); break;
             case "R24": station++; break;
             case "R25": lockOn++; break;
+            case "R26": await Restore(VintageHeal(up)); break;
+            case "R27": await Shoot(V(4, 5), VolleyHits); break;
 
             case "A01": await Shoot(V(7, 9), Low ? 3 : 2); break;
             case "A02":

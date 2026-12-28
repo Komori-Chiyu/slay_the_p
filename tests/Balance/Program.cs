@@ -22,7 +22,8 @@ static class Program
             string key = entry.Name;
             string[] rows = File.ReadAllLines(Path.Combine(dir, key + ".txt"));
             var cards = rows.Select(s=>s.Split('|'))
-                .Where(r=>r[0][0] is 'B' or 'T' || key=="Oto" && r[0]=="C03")
+                .Where(r=>r[0][0] is 'B' or 'T' || key=="Oto" && r[0]=="C03" ||
+                    r[0][0]=='C' && (key=="Aine" || key=="Uru" && r[5].Contains("召唤") && r[5].Contains("攻击型")))
                 .Select(CardModel.Read).ToDictionary(c=>c.Id);
             var deck = new[] { 1,1,1,1, 2,2,2,2, 3,4 }.Select(i => cards[$"B0{i}"] with { }).ToArray();
             return new Hero(key, entry.Value[0].GetString()!, entry.Value[1].GetInt32(), deck, cards,
@@ -61,6 +62,11 @@ static class Program
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         if(args.Length>0 && args[0]=="--economy") { Economy.Report(); return; }
+        if(args.Length>0 && args[0] is "--aine" or "--uru")
+        {
+            FirstReward(args[0]=="--uru" ? "Uru" : "Aine",args.Length>1 ? int.Parse(args[1]) : 25);
+            return;
+        }
         int n = args.Length > 0 ? int.Parse(args[0]) : 100;
         if (n < 1) throw new ArgumentOutOfRangeException(nameof(args));
         var heroes = Load();
@@ -85,6 +91,34 @@ static class Program
                     Console.WriteLine($"| {hero.Name} | {outcomes.Count(r=>r.Hp>0)*100.0/n:F1}% | {wins.Length*100.0/n:F1}% | {outcomes.Average(r=>hero.Hp-r.Hp):F2} | {turns} | {Metrics(hero.Key,outcomes)} |");
                 }
                 Console.WriteLine();
+            }
+        }
+    }
+
+    // Only one extra copy, always at the same position before shuffling.
+    // Equal weighting compares average first picks without guessing pick rates.
+    static void FirstReward(string key, int seeds)
+    {
+        if (seeds < 1) throw new ArgumentOutOfRangeException(nameof(seeds));
+        var hero = Load().Single(h=>h.Key==key);
+        var commons = hero.Cards.Values.Where(c=>c.Id[0]=='C').OrderBy(c=>c.Id).ToArray();
+        if (key=="Aine" && commons.Length!=20) throw new InvalidDataException("Expected 20 Aine commons");
+        if (key=="Uru" && (commons.Length!=4 || commons.Count(c=>c.Type==CardType.Attack)!=2))
+            throw new InvalidDataException("Expected two common attacks and two common skills summoning attackers");
+        string metrics=key=="Uru" ? "mkkHits,mkkDamage" : "cold,hot";
+        Console.WriteLine("card,enemy,weight,seeds,wins,hpLost,turns,"+metrics);
+        foreach (var card in commons)
+        {
+            var trial = hero with { Deck=[..hero.Deck, card] };
+            foreach (var enemy in Scenarios.Take(3))
+            foreach (int weight in new[] {12,8})
+            {
+                var fights=new Outcome[seeds];
+                Parallel.For(0,seeds,new ParallelOptions { MaxDegreeOfParallelism=6 },
+                    i=>fights[i]=Kit.Simulate(trial,enemy,i+1,weight));
+                Console.WriteLine($"{card.Id},{enemy.Name},{weight},{seeds},{fights.Count(x=>x.Won)},"+
+                    $"{fights.Sum(x=>hero.Hp-x.Hp)},{fights.Sum(x=>x.Turn)},"+
+                    $"{fights.Sum(x=>x.Events.Primary)},{fights.Sum(x=>x.Events.Secondary)}");
             }
         }
     }

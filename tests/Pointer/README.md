@@ -33,9 +33,9 @@ v0.3.0 的鼠标检查覆盖选角、原生手牌选择和建筑师事件。战�
 | [椎名菜羽](../../output/preview/index.html#Nano) | 《听我指挥》接《防御》再打击 | 20 | 5 | 前后蝠各 4 血 |
 | [古守血遊](../../output/v0.3.0/古守.png) | 打《翻面》切小森，打击一次，拉上兜帽 | 9 | 9 | 变身两次，cup值 2 |
 | [鈴宮鈴](../../output/preview/index.html#Rin) | 先用《天使落地》，打击两次 | 12 | 8 | 红酒余 6 |
-| [紫桃爱音](../../output/preview/index.html#Aine) | 右防御，右两面煎，左打击 | 23 | 8 | 冷 1、热 2，有温差 |
+| [紫桃爱音](../../output/preview/index.html#Aine) | 右防御，右两面煎，左打击 | 19 | 5 | 冷 0、热 1，无温差 |
 | [乙女音](../../output/preview/index.html#Oto) | 打《第一桶金》和《龙爪》，打击两次 | 15 | 7 | 亮 2 鳞，龙爪加 2，预计利息 6 |
-| [星熊uru](../../output/preview/index.html#Uru) | 指定目标、打击、防御，交回合 | 15 | 5 | 攻击型 1 只 |
+| [星熊uru](../../output/preview/index.html#Uru) | 接力出击、打击、防御，交回合 | 20 | 5 | 激发 1 次，队伍为空 |
 | [夢乃栞](../../output/preview/index.html#Shiori) | 枕头重击、打击、防御 | 26 | 5 | 清空 6 层困意，剩 1 能量 |
 
 ### 如何复测

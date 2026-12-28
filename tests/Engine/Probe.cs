@@ -486,6 +486,8 @@ public static partial class Probe
         Check(Frame(boss).Position==Vector2.Zero,"projection sprite");
         CheckCounter<TeaProjection>(boss,1);
         Check(string.IsNullOrWhiteSpace(Readout()),"boss banner "+Readout());
+        // Let the first-turn banner clear before recording the portrait.
+        if(Flag("RENDER"))await Delay(2.5);
         await Capture("paryi");
         var ctx=new BlockingPlayerChoiceContext();
         async Task Round()
@@ -502,9 +504,9 @@ public static partial class Probe
             Check(combat.RoundNumber>before,"stuck enemy turn");
         }
         Engine.TimeScale=2;
+        if(Hero=="Shiori")CheckCounter<TeaSleepiness>(p.Creature,6);
         if(Flag("SLEEP"))
         {
-            CheckCounter<TeaSleepiness>(p.Creature,6);
             var strike=await Give(p,ModelDb.Card<ShioriB04>());
             var quiet=await Give(p,ModelDb.Card<ShioriC16>());
             Check(strike.ShouldGlowGold && !quiet.ShouldGlowGold,"incorrect gold at six stacks");
@@ -522,17 +524,18 @@ public static partial class Probe
         CheckCounter<TeaProjection>(boss,null);
         CheckCounter<TeaSolar>(boss,1);
         Check(Frame(boss).Position==new Vector2(627,0),"solar sprite");
+        await Capture("solar-awake");
+        if(Hero=="Shiori")CheckCounter<TeaSleepiness>(p.Creature,Flag("SLEEP")?11:8);
         if(Flag("SLEEP"))
         {
-            CheckCounter<TeaSleepiness>(p.Creature,12);
             var strike=await Give(p,ModelDb.Card<ShioriB04>());
             var shield=await Give(p,ModelDb.Card<ShioriU22>());
             var quiet=await Give(p,ModelDb.Card<ShioriC16>());
-            Check(strike.ShouldGlowGold && shield.ShouldGlowGold && quiet.ShouldGlowGold,"missing gold at twelve stacks");
+            Check(strike.ShouldGlowGold && shield.ShouldGlowGold && quiet.ShouldGlowGold,"missing gold at eleven stacks");
             strike.UpdateDynamicVarPreview(CardPreviewMode.Normal,boss,strike.DynamicVars);
             shield.UpdateDynamicVarPreview(CardPreviewMode.Normal,null,shield.DynamicVars);
-            Check(strike.DynamicVars["Damage"].PreviewValue==32 && shield.DynamicVars["Block"].PreviewValue==36,
-                "sleep damage/block preview at twelve");
+            Check(strike.DynamicVars["Damage"].PreviewValue==30 && shield.DynamicVars["Block"].PreviewValue==34,
+                "sleep damage/block preview at eleven");
             await Play(p,quiet,boss);
             Check(boss.IsStunned,"not asleep");
             CheckCounter<TeaSleepiness>(p.Creature,0);
@@ -543,6 +546,7 @@ public static partial class Probe
             await Round();
             Check(boss.Monster.NextMove.Id=="DRAFT_MOVE","did not return to solar phase");
             CheckCounter<TeaAsleep>(boss,null);
+            CheckCounter<TeaSleepiness>(p.Creature,2);
             CheckSupport(p,false);
         }
         await Round();
@@ -558,6 +562,9 @@ public static partial class Probe
             await CreatureCmd.Heal(p.Creature,70);
             await Round();
             var sketch=combat.HittableEnemies.Single(c=>c.Monster is Sketch);
+            CheckCounter<TeaSleepiness>(p.Creature,8);
+            await Play(p,await Give(p,ModelDb.Card<ShioriC18>()),null);
+            CheckCounter<TeaSleepiness>(p.Creature,9);
             await Play(p,await Give(p,ModelDb.Card<ShioriR09>()),null);
             CheckCounter<TeaSleepiness>(p.Creature,0);
             Check(sketch.IsStunned && boss.IsStunned,"double sleep");
@@ -764,12 +771,13 @@ public static partial class Probe
                 Tree.Quit();
                 return;
             }
-            int illustrated=0,withTips=0,tipsCount=0;
+            int illustrated=0,withTips=0,tipsCount=0,faces=0;
             foreach(var h in heroes)
             {
                 var cards=h.CardPool.AllCards.OfType<TeaCard>().ToList();
                 GD.Print($"TEATEST pool {h.Title.GetFormattedText()} {cards.Count} starters {h.StartingDeck.Count()}");
-                Check(cards.Count==(h.Info.Key switch {"Komori"=>95,"Nano" or "Aine"=>92,_=>91}),"unexpected pool size");
+                Check(cards.Count==(h.Info.Key switch {"Rin"=>96,"Komori"=>95,"Nano" or "Aine"=>92,_=>91}),"unexpected pool size");
+                faces+=cards.Count;
                 Check(UnlockState.none.Characters.Contains(h),"locked");
                 Check(h.StartingDeck.Count()==10 && h.StartingRelics.Single() is TeaRelic,"inventory");
                 foreach(var card in cards)
@@ -828,7 +836,7 @@ public static partial class Probe
                 string upgraded=copy.GetDescriptionForPile(PileType.None);
                 Check(normal!=upgraded && !normal.Contains('{') && !upgraded.Contains('{'),"neutral text "+card.Title);
             }
-            GD.Print("TEATEST faces 650 basic and upgraded");
+            GD.Print($"TEATEST faces {faces+neutral.Count} basic and upgraded");
             illustrated+=neutral.Count(c=>c.Portrait is AtlasTexture);
             GD.Print($"TEATEST tips cards={withTips} tips={tipsCount}");
             Check(withTips>=350 && tipsCount>=400,"missing glossary");
@@ -926,6 +934,8 @@ public static partial class Probe
                 Tree.Quit();
                 return;
             }
+            if(Flag("FAMILY_INVITE")){await CheckFamilyInvite(heroes);return;}
+            if(Flag("FAMILY")){await CheckFamily(heroes);return;}
             var pick=heroes.Single(h=>h.Info.Key==Hero);
             var p=Player.CreateForNewRun(pick,UnlockState.all,1);
             LocalContext.NetId=1;

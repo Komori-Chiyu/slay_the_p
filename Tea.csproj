@@ -3,7 +3,9 @@
     <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>TeaParty</AssemblyName>
     <RootNamespace>Tea</RootNamespace>
-    <Version>0.3.1</Version>
+    <Version>0.3.2</Version>
+    <!-- Match release binaries built from a Git checkout and its source archive. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <PathMap>$(MSBuildProjectDirectory)=/_/TeaParty</PathMap>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -20,7 +22,7 @@
     <EmbeddedResource Include="assets/compendium.png" LogicalName="Tea.compendium.png" />
     <EmbeddedResource Include="assets/tea-mkk.png" LogicalName="Tea.tea-mkk.png" />
     <EmbeddedResource Include="assets/tea-camp.png;assets/tea-camp-games.png" LogicalName="Tea.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="assets/tea-room.png;assets/tea-guests.png;assets/tea-sky.png;assets/tea-finale.png;assets/tea-supports.png;assets/opening.png;assets/second.png;assets/rare.png;assets/strike.png;assets/guard.png;assets/route1.png;assets/route2.png;assets/route3.png;assets/visits.png;assets/drinks.png;assets/keepsakes.png;assets/promises.png" LogicalName="Tea.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets/tea-room.png;assets/tea-guests.png;assets/tea-sky.png;assets/tea-finale-crown.png;assets/tea-supports.png;assets/opening.png;assets/second.png;assets/rare.png;assets/strike.png;assets/guard.png;assets/route1.png;assets/route2.png;assets/route3.png;assets/visits.png;assets/drinks.png;assets/keepsakes.png;assets/promises.png" LogicalName="Tea.%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets/portraits/*.png;assets/portraits/*.webp" LogicalName="Tea.Portraits.%(Filename)%(Extension)" WithCulture="false" />
     <Compile Include="obj/TeaModels.g.cs" />
     <Reference Include="sts2" HintPath="$(GameData)/sts2.dll" Private="false"/>

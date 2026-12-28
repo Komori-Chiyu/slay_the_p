@@ -18,8 +18,9 @@ namespace Tea;
 internal static class TeaRoute
 {
     public static bool Available(Player p) =>
-        p.Character is TeaHero && p.RunState is RunState s && s.GameMode==GameMode.Standard &&
-        s.Players.Count==1 && s.CurrentActIndex<3 && s.Acts.Count==3 && !Joined(p);
+        p.RunState is RunState s && s.GameMode==GameMode.Standard &&
+        s.Players.Any(player=>player.Character is TeaHero) &&
+        s.CurrentActIndex<3 && s.Acts.Count==3 && !Joined(p);
     public static bool Joined(Player p) =>
         p.RunState.Acts.Any() && (p.RunState.Acts[^1] is TeaAct ||
             (p.RunState.Acts[^1].SecondBossEncounter??p.RunState.Acts[^1].BossEncounter) is TeaFinale);
@@ -268,9 +269,12 @@ internal static class TeaArrival
     static async Task Recover(Task pending,IRunState run)
     {
         await pending;
-        var guest=run.Players.Single().Creature;
-        if(guest.IsDead || guest.CurrentHp>=guest.MaxHp)return;
         bool weary=RunManager.Instance.HasAscension(MegaCrit.Sts2.Core.Entities.Ascension.AscensionLevel.WearyTraveler);
-        await CreatureCmd.Heal(guest,(guest.MaxHp-guest.CurrentHp)*(weary?.8m:1m),playAnim:false);
+        foreach(var player in run.Players)
+        {
+            var guest=player.Creature;
+            if(guest.IsDead || guest.CurrentHp>=guest.MaxHp)continue;
+            await CreatureCmd.Heal(guest,(guest.MaxHp-guest.CurrentHp)*(weary?.8m:1m),playAnim:false);
+        }
     }
 }

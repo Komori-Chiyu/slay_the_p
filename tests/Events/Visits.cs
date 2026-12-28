@@ -72,6 +72,14 @@ internal sealed partial class Campaign
         await RM.EnterRoomDebug(RoomType.Elite,model:ModelDb.Encounter<TeaGate>().ToMutable(),showTransition:false);
         await Wait(()=>p.PlayerCombatState?.Phase==PlayerTurnPhase.Play&&!CM.PlayerActionsDisabled,"first hand");
     }
+    void CheckOpeningDraw(int expected)
+    {
+        var hand=p.PlayerCombatState!.Hand.Cards;
+        // Nano creates a separate Swap. It does not count against the draw.
+        Expect(hand.Count(c=>c.DeckVersion!=null)==expected &&
+            hand.Count==expected+1 && hand.Single(c=>c.DeckVersion==null) is NanoT01,
+            $"expected {expected} draws and 1 Swap, got "+string.Join(", ",hand.Select(c=>c.Id.Entry)));
+    }
     async Task EndFixture()
     {
         await CreatureCmd.Kill(self.CombatState!.HittableEnemies.ToArray(),true);
@@ -204,13 +212,13 @@ internal sealed partial class Campaign
                 Expect(hp==initialHp+12&&Has<TeaSleepy>(),"nap");
                 Saved<TeaSleepy>();
                 await StartFixture();
-                Expect(p.PlayerCombatState!.Hand.Cards.Count==4,"expected 4 cards");
+                CheckOpeningDraw(4);
                 await EndFixture();
                 Expect(!Has<TeaSleepy>(),"sleepy retained");
                 await StartFixture();
-                Expect(p.PlayerCombatState!.Hand.Cards.Count==5,"sleepy repeated");
+                CheckOpeningDraw(5);
                 await EndFixture();
-                return "回 12 血，下两战开局分别抽 4 和 5 张";
+                return "回 12 血，下两战开局分别抽 4 和 5 张，另各获得一张《交换位置》";
             case TeaCooktop:
                 if(left)
                 {

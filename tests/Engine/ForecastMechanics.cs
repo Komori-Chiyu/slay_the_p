@@ -31,6 +31,7 @@ internal sealed partial class KomoriKit
 internal sealed partial class RinKit
 {
     Task RewardKey()=>Task.CompletedTask;
+    Task WithdrawWineStrength(int amount)=>Buff("str",-amount);
     internal override void ReadLists(object kit)=>delayed=[..(List<(int,int)>)Field(kit,"delayed")!];
     internal override void SplitFields(Kit from)=>delayed=[..((RinKit)from).delayed];
     internal override double Resources=>reserve*1.65+delayed.Sum(t=>t.Amount)*1.35+extraDraw*2.5;

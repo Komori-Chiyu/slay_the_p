@@ -145,8 +145,9 @@ abstract partial class Kit
         }
         if (Foe.IsAlive) await End();
         foreach (var card in hand)
-            if (!card.Retain && !card.Ethereal) discard.Add(card);
-        hand.RemoveAll(c=>!c.Retain || c.Ethereal);
+            if (!card.Retain && !card.Ethereal && keep?.Contains(card)!=true) discard.Add(card);
+        hand.RemoveAll(c=>(!c.Retain && keep?.Contains(c)!=true) || c.Ethereal);
+        keep?.Clear();
     }
 
     async Task EnemyTurn()
@@ -155,7 +156,7 @@ abstract partial class Kit
         var (hits, damage) = scenario.Pattern[(TurnNo - 1) % scenario.Pattern.Length];
         for (int i = 0; i < hits && HP > 0; i++)
         {
-            int incoming = damage;
+            int incoming = weak>0 ? damage*3/4 : damage;
             int blocked = Math.Min(incoming, Block);
             Me.Block -= blocked;
             incoming -= blocked;
@@ -173,6 +174,8 @@ abstract partial class Kit
             }
             Me.CurrentHp = Math.Max(0, HP - incoming);
         }
+        if (weak>0) weak--;
+        if (vulnerable>0) vulnerable--;
     }
 
     async Task<Outcome> Replay(Hero hero, Scenario enemy, int seed, DecisionPath decisions, int turns)

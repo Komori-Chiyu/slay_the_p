@@ -27,7 +27,7 @@ public static class TeaMain
     public static void Load()
     {
         new Harmony("local.slayspire.teaparty").PatchAll(typeof(TeaMain).Assembly);
-        GD.Print($"[TeaParty] P塔高手 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 单人试玩");
+        GD.Print($"[TeaParty] P塔高手 {typeof(TeaMain).Assembly.GetName().Version?.ToString(3)} · 全家福");
     }
 }
 
@@ -44,7 +44,7 @@ public sealed class HeroData
         "Aine" => "最左触发冷冻，最右触发炙热。用锅铲调整手牌顺序，让两种词条在同一回合触发，制造温差。",
         "Oto" => "想攒五千兆的龙女。存钱养鳞，花钱加购，也可以靠越打越强的零费龙爪解决对手。",
         "Uru" => "熊熊星的访客带着 MKK 来了。让宠物轮流出击，或把蓄满力的那只送出队列。",
-        _ => "守夢人每回合获得 6 层困意。攒到 3 层就能释梦重击，也可以攒到 9 层让敌人入眠。"
+        _ => "守夢人开战有 6 层困意，从第 2 回合起每回合加 2 层。3 层可释梦重击，9 层可让敌人入眠。"
     };
     internal HeroData(string key,string name,int hp,string color,string relic,string desc,Func<Kit> factory)
     {
@@ -116,6 +116,20 @@ public abstract class TeaCard : CustomCardModel
     }
     protected override IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar> CanonicalVars =>
         preview.Variables();
+    protected override void AddExtraArgsToDescription(LocString description)
+    {
+        base.AddExtraArgsToDescription(description);
+        if(D.Hero.Key!="Rin" || D.Id is not ("U38" or "R26" or "R27")) return;
+        int value=0;
+        if(IsMutable && CombatState!=null && Owner?.PlayerCombatState!=null &&
+           Kit.For(Owner,D.Hero) is RinKit rin)
+            value=D.Id switch {
+                "U38"=>rin.StrengthPerCopy,
+                "R26"=>rin.VintageHeal(IsUpgraded),
+                _=>rin.VolleyHits
+            };
+        description.Add("TeaRinValue",value);
+    }
     protected override bool HasEnergyCostX => D.Cost<0;
     public override CardMultiplayerConstraint MultiplayerConstraint => D.Id[0]=='M' ? CardMultiplayerConstraint.MultiplayerOnly : CardMultiplayerConstraint.None;
     public override IEnumerable<CardKeyword> CanonicalKeywords => D.Keywords;
@@ -226,6 +240,12 @@ public abstract partial class TeaRelic : CustomRelicModel
     {
         if (side!=CombatSide.Player || Live is not { } k || !participants.Contains(Owner.Creature)) return;
         k.IsInputTurn=false; k.allyHits.Clear(); k.Ctx=choiceContext; await k.End(); Hud.Refresh(k);
+    }
+    public override Task BeforeCardPlayed(CardPlay cardPlay)
+    {
+        if(cardPlay.Player==Owner && Live is NanoKit nano)
+            nano.BeginCard(cardPlay,cardPlay.Card.Type);
+        return Task.CompletedTask;
     }
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext,CardPlay cardPlay)
     {

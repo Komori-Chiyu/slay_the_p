@@ -36,7 +36,7 @@ public sealed class TeaRearBat() : TeaCounter("后蝠",
     "前后蝠同时在场即为合奏。每回合首次交替时，后蝠按回复后的生命值攻击生命最低的敌人。");
 public sealed class TeaBatExit() : TeaCounter("牵丝蝠离场", "本回合已有 {TeaValue} 只牵丝蝠离场。");
 public sealed class TeaAlternation() : TeaCounter("交替",
-    "本回合已交替 {TeaValue} 次。手动交替打出攻击牌与技能牌时触发。");
+    "本回合已交替 {TeaValue} 次。攻击牌与技能牌连续打出时触发，顺序不限，自动打出也算。");
 public sealed class TeaBatEcho() : TeaCounter("蝠击增伤", "本场战斗中，每段蝠击额外造成 {TeaValue} 点伤害。");
 public sealed class TeaBatDouble() : TeaCounter("双重蝠击", "本回合下一段蝠击额外触发一次。", false);
 
@@ -67,7 +67,7 @@ internal sealed partial class UruKit
 }
 
 public sealed class TeaSleepiness() : TeaCounter("困意",
-    "当前 {TeaValue}/12 层。伤害释梦需 3 层，其他释梦需 6 层，入眠需 9 层。每回合首次释梦获得 1 点能量。");
+    "当前 {TeaValue}/12 层。从第 2 回合起，每回合开始获得 2 层。伤害释梦需 3 层，其他释梦需 6 层，入眠需 9 层。每回合首次释梦获得 1 点能量。");
 public sealed class TeaAsleep() : TeaCounter("入眠", "该敌人本回合已入眠。针对入眠目标的效果生效。", false);
 public sealed class TeaSleepWard() : TeaCounter("入眠免疫", "该敌人暂时无法入眠。", false);
 
@@ -112,7 +112,7 @@ internal sealed partial class OtoKit
 public sealed class TeaHalo() : TeaCounter("红酒",
     "胜利时回复 {TeaValue} 生命。酿酒后当回合命中 3 段，将待酿值全部转为红酒。回合结束时清空未酿成的进度。");
 public sealed class TeaHits() : TeaCounter("连击", "本回合攻击已命中 {TeaValue} 段。群体攻击每段只计一次。");
-public sealed class TeaHealing() : TeaCounter("醉酒", "本回合已实际回复生命 {TeaValue} 次。满血时治疗不算。");
+public sealed class TeaHealing() : TeaCounter("醉酒", "本回合已回血 {TeaValue} 次。满血治疗也计次。");
 public sealed class TeaLowHealth() : TeaCounter("莽宫莽形态", "生命降至一半或以下时进入，回复至半血以上时退出。", false);
 
 internal sealed partial class RinKit
@@ -120,10 +120,14 @@ internal sealed partial class RinKit
     internal override void ShowCounters(TeaCounterBar bar)
     {
         string progress = $"待酿 {pending} 点 · 已命中 {paidHits}/3 段。";
+        string healing = $"本场回血 {HealingCount} 次，实际回复 {totalHealed} 点生命。";
+        if (HealingCount > 0) progress += "\n" + healing;
+        if (winePowers > 0)
+            progress += $"\n《越喝越勇》每 3 点红酒提供 {winePowers} 点力量，当前共 {WineStrength} 点。";
         if (WineBonus > 0) progress += $"\n本局初始红酒已额外增加 {WineBonus} 点。";
         bar.Show<TeaHalo>(Me, reserve, progress);
         if (hits > 0) bar.Show<TeaHits>(Me, hits);
-        if (heals > 0) bar.Show<TeaHealing>(Me, heals, $"本场累计回复 {totalHealed} 点生命。");
+        if (heals > 0) bar.Show<TeaHealing>(Me, heals, healing);
         if (Low) bar.Show<TeaLowHealth>(Me);
     }
 }

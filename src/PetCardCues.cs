@@ -132,8 +132,7 @@ internal sealed partial class UruKit
             "R13" => initialCharge>0 || SummonBonus(1,Math.Min(6,slots+2)),
             "R16" => initialCharge>0 || SummonBonus(up ? 3 : 2,slots),
             "A01" => SummonBonus(2,6),
-            "B04" => line.Any(p=>p.Kind is Red or Green),
-            "C06" or "C10" or "C12" or "C16" or "U01" or "U02" or "U04" or "U07"
+            "B04" or "C06" or "C10" or "C12" or "C16" or "U01" or "U02" or "U04" or "U07"
                 or "U25" or "U29" or "R01" or "R03" or "R04" or "R11" or "R19" or "M01" => pet,
             "C02" or "C13" or "U14" or "U18" or "U21" or "R09" or "R12" or "R15" or "R17" or "M03" => true,
             "C03" or "U12" => Full,

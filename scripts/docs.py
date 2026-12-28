@@ -129,10 +129,13 @@ def write_doc(key, cards):
     assert preamble.count(heading) == 1
     preamble = preamble.replace(heading, heading + "\n\n> " + description)
     names = {c["id"]: c["name"] for c in cards}
+    counts = Counter(c["pool"] for c in cards)
+    main_count = len(cards) - counts["衍生"]
     sections = [
         title, f"[返回茶会简案](小菜茶会.md) · [打开七人图鉴]({OUTPUT}#{key}) · [卡牌附录](卡牌附录.md)",
         preamble.strip(), "## 牌池规模",
-        "每人 **91 种牌**，含 4 种基础牌、80 种常规奖励、2 种先古专属牌和 5 种多人专属牌。打击和防御各只算一种。升级栏只列变化，未提及的效果保留。",
+        f"共 **{main_count} 种牌**，含 {counts['基础']} 种基础牌、{counts['常规']} 种常规奖励、"
+        f"{counts['先古']} 种先古专属牌和 {counts['多人']} 种多人专属牌。打击和防御各只算一种。升级栏只列变化，未提及的效果保留。",
         stats([c for c in cards if c["pool"] == "常规"]),
     ]
     for prefix in "BCURAMT":
@@ -157,9 +160,9 @@ def write_doc(key, cards):
         if prefix == "A":
             sections.append(f"按模组设计，[古老牙齿](https://sts2.huijiwiki.com/wiki/古老牙齿)把《{names[tooth]}》替换为《{names['A01']}》。[尘封魔典](https://sts2.gg/zh/relics/dusty-tome)提供《{names['A02']}》。这两张牌不进入常规奖励。")
         if prefix == "M":
-            sections.append("仅在多人对局中追加。队友指另一名存活的玩家。当前试玩版只验证了单人模式。")
+            sections.append("仅在多人对局中追加。队友指另一名存活的玩家。多人专属牌尚未完成跨设备联机验证。")
         if prefix == "T":
-            sections.append("只在战斗中生成，不进入奖励和永久牌库，另列在 91 种牌之外。")
+            sections.append(f"只在战斗中生成，不进入奖励和永久牌库，另列在 {main_count} 种牌之外。")
         sections.append(table(group))
     if after.strip():
         sections.append(after.strip())

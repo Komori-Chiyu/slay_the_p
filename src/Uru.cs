@@ -228,7 +228,7 @@ internal sealed partial class UruKit : Kit
             case "B01": await Hit(V(6,9)); break;
             case "B02": await Guard(V(5,8)); break;
             case "B03": await Guard(V(4,7)); await Summon(Blue); break;
-            case "B04": focus = Target; await Hit(V(6,9)); break;
+            case "B04": await Hit(V(6,9)); await Evoke(Right, Target); break;
 
             case "C01": await Hit(V(5,8)); await Summon(Red); break;
             case "C02": if (line.Count > 0) await Hit(V(3,4), line.Count); break;
@@ -257,7 +257,7 @@ internal sealed partial class UruKit : Kit
                 await Guard(V(6,9));
                 if (Charged.FirstOrDefault() is { } sleepy) sleepy.Strength += 5;
                 break;
-            case "C19": await Summon(Blue); if (up) await Guard(4); break;
+            case "C19": await Summon(Red); break;
             case "C20":
                 await Guard(V(7,10));
                 if (First is { } front) { line.Remove(front); line.Add(front); }

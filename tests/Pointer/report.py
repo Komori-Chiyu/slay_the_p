@@ -18,7 +18,7 @@ def check(folder, label, actions, snapshots, count=1):
     assert any(line.split()[0]==label and 'TEATEST PASS' in line for line in summary.splitlines() if line)
     assert summary.rstrip().endswith(f'PASS {count}/{count} · FAIL 0')
     stdout=(folder/(label+'.stdout.log')).read_text(errors='replace')
-    assert f"[TeaParty] {MANIFEST['name']} {VERSION.lstrip('v')} · 单人试玩" in stdout
+    assert f"[TeaParty] {MANIFEST['name']} {VERSION.lstrip('v')} · " in stdout
     assert 'TEATEST FAIL' not in stdout and 'TEATEST PASS' in stdout, label
     clicks=re.findall(r'^TEAPOINTER click (\S+) at \(([^,]+), ([^)]+)\) hover=(.+)$',stdout,re.M)
     actual=[x[0] for x in clicks]
@@ -88,9 +88,12 @@ if __name__=='__main__':
     if args.hands:
         text=check(args.hands,'examples-Nano',[],[])
         assert 'TEATEST PASS examples 7' in text
-        plays=re.findall(r'^TEAEXAMPLE (\w+) \S+ attack=(\d+) other=0 guard=(\d+) energy=0 hp=\d+ gold=99 ',text,re.M)
-        assert sorted(key for key,_,_ in plays)==heroes
-        assert ('Komori','9','9') in plays
+        plays=re.findall(r'^TEAEXAMPLE (\w+) \S+ attack=(\d+) other=0 guard=(\d+) energy=(\d+) hp=\d+ gold=99 ',text,re.M)
+        assert sorted(key for key,_,_,_ in plays)==heroes
+        assert all(int(energy)==(1 if key=='Shiori' else 0) for key,_,_,energy in plays)
+        assert ('Komori','9','9','0') in plays
+        assert ('Aine','19','5','0') in plays
+        assert ('Uru','20','5','0') in plays
         print(len(plays),'opening hands verified')
     if args.gate:
         text=check(args.gate,'gate-Nano',[],['act4','act4-RestSite','act4-Shop','act4-Elite','paryi','solar'])

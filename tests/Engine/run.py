@@ -24,6 +24,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 HEROES = ("Nano", "Komori", "Rin", "Aine", "Oto", "Uru", "Shiori")
 FLAGS = {
+    "family": ("TEA_FAMILY",), "family-mixed": ("TEA_FAMILY","TEA_FAMILY_MIXED"), "family-invite": ("TEA_FAMILY_INVITE",),
     "mkk": ("TEA_MKK",),
     "rooms": ("TEA_ROOMS",),
     "edges": ("TEA_EDGES",),
@@ -46,6 +47,9 @@ SPECIAL = {"hair":"Nano","native":"Komori","architect":"Komori","ending":"Aine",
 EXE = "SlayTheSpire2"
 SPECIAL["edges"] = "Aine"
 SPECIAL["mkk"] = "Uru"
+SPECIAL["family"] = "Uru"
+SPECIAL["family-mixed"] = "Uru"
+SPECIAL["family-invite"] = "Uru"
 DATA = "data_sts2_linuxbsd_x86_64"
 BIN = Path("bin/Release/net9.0")
 

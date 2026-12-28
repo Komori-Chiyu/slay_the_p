@@ -17,7 +17,8 @@ public static partial class Probe
     {
         var visual=NCombatRoom.Instance!.GetCreatureNode(p.Creature)!.Visuals;
         var rack=visual.GetNode<Node2D>("TeaMkkRack");
-        var hand=p.PlayerCombatState!.Hand.Cards;
+        var state=p.PlayerCombatState!;
+        var hand=state.Hand.Cards;
         enemy.SetMaxHpInternal(600);
         enemy.SetCurrentHpInternal(600);
         await PlayerCmd.GainEnergy(9,p);
@@ -65,6 +66,34 @@ public static partial class Probe
         await Hover(0,"攻击型","mkk-start","被动","造成 3 伤害","激发","造成 8 伤害");
         await Hover(1,"空位",null,"最左空位","激发队首");
         foreach(var card in hand.ToArray())await CardPileCmd.Add(card,PileType.Draw);
+        int startingHp=enemy.CurrentHp;
+        var energy=state.Energy;
+        await Play(p,await Give(p,ModelDb.Card<UruB04>()),enemy);
+        Check(state.Energy==energy-1 && enemy.CurrentHp==startingHp-14,
+            "relay should hit for 6 and evoke the only attacker for 8");
+        CheckCounter<TeaFocus>(enemy,null);
+        Layout(3,0);
+        await Hover(0,"空位",null,"本回合已激发 1 只");
+
+        var cub=await Give(p,ModelDb.Card<UruC19>());
+        await Play(p,cub,null);
+        Check(state.Energy==energy-1 && state.ExhaustPile.Cards.Contains(cub),"free cub should exhaust");
+        Layout(3,1);
+        await Hover(0,"攻击型",null,"造成 3 伤害","造成 8 伤害");
+
+        // The rightmost occupied slot is the guard, even with an empty slot after it.
+        await Use<UruB03>();
+        Layout(3,2);
+        var upgraded=await Give(p,ModelDb.Card<UruB04>());
+        CardCmd.Upgrade(upgraded);
+        int guardBefore=p.Creature.Block;
+        energy=state.Energy;
+        await Play(p,upgraded,enemy);
+        Check(state.Energy==energy-1 && enemy.CurrentHp==startingHp-14-9 &&
+            p.Creature.Block==guardBefore+5,"upgraded relay should deal 9 and evoke the guard on the right");
+        Layout(3,1);
+        await Hover(0,"攻击型",null,"本回合已激发 2 只","造成 3 伤害");
+        await PlayerCmd.GainEnergy(2,p);
         await Use<UruU15>();
         Layout(4,2);
         await Hover(1,"共鸣型","mkk-signal","提供 1 点母星信号","获得 3 点母星信号");
@@ -82,7 +111,7 @@ public static partial class Probe
         await Hover(4,"蓄力型","charge","攻击力 6。","造成 13 伤害");
         await Use<UruC13>();
         Layout(6,4);
-        await Hover(0,"共鸣型",null,"本回合已激发 1 只");
+        await Hover(0,"共鸣型",null,"本回合已激发 3 只");
         await Hover(4,"空位",null,"最左空位");
         await Use<UruC13>();
         await Hover(0,"补给型",null,"母星信号 3","本回合临时 3");
@@ -104,6 +133,15 @@ public static partial class Probe
         Check(p.Creature.Block==block+11+5 && enemy.CurrentHp==hp,"guard action ignores dexterity");
         await Use<UruC13>();
         Check(p.Creature.Block==block+11+5+9+8 && enemy.CurrentHp==hp,"guard evoke ignores dexterity");
+        var cubPlus=await Give(p,ModelDb.Card<UruC19>());
+        CardCmd.Upgrade(cubPlus);
+        energy=state.Energy;
+        block=p.Creature.Block;
+        await Play(p,cubPlus,null);
+        Check(state.Energy==energy && p.Creature.Block==block && state.DiscardPile.Cards.Contains(cubPlus),
+            "upgraded cub should remain free and go to discard without adding block");
+        Layout(6,2);
+        await Hover(1,"攻击型",null,"造成 6 伤害","造成 11 伤害");
         GD.Print("TEATEST PASS mkk Uru 3 4 6 slots 5 breeds");
         Tree.Quit();
     }

@@ -143,9 +143,9 @@ internal sealed partial class AineKit : Kit
                 break;
             case "B01": await Strike(V(6, 9)); break;
             case "B02": await Guard(V(5, 8)); break;
-            case "B03": await Guard(V(2, 4)); await Arrange(); break;
+            case "B03": await Guard(V(4, 6)); await Arrange(); break;
             case "B04":
-                await Strike(V(7, 10));
+                await Strike(V(9, 12));
                 if (cold) await Guard(4);
                 if (hot) await Strike(4);
                 break;
@@ -159,24 +159,24 @@ internal sealed partial class AineKit : Kit
                 if (cold) await Freeze(1);
                 if (hot) await Debuff("vulnerable", 1);
                 break;
-            case "C06": await Sweep(V(5, 8) + (contrast ? 4 : 0)); break;
+            case "C06": await Sweep(V(7, 10) + (contrast ? 2 : 0)); break;
             case "C07":
                 await Strike(V(8, 11));
                 if (hot) await Draw(1);
                 if (madeContrast) await Draw(1);
                 break;
             case "C08": await Strike(V(4, 6)); if (cold) await SwapEnds(); break;
-            case "C09": await Strike(V(13, 18)); if (previousHot > 0) await Strike(15); break;
-            case "C10": await Strike(V(4, 5), 2); break;
+            case "C09": await Strike(V(16, 21)); if (previousHot > 0) await Strike(12); break;
+            case "C10": await Strike(V(5, 6), 2); break;
             case "C11": await Sweep(V(12, 16)); break;
-            case "C12": await Strike(V(7, 10)); if (cold) await Draw(1); break;
-            case "C13": await Guard(V(6, 9)); if (cold) await Freeze(1); break;
+            case "C12": await Strike(V(9, 12)); if (cold) await Draw(1); break;
+            case "C13": await Guard(V(8, 11)); if (cold) await Freeze(1); break;
             case "C14": await Guard(V(3, 5)); await Flip(); break;
             case "C15": await Guard(V(7, 10)); await SwapEnds(); break;
             case "C16": await Guard(V(5, 8)); if (await Freeze(1) > 0) await Draw(1); break;
             case "C17": await Guard(V(6, 9) + (hot ? 5 : 0)); if (hot) await Draw(1); break;
             case "C18": await Draw(V(2, 3) + (middle ? 1 : 0)); break;
-            case "C19": await Guard(V(6, 9)); if (contrast) await Freeze(2); break;
+            case "C19": await Guard(V(8, 11)); if (contrast) await Freeze(2); break;
             case "C20":
                 if (Hand.Length > 1) await Move(Hand[0], Hand.Length - 1);
                 await Guard(V(2, 5));

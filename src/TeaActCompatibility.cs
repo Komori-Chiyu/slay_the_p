@@ -18,3 +18,11 @@ internal static class TeaActFurCoat
             __result = null;
     }
 }
+
+// Vanilla has no fourth character unlock. Keep the boss win, encounter and
+// enemy statistics, and all other progression checks in UpdateAfterCombatWon.
+[HarmonyPatch(typeof(MegaCrit.Sts2.Core.Saves.Managers.ProgressSaveManager),"ObtainCharUnlockEpoch")]
+internal static class TeaActEpoch
+{
+    static bool Prefix(Player __0,int __1) => __1!=3 || __0.RunState.Act is not TeaAct;
+}

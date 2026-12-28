@@ -56,7 +56,11 @@ internal sealed partial class NanoKit
         Choose(prompt,[frontText,..(rearText==null?Array.Empty<string>():new[]{rearText}),..(optional?new[]{"保留"}:Array.Empty<string>())]);
 }
 internal sealed partial class KomoriKit { Task IssueBadgeCards() => Task.CompletedTask; }
-internal sealed partial class RinKit { Task RewardKey() => Task.CompletedTask; }
+internal sealed partial class RinKit
+{
+    Task RewardKey() => Task.CompletedTask;
+    Task WithdrawWineStrength(int amount) => Buff("str", -amount);
+}
 internal sealed partial class AineKit
 {
     Task<int> PickEdge(CardModel card) => Choose("移到哪一端？","左 · 冷冻","右 · 炙热");
@@ -71,7 +75,7 @@ abstract partial class Kit
     public readonly Creature Me = new(70);
     protected readonly Creature[] Friends = [new(50)];
     protected Creature Ally => Friends[0];
-    protected readonly Creature[] Enemies = [new(DummyHp), new(DummyHp)];
+    public readonly Creature[] Enemies = [new(DummyHp), new(DummyHp)];
     protected Creature? Target;
     protected Creature Lowest => Enemies.MinBy(e => e.CurrentHp)!;
     protected Creature Highest => Enemies.MaxBy(e => e.CurrentHp)!;
@@ -140,16 +144,16 @@ abstract partial class Kit
         await Draw(AdjustHandDraw(0));
         await Drawn();
     }
-    public async Task Use(string id, bool up = false, int at = 0)
+    public async Task Use(string id, bool up = false, int at = 0, CardPlay? play = null)
     {
         hand.Insert(at, Card(id, up));
-        await PlayAt(at);
+        await PlayAt(at, play);
     }
-    public async Task PlayAt(int at)
+    public async Task PlayAt(int at, CardPlay? play = null)
     {
         Current = hand[at];
         if (!Can(Id, Up)) throw new InvalidOperationException($"出牌条件未满足 {Id} {Status}");
-        Playing = new CardPlay();
+        Playing = play ?? new CardPlay();
         Index = at;
         HandSize = hand.Count;
         hand.RemoveAt(at);

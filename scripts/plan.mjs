@@ -18,9 +18,10 @@ const roster=heroes.map(([key,[name,hp,color,starter,text]],i)=>{
   for(const expected of [name,String(hp),color,starter,text])
     if(!md.includes(expected))throw new Error(key+' data out of sync. '+expected);
   const cards=read('data/'+key+'.txt').trim().split('\n').map(r=>r.split('|'));
-  if(cards.filter(([id])=>'CUR'.includes(id.slice(0,1))).length!==80)throw Error('pool size');
+  const rewards=key==='Rin'?85:80;
+  if(cards.filter(([id])=>'CUR'.includes(id.slice(0,1))).length!==rewards)throw Error('pool size for '+key);
   const tokens=cards.filter(([id])=>id.startsWith('T')).length;
-  if(cards.length-tokens!==91)throw Error('wrong card count for '+key);
+  if(cards.length-tokens!==rewards+4+2+5)throw Error('wrong card count for '+key);
   const samples=['C13 C01 C01 C13 C04 C12 C16','C06 C02 C02 C02 C02 C13 C06','C08 C15 C12 C06 C07 C07 C03']
     .map((line,n)=>{const card=cards.find(row=>row[0]===line.split(' ')[i]);return [n+1,card[1],card[2],card[3]]});
   return {key,name,color:'#'+color,tokens,samples};
@@ -51,7 +52,7 @@ function guest(i,suffix=''){
   const x=100*(center*w-side/2)/(w-side),y=100*top*h/((w===992?1586:1536)-side);
   return '<i class="art face" style="background-image:url('+png('portraits/'+key)+');background-position:'+x+'% '+y+'%;background-size:'+100*w/side+'% auto"></i>';
 }
-const opponent=i=>sprite('tea-finale',i,2);
+const opponent=i=>sprite('tea-finale-crown',i,2);
 const anchor=(n,body)=>'<a href="#p'+n+'">'+body+'</a>';
 const names=['入席','选角色','茶会事件','第四幕','帕里'];
 const tabs=active=>[1,2,10,11,12].map((p,i)=>anchor(p,active===p?'<b>'+names[i]+'</b>':names[i])).join('');

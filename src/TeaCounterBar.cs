@@ -89,9 +89,19 @@ internal sealed class TeaCounterBar
     {
         visible.Clear();
         kit.ShowCounters(this);
-        if (kit.Me.CombatState is { } combat)
-            foreach (var enemy in combat.Enemies)
-                if (enemy.Monster is Paryi boss) boss.ShowCounters(this);
+        Prune();
+    }
+
+    // Boss indicators must also be visible to vanilla guests with no Tea kit.
+    internal void Refresh(Paryi boss)
+    {
+        visible.Clear();
+        boss.ShowCounters(this);
+        Prune();
+    }
+
+    void Prune()
+    {
         foreach (var key in active.Keys.Where(key => !visible.Contains(key)).ToArray())
         {
             var slot = active[key];

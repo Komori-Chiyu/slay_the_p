@@ -29,7 +29,8 @@ static class Program
         var cases = Regex.Matches(code, @"\bcase\s+""([A-Z]\d\d)""\s*:")
             .Select(m => m.Groups[1].Value).ToArray();
         int tokens=hero switch { "Komori"=>4, "Nano" or "Aine"=>1, _=>0 };
-        if (Rows.Count != 91+tokens || cases.Length != Rows.Count ||
+        int pool=hero=="Rin" ? 96 : 91;
+        if (Rows.Count != pool+tokens || cases.Length != Rows.Count ||
             !Rows.Keys.ToHashSet().SetEquals(cases))
             throw new InvalidDataException($"{hero} 数据 {Rows.Count} 行，代码 {cases.Length} 项，" +
                 $"缺实现 [{string.Join(",",Rows.Keys.Except(cases))}]，缺牌面 [{string.Join(",",cases.Except(Rows.Keys))}]");
@@ -91,13 +92,77 @@ static class Program
             await Growth(make());
             await Tuning(make());
             await TurnEffects(make());
-            if (key=="Nano") await NanoFollowUps();
+            if (key=="Nano") { await NanoFollowUps(); await NanoAutoPlay(); }
             if (key=="Rin") await RinWine();
-            if (key=="Uru") await MkkBreeds();
+            if (key=="Uru") { await MkkRelay(); await MkkRecruits(); await MkkBreeds(); }
             if (key=="Aine") await AineTemperatures();
             if (key=="Shiori") await ShioriPayment();
         }
         Console.WriteLine($"通过 {total} 次单卡冒烟测试和 {checks} 项专项断言。");
+    }
+
+    static async Task MkkRelay()
+    {
+        var u=new UruKit();
+        await u.Start(); await u.Begin();
+        Check(u.Card("B04").Type==CardType.Attack && u.Card("B04").EnergyCost.Value==1 &&
+            u.Card("B04",true).EnergyCost.Value==1,"接力出击升级前后均为 1 费攻击牌");
+        // Cards target the first dummy. Leave the other one lower for automatic attacks.
+        var target=u.Enemies[0];
+        var other=u.Enemies[1];
+        int hp=target.CurrentHp;
+        other.CurrentHp=50;
+        await u.Use("B04");
+        Check(target.CurrentHp==hp-6-8 && other.CurrentHp==50 && u.Can("U18",false) &&
+            u.SlotTitle(0).Contains("空位"),
+            "接力出击对所选目标打 6 并激发唯一的攻击型打 8，清空队伍并解锁换班铃");
+        await u.End();
+        Check(target.CurrentHp==hp-14 && other.CurrentHp==50,"接力出击不补位，空队回合末没有自动攻击");
+        await u.Begin();
+        await u.Use("B04",true);
+        Check(target.CurrentHp==hp-14-9 && !u.Can("U18",false) && u.SlotTitle(0).Contains("空位"),
+            "空队可打升级接力出击，打 9，不计激发");
+
+        u=new UruKit();
+        await u.Start(); await u.Begin();
+        await u.Use("B03"); await u.Use("C15");
+        await u.Use("B04",true);
+        Check(u.Damage==9+2 && u.Block==7 && u.Status.Contains("攻 守") && u.SlotTitle(2).Contains("空位") &&
+            u.SlotTip(0).Contains("已激发 1 只"),"满队只激发最右侧的蓄力型，保留攻击型和护卫型的顺序");
+        await u.End(); await u.Begin();
+        target=u.Enemies[0]; other=u.Enemies[1];
+        hp=target.CurrentHp;
+        other.CurrentHp=50;
+        int block=u.Block;
+        await u.Use("B04");
+        Check(target.CurrentHp==hp-6 && u.Block==block+5 && u.SlotTitle(0).Contains("攻击型") &&
+            u.SlotTitle(1).Contains("空位") && u.Can("U18",false),
+            "队伍未满时激发最右侧的护卫型，打 6 挡 5，保留攻击型");
+        await u.End();
+        Check(target.CurrentHp==hp-6 && other.CurrentHp==47,
+            "接力出击不施加集火，留场的攻击型回合末攻击最低血量敌人");
+    }
+
+    static async Task MkkRecruits()
+    {
+        foreach (bool up in new[]{false,true})
+        foreach (var (id,type,damage,block) in new[]{
+            ("C01",CardType.Attack,up?8:5,0), ("C09",CardType.Attack,up?15:11,0),
+            ("C14",CardType.Skill,0,up?7:4), ("C19",CardType.Skill,0,0)})
+        {
+            var u=new UruKit();
+            await u.Start(); await u.Begin(); await u.Use("B04");
+            await u.End(); await u.Begin();
+            await u.Use(id,up);
+            if (id=="C19")
+                Check(u.Card(id,up).EnergyCost.Value==0 && u.discard.Any(c=>c.Id==id)==up,
+                    up?"熊团子升级后仍为零费，进入弃牌堆":"熊团子零费，打出后消耗");
+            await u.Use("B04");
+            bool guard=id=="C09";
+            Check(u.Card(id,up).Type==type && u.Damage==14+damage+14 && u.Block==block &&
+                u.SlotTitle(guard?1:0).Contains("空位") && (!guard || u.SlotTitle(0).Contains("护卫型")) &&
+                u.Can("U18",false),$"{Rows[id][1]}{(up?"＋":"")}补充攻击型，同回合可接力激发并解锁换班铃");
+        }
     }
 
     static async Task MkkBreeds()
@@ -174,6 +239,7 @@ static class Program
     static async Task RinWine()
     {
         var gate=new RinKit();
+        await gate.Start(); // Enough wine to check HP gates independently of drinking.
         foreach(var (id,row) in Rows)
         {
             var printed=Regex.Match(row[5],@"^酿酒 (\d+)");
@@ -214,9 +280,9 @@ static class Program
         await k.Use("B03"); await k.Use("B01");
         Check(k.Pending==2 && k.BrewHits==2 && k.Wine==11,"同一回合第二批从零开始计段");
         await k.Use("B01");
-        Check(k.Wine==13 && k.Pending==0 && k.HP==59 && k.Me.Powers["str"]==1 &&
+        Check(k.Wine==13 && k.Pending==0 && k.HP==59 && !k.Me.Powers.ContainsKey("str") &&
             k.Me.Powers["tempStr"]==1 && k.Energy==5 && k.Me.Draws==2,
-            "第二批可酿成，首次酿酒和首次酿成奖励不重复");
+            "第二批也能酿成，初始遗物不加力量，首次酿成奖励不重复");
         await k.Use("C05"); await k.End();
         Check(k.Pending==0 && k.BrewHits==0 && k.Wine==13,"回合结束丢弃两段未酿完的酒");
         await k.Begin(); await k.Use("B01");
@@ -224,6 +290,51 @@ static class Program
         await k.Use("B03"); await k.Win();
         Check(k.HP==68 && k.Wine==0 && k.Pending==0 && k.BrewHits==0,
             "胜利只回复未消费的红酒，不计本回合未酿成的部分");
+
+        k=await Start(upgraded:true);
+        await k.Use("U03");
+        Check(k.Wine==11 && !k.Me.Powers.ContainsKey("str"),
+            "升级初始遗物从 9 红酒开始，酿酒仍不加力量");
+        await k.Use("U38");
+        Check(k.Card("U38").Type==CardType.Power && k.Card("U38").EnergyCost.Value==2 &&
+            k.Card("U38",true).EnergyCost.Value==1 && k.Me.Powers["str"]==3,
+            "《越喝越勇》是 2 费能力牌，升级降到 1 费，已有 11 红酒时打出立即获得 3 力量");
+
+        k=await Start();
+        await k.Use("U38");
+        Check(k.Wine==6 && k.Me.Powers["str"]==2,"初始 6 红酒提供 2 力量");
+        await k.Use("C13");
+        Check(k.Pending==3 && k.Wine==6 && k.Me.Powers["str"]==2,"3 点待酿暂不计入《越喝越勇》");
+        await k.Use("C01");
+        Check(k.Pending==0 && k.Wine==9 && k.Me.Powers["str"]==3,"第三段命中酿成 9 红酒，力量立即升到 3");
+        await k.End(); await k.Begin();
+        Check(k.Me.Powers["str"]==3,"下回合保留现有的红酒力量，不重复叠加");
+        await k.Use("U36");
+        Check(k.Wine==5 && k.Me.Powers["str"]==1,"《提前开瓶》花掉 4 红酒，跌两档撤回 2 力量");
+        await k.Use("R17");
+        Check(k.Wine==9 && k.Me.Powers["str"]==3,"《冠军的钥匙》直接获得的红酒也提供力量");
+        await k.Use("U38",true);
+        Check(k.Me.Powers["str"]==6,"《越喝越勇》与升级版叠加，9 红酒共提供 6 力量");
+        await k.Use("R09");
+        Check(k.Wine==6 && k.Me.Powers["str"]==4,"《再来一杯》花 3 红酒，两份能力各撤回 1 力量");
+        await k.Use("U10");
+        Check(k.Wine==4 && k.Me.Powers["str"]==2,"《火线救援》花 2 红酒，两份能力共保留 2 力量");
+        await k.Use("U17");
+        Check(k.Wine==2 && k.Me.Powers.GetValueOrDefault("str")==0 && k.Me.Powers["tempStr"]==2,
+            "《干杯》后不足 3 红酒，撤回全部红酒力量，仍获得 2 临时力量");
+
+        k=await Start();
+        await k.Use("U38"); await k.Use("U03");
+        Check(k.Wine==8 && k.Me.Powers["str"]==2,"从 6 酿到 8 红酒仍为 2 力量");
+        k.Me.CurrentHp=42;
+        await k.Use("R23"); await k.Use("U14");
+        Check(k.Me.Powers["str"]==4 && k.Pending==2,"《开场倒数》独立增加 2 力量");
+        await k.Use("U36"); await k.Use("U36");
+        Check(k.Wine==0 && k.Me.Powers["str"]==2,"喝光红酒后保留《开场倒数》提供的力量");
+        k=await Start();
+        await k.Use("R18",true); await k.Use("B03");
+        Check(k.Me.Powers["tempStr"]==3 && !k.Me.Powers.ContainsKey("str"),
+            "单独打出《星沙杯决赛＋》只获得 3 临时力量");
 
         k=await Start();
         await k.Use("U10");
@@ -247,6 +358,75 @@ static class Program
         Check(k.Wine==19 && k.WineBonus==1,"两次冠军的钥匙当场各加 4 和 6 红酒，本局基础只提高 1");
         k=await Start(upgraded:true,bonus:k.WineBonus);
         Check(k.Wine==10,"升级初始遗物与本局基础红酒增量叠加");
+
+        k=await Start();
+        await k.Use("U36");
+        Check(k.HP==74 && k.Wine==2 && k.discard.Any(c=>c.Id=="U36") && Rows["U36"][8]=="retain",
+            "提前开瓶保留，花 4 红酒回复 4，打出后进入弃牌堆");
+        await k.Use("C05");
+        Check(k.Pending==2 && k.BrewHits==2 && !k.Can("U36",false) && !k.Can("U36",true),
+            "2 红酒加 2 待酿仍不能开瓶");
+        await k.Use("U37");
+        Check(k.Damage==12+2 && k.Wine==4 && k.Pending==0 && k.Can("U36",false),
+            "酒桶爆破按出牌时的 2 红酒打伤害，第三段命中才酿成另外 2 点");
+        await k.Use("U37",true);
+        Check(k.Damage==12+2+4 && k.Wine==4 && k.Card("U37").EnergyCost.Value==1 &&
+            k.Card("U37",true).EnergyCost.Value==0,"酒桶爆破升级后免费，读取新酒量且不消耗红酒");
+        await k.Use("U36",true);
+        Check(k.HP==78 && k.Wine==0,"提前开瓶升级后仍花 4 红酒，回复 6 生命");
+
+        k=await Start(bonus:1);
+        await k.Use("R10"); await k.Use("C13"); // 62 HP, 7 wine and 8 pending.
+        await k.Use("R26");
+        Check(k.HP==65 && k.Wine==7 && k.Pending==8 && !k.discard.Any(c=>c.Id=="R26"),
+            "天使佳酿消耗自身，7 红酒回复 3，保留红酒且不计待酿");
+        await k.Use("R26",true);
+        Check(k.HP==70 && k.Wine==7,"天使佳酿升级后按 75% 向下取整，7 红酒回复 5");
+        await k.Use("U36"); await k.Win();
+        Check(k.HP==77 && k.Wine==0,"开瓶先回 4，胜利只回剩下的 3，佳酿不扣战后回复");
+
+        k=await Start(bonus:1);
+        await k.Use("U10"); await k.Use("U36"); // 1 wine.
+        await k.Use("R26"); await k.Use("R26",true);
+        Check(k.Wine==1 && k.HP==74 && k.Status.Contains("醉酒 1 次"),
+            "只剩 1 红酒时两版佳酿均取整为 0，不触发额外回血");
+
+        k=await Start();
+        k.Me.CurrentHp=k.MaxHP;
+        await k.End(); await k.Begin();
+        await k.Use("U29"); await k.Use("U30");
+        await k.Use("U17"); await k.Use("R09"); await k.Use("R17"); await k.Use("R27");
+        Check(k.Wine==10 && k.Damage==4 && k.Block==0 && k.Me.Draws==4,
+            "满血时干杯与再来一杯不饮酒，单纯获得红酒也不算回血，醉酒扫射只打一段");
+        await k.Use("U36"); await k.Use("R26");
+        await k.OnHeal(3); await k.OnHeal(0);
+        Check(k.Wine==6 && k.HP==k.MaxHP && k.Block==8 && k.Me.Draws==5 && k.Status.Contains("醉酒 3 次"),
+            "满血开瓶仍支付 4 红酒，开瓶、佳酿和外部治疗各计一次，触发首次抽牌和前两次格挡");
+        await k.Use("R27");
+        Check(k.Damage==4+4*4,"醉酒扫射按满血治疗次数额外打三段");
+        await k.Use("R03");
+        Check(k.Damage==4+4*4+12*2,"满血治疗没有实际回复量，不增加满场欢呼的伤害");
+
+        k=await Start();
+        k.Me.CurrentHp=30;
+        await k.Use("R15"); // Two heals on a single card.
+        k.Me.CurrentHp+=3; await k.OnHeal(3);
+        await k.Use("R11"); await k.Use("R11");
+        for (int i=0;i<4;i++) { await k.End(); await k.Begin(); }
+        Check(k.HP==57 && k.Status.Contains("醉酒 0 次"),"两张庆功宴各回三次，第四个回合醉酒清零");
+        await k.Use("C13"); await k.Use("R27",true);
+        Check(k.Damage==5*(1+2+1+6) && k.Wine==9 && k.Pending==0,
+            "醉酒扫射＋累计包扎两次、外部一次和延迟六次回血，打十段并完成新一批酿酒");
+
+        k=await Start();
+        k.Me.CurrentHp=k.MaxHP;
+        await k.Use("R11"); await k.End();
+        await k.OnHeal(3);
+        await k.Begin(); await k.Use("R27");
+        Check(k.Damage==12 && k.Status.Contains("醉酒 1 次"),
+            "回合外满血治疗也累计，回合开始的延迟治疗单独触发醉酒");
+        await k.Win();
+        Check(k.HealingCount==2,"战后红酒不计入本场回血次数");
     }
 
     static async Task AineTemperatures()
@@ -278,13 +458,13 @@ static class Program
             "打击、防御和放错位置的单词条牌只结算基础效果，最左侧的补货不算中间");
         a.hand.Add(a.Card("B02"));
         await a.Use("B04",at:1); await a.Use("C18",at:1);
-        Check(a.Block==5 && a.Damage==27 && a.Me.Draws==5 && a.Status.StartsWith("冷冻 0 · 炙热 0"),
+        Check(a.Block==5 && a.Damage==29 && a.Me.Draws==5 && a.Status.StartsWith("冷冻 0 · 炙热 0"),
             "中间的两面煎不触发任一词条，补货仍多抽一张");
 
         a=await Start();
         a.Choices.Enqueue(1);
         await a.Use("B04");
-        Check(a.Damage==11 && a.Block==4 && a.Choices.Count==1 && a.Status.Contains("温差√"),
+        Check(a.Damage==13 && a.Block==4 && a.Choices.Count==1 && a.Status.Contains("温差√"),
             "仅剩两面煎时同时触发冷冻和炙热，直接制造温差且不弹选择");
         await a.Use("R15",true);
         Check(a.Me.Draws==3 && a.Energy==4 && a.Status.StartsWith("冷冻 2 · 炙热 2"),
@@ -293,17 +473,17 @@ static class Program
         a=await Start();
         await a.Use("U29"); await a.Use("U34");
         for (int i=0;i<4;i++) await a.Use("B04");
-        Check(a.Damage==54 && a.Block==21 && a.Status.StartsWith("冷冻 4 · 炙热 4"),
+        Check(a.Damage==62 && a.Block==21 && a.Status.StartsWith("冷冻 4 · 炙热 4"),
             "冷热次数不限，同回合的温差群伤与格挡只发动一次");
         await a.Begin(); await a.Use("B04");
-        Check(a.Damage==75 && a.Block==30 && a.Status.StartsWith("冷冻 1 · 炙热 1"),
+        Check(a.Damage==85 && a.Block==30 && a.Status.StartsWith("冷冻 1 · 炙热 1"),
             "下回合重置冷热次数，重新触发温差能力");
 
         a=await Start();
         await a.Use("R10"); await a.Use("B04");
-        Check(a.Damage==35 && a.Block==4,"添火 12 使两面煎打 19 再打 16，格挡不变");
+        Check(a.Damage==37 && a.Block==4,"添火 12 使两面煎打 21 再打 16，格挡不变");
         await a.Use("B04");
-        Check(a.Damage==46,"整张牌只消耗一次添火，下一张两面煎恢复原伤害");
+        Check(a.Damage==50,"整张牌只消耗一次添火，下一张两面煎恢复原伤害");
 
         a=await Start();
         await a.Use("U31"); await a.Use("C03");
@@ -321,6 +501,22 @@ static class Program
         await a.Use("R10"); await a.Use("U03"); await a.Use("C17",at:a.hand.Count);
         await a.Use("U03",at:a.hand.Count);
         Check(a.Damage==7*2+19*3,"未触发炙热的炭烤双串和炙热技能都会保留添火");
+
+        foreach(bool up in new[]{false,true})
+        {
+            a=await Start();
+            await a.Use("B03",up); await a.Use("C13",up); await a.Use("C19",up);
+            Check(a.Block==(up?28:20), "未冷藏、无温差时锅铲和两张防御过渡牌的格挡"+(up?"+":""));
+            await a.Use("C06",up); await a.Use("C09",up);
+            // The two training targets both receive the area attack.
+            Check(a.Damage==(up?41:30), "无炙热和温差时群攻与铁板烧的基础伤害"+(up?"+":""));
+            await a.Use("C10",up); await a.Use("C12",up);
+            Check(a.Damage==(up?65:49), "撒胡椒两段和试味基础伤害"+(up?"+":""));
+            await a.Use("B04",up);
+            int before=a.Damage;
+            await a.Use("C06",up); await a.Use("C09",up);
+            Check(a.Damage-before==(up?57:46), "触发温差和炙热后两张攻击牌的总伤害保持不变"+(up?"+":""));
+        }
 
         // Each newly keyworded card has three outcomes: off edge, on edge,
         // and on edge with a first contrast. A filler keeps the edges apart.
@@ -384,6 +580,56 @@ static class Program
         Check(k.HasPreviousBonus("R06"),"新回合交替计数归零，技能后的一气呵成重新亮黄");
     }
 
+    static async Task NanoAutoPlay()
+    {
+        var k = new NanoKit();
+        var auto = new CardPlay(IsAutoPlay:true);
+        await k.Start(); await k.Begin();
+        await k.Use("R22"); await k.Use("U33"); // 双钢琴、节拍练习
+        await k.Use("B02");
+        await k.Use("C03", play:auto);
+        Check(k.Damage==10 && k.Energy==4 && k.Price("U06",2)==1,
+            "防御接自动黑键，打 3＋3＋4，首次交替回能并给急板减 1 费");
+        Check(k.HasPreviousBonus("C15") && !k.HasPreviousBonus("C03"),
+            "自动攻击后白键亮黄，黑键不再亮黄");
+        await k.Use("C03", play:auto with { IsFirstInSeries=false });
+        Check(k.Damage==13 && k.Energy==4 && !k.Can("R17",false) && k.Me.Draws==0,
+            "同类重放的黑键只打 3，不重复触发交替与蝠击");
+        await k.Use("C15", play:auto);
+        Check(k.Me.Draws==2 && k.Energy==5 && k.Price("U06",2)==0 && k.Can("R17",false),
+            "自动攻击接自动白键，第二次交替共抽 2 张、回 1 能量，急板免费，可打最后一个和弦");
+        await k.Use("C15", play:auto);
+        Check(k.Me.Draws==2 && !k.HasPreviousBonus("C15"),"连续自动打两张白键，第二张不再抽牌");
+        int before = k.Damage;
+        await k.Use("R06");
+        Check(k.Damage-before==20 && k.Energy==5,
+            "自动技能接手动一气呵成，计入第三次交替打四段，双钢琴不再回能");
+        await k.Use("U27", play:auto);
+        Check(!k.HasPreviousBonus("C15"),"自动能力牌打断交替并清除白键金边");
+        await k.Use("C15", play:auto);
+        Check(k.Me.Draws==2,"自动能力牌后的白键不抽牌");
+        await k.End(); await k.Begin();
+        Check(k.Price("U06",2)==2 && !k.Can("R17",true) && !k.HasPreviousBonus("C03"),
+            "新回合清除上回合的自动出牌记录和交替次数");
+        before = k.Damage;
+        await k.Use("C03", play:auto);
+        Check(k.Damage-before==3 && k.Energy==3,"回合首张自动黑键没有交替奖励");
+        await k.Use("C15");
+        Check(k.Damage-before==8 && k.Me.Draws==3 && k.Energy==4,
+            "自动黑键接手动白键触发本回合首次交替，后蝠打 5");
+
+        // The outer skill finishes after the attack it plays.
+        var nested = new NanoKit();
+        await nested.Start(); await nested.Begin();
+        var skill = new CardPlay();
+        nested.BeginCard(skill, CardType.Skill);
+        nested.BeginCard(auto, CardType.Attack);
+        await nested.Use("C03", play:auto);
+        await nested.Use("B02", play:skill);
+        Check(nested.Damage==10 && nested.Price("U06",2)==1 && nested.HasPreviousBonus("C15"),
+            "技能带出自动黑键，即使外层技能最后结算也只交替一次，上张牌仍是攻击");
+    }
+
     static async Task ShioriPayment()
     {
         static async Task<ShioriKit> Begin(bool enhanced = false)
@@ -392,12 +638,36 @@ static class Program
             await k.Start(); await k.Begin();
             return k;
         }
-        var s=await Begin();
-        Check(s.Status.Contains("困意 6/12"),"首回合获得 6 层困意");
+        var s=new ShioriKit();
+        await s.Start();
+        Check(s.Status.Contains("困意 6/12"),"开战时麦克风已提供 6 层困意");
+        await s.Begin();
+        Check(s.Status.Contains("困意 6/12"),"首回合不额外增加困意");
+        await s.Use("U32");
         await s.End(); await s.Begin();
-        Check(s.Status.Contains("困意 12/12"),"跨回合保留，回合开始再得 6 层");
+        Check(s.Status.Contains("困意 8/12") && s.Me.Draws==1,
+            "第二回合先累积到 8 层困意，再触发留声机抽牌");
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 10/12"),"第三回合累积到 10 层困意");
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 12/12"),"第四回合达到 12 层困意");
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 12/12"),"跨回合累积不超过 12 层");
+        await s.Use("B04");
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 2/12") && !s.CanTriggerPayment("B04",false),
+            "清空困意后下一回合只得 2 层，暂不触发伤害释梦");
+        await s.Use("U28"); await s.Use("U28",true);
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 7/12"),"自动续播和升级版合计追加 3 层，麦克风仍加 2 层");
         s=await Begin(true);
         Check(s.Status.Contains("困意 9/12"),"升级麦克风开战额外获得 3 层");
+        await s.End(); await s.Begin();
+        Check(s.Status.Contains("困意 11/12"),"升级麦克风第二回合仍只增加 2 层");
+        s=new ShioriKit();
+        await s.Start(); await s.Use("B04"); await s.Begin();
+        Check(s.Damage==20 && s.Status.Contains("困意 0/12"),
+            "开战效果提前消耗 6 层后，首回合不会再次发放困意");
 
         // Damage includes both targets. Each spender starts at its exact threshold.
         (string Id, int Damage, int Block)[] attacks = [
@@ -591,21 +861,21 @@ static class Program
                 await k.Use("C12");
                 Check(k.Damage==15 && k.HP==80 && k.Me.Draws==1,"急救演练只回 1 点也能追打 6");
                 await k.Use("C12");await k.Use("U17");
-                Check(k.Damage==24 && k.Me.Draws==3 && !k.Me.Powers.ContainsKey("tempStr"),"满血仍抽牌，无追击和临时力量");
+                Check(k.Damage==30 && k.Me.Draws==3 && !k.Me.Powers.ContainsKey("tempStr"),"满血急救演练仍追击，干杯只抽牌");
                 await k.Use("R03");
-                Check(k.Damage==52,"满场欢呼只计算实回的 1 点，不计算溢出");
+                Check(k.Damage==58,"满场欢呼只计算实回的 1 点，不计算溢出");
                 await k.Begin();
                 k.Me.CurrentHp=40;
                 await k.Use("C07"); await k.Use("C17");
                 Check(k.EnemyPower("vulnerable")==1 && k.EnemyPower("weak")==2 && k.Block==17,
                     "莽宫莽形态下拉开距离和伏低都生效");
                 await k.Use("U06"); await k.Use("U11"); await k.Use("U17");
-                Check(k.Damage==91 && k.HP==47 && k.Block==27 && k.Me.Powers["tempStr"]==2,
+                Check(k.Damage==97 && k.HP==47 && k.Block==27 && k.Me.Powers["tempStr"]==2,
                     "退出莽宫莽形态后掩体按本回合实际回血结算");
                 k.Me.CurrentHp=30;
                 for(int i=0;i<3;i++)await k.Use("C15");
                 await k.Use("R03");
-                Check(k.Damage==179,"满场欢呼的额外伤害每名敌人至多 32");
+                Check(k.Damage==185,"满场欢呼的额外伤害每名敌人至多 32");
                 break;
             case AineKit:
                 k.hand.Add(k.Card("B01"));
@@ -723,14 +993,15 @@ static class Program
                 break;
             case RinKit rin:
                 await k.Use("B03"); await k.Use("C01");
-                Check(k.HP==68 && rin.Wine==8 && k.Me.Powers["str"]==1,"首次酿酒 2 得 1 力量，命中三段转为 2 红酒");
+                Check(k.HP==68 && rin.Wine==8 && !k.Me.Powers.ContainsKey("str"),
+                    "普通初始遗物酿酒 2 不加力量，命中三段转为 2 红酒");
                 await k.Win();
                 Check(k.HP==76 && rin.Wine==0,"胜利后消耗剩余 8 红酒回复生命");
                 break;
             case AineKit:
                 k.hand.Add(k.Card("B01"));
                 await k.Use("B04"); await k.Use("B04",at:1);
-                Check(k.Damage==18 && k.Block==4,"两面煎左侧获得 4 格挡，右侧追加 4 伤害");
+                Check(k.Damage==22 && k.Block==4,"两面煎左侧获得 4 格挡，右侧追加 4 伤害");
                 k.EnhancedStarter=true;
                 await k.Begin();
                 k.hand.Add(k.Card("B02"));
@@ -809,7 +1080,7 @@ static class Program
                 Check(k.Damage-before==20 && k.Status.StartsWith("莽宫莽形态"),"正好半血时双枪打四段，每段仍为 5");
                 k.Me.CurrentHp=k.MaxHP;
                 await k.Begin();await k.Use("C15");
-                Check(!k.Me.Powers.ContainsKey("str") && k.Status.Contains("醉酒 0 次") && k.Status.StartsWith("普通形态"),"满血不算实际治疗");
+                Check(!k.Me.Powers.ContainsKey("str") && k.Status.Contains("醉酒 1 次") && k.Status.StartsWith("普通形态"),"满血喝葡萄汁也计一次醉酒");
                 break;
             case AineKit:
                 k.hand.Add(k.Card("B01"));

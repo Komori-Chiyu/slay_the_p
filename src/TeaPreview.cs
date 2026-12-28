@@ -21,6 +21,18 @@ internal sealed class TeaPreview
         string normal=TeaCardText.Format(Format(card.Text,basic));
         string final=TeaCardText.Format(Format(card.Final,upgraded));
         Description=normal==final ? normal : "{IfUpgraded:show:"+final+"|"+normal+"}";
+        // Keep the formula in the library. Only a card in hand or in play
+        // has a live damage preview with the target's modifiers applied.
+        if(card.Hero.Key=="Rin")
+        {
+            Description+=card.Id switch {
+                "U37"=>"{OnTable:\n（本次造成{Damage:diff()}点伤害）|}",
+                "U38"=>"{OnTable:\n（当前可获得{TeaRinValue}点力量）|}",
+                "R26"=>"{OnTable:\n（本次回复{TeaRinValue}点生命）|}",
+                "R27"=>"{OnTable:\n（本次攻击{TeaRinValue}次）|}",
+                _=>""
+            };
+        }
         slots=upgraded.Select(pair=>new Slot(pair.Key,pair.Value.Damage,pair.Value.Segment,
             basic.GetValueOrDefault(pair.Key).Value,pair.Value.Value)).ToArray();
 
@@ -29,6 +41,11 @@ internal sealed class TeaPreview
             // Passive powers, pet hits and fixed damage never inherit a card's
             // Strength. Nor do trigger counts, future block or per-stack rates.
             if(card.Type==CardType.Power) return text;
+            if(card is { Hero.Key:"Rin", Id:"U37" })
+            {
+                amounts.Add("Damage",(true,1,0));
+                return text;
+            }
             int hits=0,blocks=0;
             return Amount.Replace(text,m=>{
                 var number=m.Groups["value"];
@@ -251,7 +268,7 @@ internal sealed partial class AineKit
         if(card.PreviewSegment!=1) return bonus;
         bool both=contrast || (cold || coldPlays>0) && (hot || hotPlays>0);
         return bonus+(card.D.Id switch {
-            "C02" when hot=>11, "C04" when frozen.Count>0=>4, "C06" when both=>4,
+            "C02" when hot=>11, "C04" when frozen.Count>0=>4, "C06" when both=>2,
             "U02"=>Math.Min(frozen.Count,3)*3, "U07"=>(kept.Contains(card)?7:0)+(hot?3:0),
             "R01"=>Math.Min(frozen.Count,3)*5, "R02"=>Math.Min(hotPlays,3)*6, _=>0
         });
@@ -274,7 +291,10 @@ internal sealed partial class RinKit
         int payment=Cost(card.D.Id,card.IsUpgraded);
         int health=HP-payment;
         bool low=health*2<=MaxHP;
-        int bonus=payment>0 && !paid ? 1+finals : 0;
+        int bonus=payment>0 && !paid ? finals : 0;
+        // Fire Rescue spends two wine before the first shot.
+        if(card.D.Id=="U10" && reserve>=2)
+            bonus+=winePowers*((reserve-2)/3)-WineStrength;
         if(!Low && low && !crossedDown) bonus+=countdown;
         if(card.PreviewSegment>1 && card.D.Id is "C12" or "U06")
         {
@@ -285,7 +305,7 @@ internal sealed partial class RinKit
             }
         }
         return bonus+(card.D.Id switch {
-            "C02" when low=>12, "R01"=>Math.Min(24,((MaxHP-HP)/4)*2),
+            "C02" when low=>12, "U37"=>reserve, "R01"=>Math.Min(24,((MaxHP-HP)/4)*2),
             "R03"=>Math.Min(32,2*totalHealed), "R07" when low=>18, _=>0
         });
     }

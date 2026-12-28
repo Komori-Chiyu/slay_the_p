@@ -9,7 +9,11 @@ internal sealed partial class NanoKit
         Choose(prompt,[frontText,..(rearText==null?Array.Empty<string>():new[]{rearText}),..(optional?new[]{"保留"}:Array.Empty<string>())]);
 }
 internal sealed partial class KomoriKit { Task IssueBadgeCards() => Task.CompletedTask; }
-internal sealed partial class RinKit { Task RewardKey() => Task.CompletedTask; }
+internal sealed partial class RinKit
+{
+    Task RewardKey() => Task.CompletedTask;
+    Task WithdrawWineStrength(int amount) => Buff("str", -amount);
+}
 internal sealed partial class AineKit
 {
     Task<int> PickEdge(CardModel card) => Choose("移到哪一端？","左 · 冷冻","右 · 炙热");

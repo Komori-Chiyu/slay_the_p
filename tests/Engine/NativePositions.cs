@@ -135,8 +135,10 @@ public static partial class Probe
             CheckSupport(player,false);
             await Capture(left?"moved-left":"moved-right");
         }
+        int beforeBlock=self.Block;
         await Move(true);
         await Move(false);
+        Check(self.Block==beforeBlock+8,"two spatulas should give 8 block");
         CheckCounter<TeaCold>(self,0);
         CheckCounter<TeaHot>(self,0);
         int hp=enemy.CurrentHp;
@@ -144,11 +146,11 @@ public static partial class Probe
         await Play(player,start,enemy);
         Check(hp-enemy.CurrentHp==6 && self.Block==block,"plain left strike gained a bonus");
         await Play(player,moving,enemy);
-        Check(hp-enemy.CurrentHp==17 && self.Block==block,"right hot damage");
+        Check(hp-enemy.CurrentHp==19 && self.Block==block,"right hot damage");
         await Play(player,end,null);
         Check(self.Block==block+5 && cards.Count==1 && cards[0]==duplicate,"plain defend");
         await Play(player,duplicate,enemy);
-        Check(hp-enemy.CurrentHp==28 && self.Block==block+9,"singleton both effects");
+        Check(hp-enemy.CurrentHp==32 && self.Block==block+9,"singleton both effects");
         CheckCounter<TeaCold>(self,1);
         CheckCounter<TeaHot>(self,2);
         Check(Counters(self).Any(p=>p is TeaContrast),"missing contrast");

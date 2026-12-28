@@ -56,7 +56,7 @@ try{
    for(const style of options){
      await page.selectOption('#school',style);
      const expected=pool.filter(row=>{
-       const tags=row[4].split('/');
+       const tags=row[4].replace('卖血连击','酿酒连击').split('/');
        if(style==='跨流派联动'||style==='多')return tags.length>=2;
        if(style==='三流派联动')return tags.length===3;
        return style.split('＋').every(tag=>tags.includes(tag));
@@ -66,7 +66,7 @@ try{
    }
    await page.selectOption('#school','');
    await page.selectOption('#pool','常规');
-   assert.equal(await page.locator('tbody tr:not([hidden])').count(),80);
+   assert.equal(await page.locator('tbody tr:not([hidden])').count(),code==='Rin'?85:80);
    await page.fill('#q',pool.find(c=>c[0]==='C03')[1]+' C03');
    assert.equal(await page.locator('tbody tr:not([hidden])').count(),1);
    await page.fill('#q','notfound000000');
@@ -126,7 +126,7 @@ try{
  assert.equal(await page.locator('thead th:nth-child(6)').textContent(),'流派');
  assert.equal(await page.locator('.picture').count(),8);
  assert.deepEqual(errors,[]);
- assert.deepEqual([n,illustrated,examples],[643,57,98]);
+ assert.deepEqual([n,illustrated,examples],[648,57,98]);
  console.log({n,illustrated,examples,filters,neutral:neutral.length,errors});
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

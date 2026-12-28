@@ -12,7 +12,7 @@ internal sealed partial class ShioriKit : Kit
 
     bool Sleeping => Enemies.Any(Asleep);
     bool HasTarget => Enemies.Any(CanSleep);
-    const int TurnGain = 6, DamageThreshold = 3, SpendThreshold = 6, SleepThreshold = 9;
+    const int OpeningSleep = 6, TurnGain = 2, DamageThreshold = 3, SpendThreshold = 6, SleepThreshold = 9;
     bool CanDamageSpend => sleepy >= DamageThreshold;
     bool CanSpend => sleepy >= SpendThreshold;
     bool CanDrowse => sleepy >= SleepThreshold;
@@ -42,13 +42,14 @@ internal sealed partial class ShioriKit : Kit
         }
     }
 
-    public override Task Start() => EnhancedStarter ? Gain(3) : Task.CompletedTask;
+    public override Task Start() => Gain(OpeningSleep + (EnhancedStarter ? 3 : 0));
 
     public override async Task Turn()
     {
         spent = lastSpent = slept = overflow = attacks = warm = 0;
         bookmarkDraws = countingDraws = 0;
-        await Gain(TurnGain + extra);
+        // The opening reserve already covers turn one, even if a card spent it.
+        await Gain((TurnNo > 1 ? TurnGain : 0) + extra);
         if (highDraw > 0 && sleepy >= 8) await Draw(highDraw);
     }
 

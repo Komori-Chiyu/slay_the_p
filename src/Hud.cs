@@ -10,10 +10,6 @@ internal static class Hud
     static Kit? owner;
     static CanvasLayer? layer;
     static readonly TeaCounterBar counters = new();
-    internal static void RefreshCounters()
-    {
-        if (owner!=null && Valid(layer)) counters.Refresh(owner);
-    }
     static void RefreshGold()
     {
         if (owner is OtoKit oto && Valid(layer)) counters.Refresh(oto);
@@ -72,7 +68,37 @@ internal static class Hud
     }
     internal static async Task<int> Choose(Kit k,string title,string[] options)
     {
-        if(options.Length<=1 || !LocalContext.IsMe(k.P)) return 0;
+        if(options.Length<=1) return 0;
+        var player=k.P;
+        bool local=LocalContext.IsMe(player);
+        var run=MegaCrit.Sts2.Core.Runs.RunManager.Instance;
+        if(!run.IsInProgress) return local ? await ChooseLocal(k,title,options) : 0;
+        // A simulated teammate has no peer to send a choice or resume an action.
+        if(!local && run.IsSingleplayerOrFakeMultiplayer) return 0;
+
+        // Reserve before pausing the action, just like CardSelectCmd. Keep solo
+        // choices blocking as before, but record their index for replay too.
+        var sync=run.PlayerChoiceSynchronizer;
+        var id=sync.ReserveChoiceId(player);
+        var context=player.RunState.Players.Count>1 ? k.Ctx : new BlockingPlayerChoiceContext();
+        await context.SignalPlayerChoiceBegun(player,MegaCrit.Sts2.Core.Entities.Multiplayer.PlayerChoiceOptions.None);
+        try
+        {
+            if(local && run.NetService.Type!=MegaCrit.Sts2.Core.Multiplayer.Game.NetGameType.Replay)
+            {
+                int choice=await ChooseLocal(k,title,options);
+                sync.SyncLocalChoice(player,id,MegaCrit.Sts2.Core.GameActions.PlayerChoiceResult.FromIndex(choice));
+                return choice;
+            }
+            int index=(await sync.WaitForRemoteChoice(player,id)).AsIndex();
+            if((uint)index>=(uint)options.Length)
+                throw new InvalidOperationException($"Tea choice {id} from {player.NetId}: invalid index {index} for {options.Length} options.");
+            return index;
+        }
+        finally { await context.SignalPlayerChoiceEnded(); }
+    }
+    static async Task<int> ChooseLocal(Kit k,string title,string[] options)
+    {
         var parent=layer;
         CanvasLayer? popup=null;
         if(!Valid(parent))

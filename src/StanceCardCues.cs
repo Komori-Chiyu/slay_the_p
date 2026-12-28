@@ -89,11 +89,12 @@ internal sealed partial class RinKit
             "C04" or "A01" => low ? 3 : 2,
             "C05" or "C08" or "U01" or "U08" or "U12" => 2,
             "C11" or "U07" when paid => 2,
-            "C12" when HP < MaxHP => 2,
+            "C12" => 2,
             "U06" or "R04" when low => 2,
             "U10" => reserve >= 2 ? 3 : 2,
             "U11" when heals > 0 => 2,
             "R06" => 1 + (paid ? 1 : 0) + (heals > 0 ? 1 : 0),
+            "R27" => VolleyHits,
             _ => 1
         };
         return paidHits + segments >= 3;
@@ -106,21 +107,17 @@ internal sealed partial class RinKit
         // Pay precedes the low-health check, including on the attack that
         // crosses the threshold. Losing HP never counts as a heal.
         bool low = (HP - Cost(id, card.IsUpgraded)) * 2 <= MaxHP;
-        bool wounded = HP < MaxHP;
         bool healed = heals > 0;
         switch (id)
         {
             case "U25" or "R13" when !state.DiscardPile.Cards.Any(c => c.Type == CardType.Attack):
                 return id == "U25" && card.IsUpgraded ? CardCue.Normal : CardCue.Red;
             case "C14" when !CanDrawAfter(card):
-            case "C15" when !wounded && !CanDrawAfter(card):
             case "U17" when !CanDrink(2) && !CanDrawAfter(card):
             case "R09" when !CanDrink(3) && !CanDrawAfter(card):
             case "U15" when !low && paid && !CanDrawAfter(card):
             case "U21" when !healed && reserve < 8 && !CanDrawAfter(card):
-            case "R15" when !wounded:
-            case "M02" when !wounded && !Me.CombatState!.Players.Any(p =>
-                p != P && p.Creature.IsAlive && p.Creature.CurrentHp < p.Creature.MaxHp):
+            case "R26" when VintageHeal(card.IsUpgraded) == 0:
                 return CardCue.Red;
         }
 
@@ -136,9 +133,11 @@ internal sealed partial class RinKit
             "U04" or "U23" => healed,
             "C08" => healed && CanDrawAfter(card),
             "C11" or "C16" or "U01" or "U07" => paid,
-            "C12" => wounded,
             "U10" => reserve >= 2,
             "U17" => CanDrink(2),
+            "U36" => reserve >= 4,
+            "U37" or "R26" => reserve > startingWine,
+            "R27" => HealingCount > 0,
             "R09" => CanDrink(3),
             "R17" => !cellarRaised,
             "C14" => low && CanDrawAfter(card, 1),

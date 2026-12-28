@@ -1,7 +1,7 @@
 namespace Tea;
 
-// Deliberately narrow adapter for the starting deck only. Unsupported commands fail
-// loudly if a future starter begins using them. No game assemblies or assets are loaded.
+// Supports all starters, Aine's commons and Uru's attack MKK summons. Unsupported commands
+// fail loudly. No game assemblies or assets are loaded.
 enum CardType { Attack, Skill, Power }
 enum CostModifiers { Local }
 readonly record struct SimEnergy(int Base)
@@ -14,6 +14,9 @@ enum DamagePreviewTiming { None }
 record CardPlay(bool IsAutoPlay = false, bool IsFirstInSeries = true);
 record CardModel(string Id, int Cost, CardType Type, string Target, bool Retain, bool Exhaust, bool Ethereal)
 {
+    // Frozen cards must not be interchangeable with another copy in hand.
+    public virtual bool Equals(CardModel? other) => ReferenceEquals(this,other);
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
     public static CardModel Read(string[] row)
     {
         var keywords=row[8].Split(',');
@@ -80,12 +83,13 @@ abstract partial class Kit
     public virtual Task After() => Task.CompletedTask;
     public virtual int Price(string id, int amount) => amount;
 
-    int strength;
+    int strength, weak, vulnerable;
     protected Task Hit(int damage, int times = 1, Creature? target = null)
     {
         if ((target ?? Target ?? Foe) != Foe) throw new InvalidOperationException();
         int amount = damage + strength;
         if (this is KomoriKit k) amount = k.AttackAmount(amount);
+        if (vulnerable > 0) amount = amount * 3 / 2;
         Foe.CurrentHp = Math.Max(0, Foe.CurrentHp - amount * times);
         return Task.CompletedTask;
     }
@@ -186,6 +190,8 @@ abstract partial class Kit
     protected Task Splash(int n) => throw new NotSupportedException();
     protected Task Buff(string name, int n, Creature? who = null)
     {
+        if (who==Foe && name=="weak") { weak+=n; return Task.CompletedTask; }
+        if (who==Foe && name=="vulnerable") { vulnerable+=n; return Task.CompletedTask; }
         if ((who??Me)==Me && ApplyTurnPower(name,n)) return Task.CompletedTask;
         if ((who??Me)==Me && this is KomoriKit k && k.ApplyFormPower(name,n)) return Task.CompletedTask;
         if (name!="str" || (who??Me)!=Me) throw new NotSupportedException(name);
@@ -197,7 +203,12 @@ abstract partial class Kit
         if (up) throw new NotSupportedException("起手模拟不允许生成升级牌");
         for(int i=0; i<n; i++) await AddGenerated(Create(id));
     }
-    protected Task Keep(CardModel c) => throw new NotSupportedException();
+    HashSet<CardModel>? keep;
+    protected Task Keep(CardModel c)
+    {
+        (keep ??= []).Add(c);
+        return Task.CompletedTask;
+    }
     protected Task Toss(CardModel c) => throw new NotSupportedException();
     protected Task ToHand(CardModel c) => throw new NotSupportedException();
     protected Task Remove(CardModel c)

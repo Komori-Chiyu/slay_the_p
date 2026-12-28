@@ -7,7 +7,7 @@ internal sealed partial class NanoKit : Kit
     int chain, duets, choir, discount;
     int encore, pedal, melody, echo, rescue, resonance, practice, hair, improv;
     int nextSinger, recall, tune, piano, endHit, wings, anniversary, score, chorus;
-    bool attacked, sync, switched, newSong, doubleBat;
+    bool attacked, doubleBat;
     // Keep the departed position separate from the compacted HP queue.
     // A promoted rear bat still holds its original lock on the left.
     internal enum HairPose { Full, FrontGone, RearGone, BothGone }
@@ -19,6 +19,17 @@ internal sealed partial class NanoKit : Kit
     bool AlternatesWith(CardType next) =>
         (previous, next) is (CardType.Skill, CardType.Attack) or (CardType.Attack, CardType.Skill);
 
+    // A skill can play another card before its own AfterCardPlayed fires.
+    // Record in play order, then give each play its own result at resolution.
+    readonly Dictionary<CardPlay, bool> pendingAlternations = new();
+    internal void BeginCard(CardPlay play, CardType type) => pendingAlternations[play] = RecordType(type);
+    bool RecordType(CardType type)
+    {
+        bool alternates = AlternatesWith(type);
+        previous = type;
+        return alternates;
+    }
+
     internal bool HasPreviousBonus(string id) => id switch
     {
         "C03" or "C09" or "U05" or "U11" => AlternatesWith(CardType.Attack),
@@ -28,7 +39,6 @@ internal sealed partial class NanoKit : Kit
     };
     bool Pair=>rear>0;
     bool Gone=>left>0;
-    bool Manual=>Playing is {IsAutoPlay:false, IsFirstInSeries:true};
     public override string Status=>$"前蝠 {front} · 后蝠 {rear} / {limit}　离场 {left}（共 {departed}）　交替 {chain}"+(echo>0?$" · 蝠击 +{echo}":"")+(doubleBat?" · 下次双击":"");
     public override Task Start()
     {
@@ -154,6 +164,7 @@ internal sealed partial class NanoKit : Kit
     public override async Task Turn()
     {
         swaps=guardOnce=chain=duets=choir=discount=0;
+        pendingAlternations.Clear();
         previous=null; attacked=doubleBat=false;
         if(!Pair) Stitch(front==0?0:1,2);
         if(anniversary>0) {await Buff("str",anniversary);await Buff("dex",anniversary);}
@@ -185,9 +196,9 @@ internal sealed partial class NanoKit : Kit
     internal bool Cheaper(CardModel card)=>discount>0 && card.Type==CardType.Skill && !card.EnergyCost.CostsX && card.EnergyCost.GetWithModifiers(CostModifiers.Local)>0;
     public override async Task Play(string id,bool up)
     {
-        sync=Manual && AlternatesWith(Current.Type);
-        switched=Manual;
-        newSong=id=="U23";
+        // Standalone simulations and borrowed cards have no starter hook.
+        bool sync=Playing is {} play && pendingAlternations.Remove(play,out bool result)
+            ? result : RecordType(Current.Type);
         if(Cheaper(Current)) discount--;
         var enemy=Target;
         int hp=enemy?.CurrentHp??0;
@@ -205,19 +216,19 @@ internal sealed partial class NanoKit : Kit
             case "B04":await Hit(V(5,8));await Bat(Pair?5:3);break;
             case "C01":await Hit(V(5,8)+rear);break;
             case "C02":await Hit(V(8,11));if(Gone){if(front>0)await Bat(8);else await Hit(8);}break;
-            case "C03":await Hit(V(3,5));if(AlternatesWith(CardType.Attack))await Bat(3);break;
+            case "C03":await Hit(V(3,5));if(sync)await Bat(3);break;
             case "C04":await Hit(8);if(enemy!=null&&enemy.CurrentHp<hp)await Thread(V(2,4));break;
             case "C05":await Hit(V(7,10));if(Pair){await OptionalSwap();await Bat(4);}break;
             case "C06":await Hit(V(13,18)+await Leave(await SelectBat(true)));break;
             case "C07":await Hit(V(8,11));if(!Pair) Stitch(front==0?0:1,4);break;
             case "C08":await Area(V(7,10));if(Pair)await Bat(6,all:true);break;
-            case "C09":await Hit(V(4,5),2);if(AlternatesWith(CardType.Attack)){await Draw(1);await Bat(4);}break;
+            case "C09":await Hit(V(4,5),2);if(sync){await Draw(1);await Bat(4);}break;
             case "C10":await Area(V(12,16));break;
             case "C11":await Hit(7);await Buff("vulnerable",V(1,2),enemy);break;
             case "C12":await Hit(V(13,18));await Buff("weak",2,enemy);break;
             case "C13":if(await Thread(V(5,7))==1) await Guard(3);break;
             case "C14":await Leave(await SelectBat(false));await Draw(V(1,2));break;
-            case "C15":await Guard(V(6,9));if(AlternatesWith(CardType.Skill))await Draw(1);break;
+            case "C15":await Guard(V(6,9));if(sync)await Draw(1);break;
             case "C16":await Guard(V(7,10));if(!Pair){Stitch(front==0?0:1,3);if(Pair)await Draw(1);}break;
             case "C17":await Guard(6);if(Pair)Both(V(2,3));break;
             case "C18":await Guard(V(7,10));if(Gone)await Thread(4);break;
@@ -227,7 +238,7 @@ internal sealed partial class NanoKit : Kit
             case "U02":await Hit(4);if(front>0&&!Pair)await Hit(V(5,8));break;
             case "U03":await Hit(8);if(front>=V(6,4))await Guard(8);break;
             case "U04":await Leave(await SelectBat(true));await Area(V(5,8)+4*Math.Min(3,left));break;
-            case "U05":await Hit(4);await Bat(V(3,4),(Pair?2:1)+(AlternatesWith(CardType.Attack)?1:0));break;
+            case "U05":await Hit(4);await Bat(V(3,4),(Pair?2:1)+(sync?1:0));break;
             case "U06":await Hit(V(16,21));break;
             case "U07":await Hit(V(8,11));if(Gone)await Buff("vulnerable",2,enemy);if(Pair)await Buff("weak",1,enemy);break;
             case "U08":await Bat(V(10,14));if(enemy is { IsDead:true, IsPrimaryEnemy:true })await Thread(8);break;
@@ -258,7 +269,7 @@ internal sealed partial class NanoKit : Kit
             case "U22":
                 var choices=Hand.ToList();
                 for(int i=0;i<V(1,2);i++) if(await Pick("保留手牌",choices,true) is {} keep){await Keep(keep);choices.Remove(keep);}else break;
-                if(AlternatesWith(CardType.Skill))await Guard(5);break;
+                if(sync)await Guard(5);break;
             case "U23":choir+=V(2,3);break;
             case "U24":foreach(var e in Enemies) await Buff("weak",V(1,2),e);if(!attacked)await Guard(6);break;
             case "U25":await Draw(V(2,3));if(await Pick("可消耗 1 张手牌",Hand,true) is {} burn)await Remove(burn);break;
@@ -312,13 +323,13 @@ internal sealed partial class NanoKit : Kit
             case "M04":await Hit(V(16,22));if(Pair)foreach(var f in Friends)QueueAllyAttack(f,rear);break;
             case "M05":Fill(4);foreach(var p in Friends.Append(Me)){await Draw(1,p);await Mana(1,p);}break;
         }
+        await FinishCard(id, sync);
     }
-    public override async Task After()
+    async Task FinishCard(string id, bool sync)
     {
-        int block=choir-(newSong?V(2,3):0);
+        int block=choir-(id=="U23"?V(2,3):0);
         if(block>0)await Guard(block);
         if(Attack)attacked=true;
-        if(switched)previous=Current.Type;
         if(!sync)return;
         chain++;
         if(chain==1)

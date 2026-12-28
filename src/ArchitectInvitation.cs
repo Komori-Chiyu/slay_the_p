@@ -10,6 +10,37 @@ using MegaCrit.Sts2.Core.Saves;
 
 namespace Tea;
 
+// Shared events have a single page index for the entire team. The native
+// synchronizer reads the canonical model (no owner), while the buttons read
+// each player's copy. Keep both in agreement until this room is left.
+[HarmonyPatch(typeof(EventModel),nameof(EventModel.IsShared),MethodType.Getter)]
+internal static class ArchitectVote
+{
+    internal static bool AtLastBoss(IRunState? state) =>
+        state is RunState {CurrentActIndex:2, CurrentRoom:EventRoom {CanonicalEvent:TheArchitect}} run &&
+        run.CurrentMapCoord==(run.Map.SecondBossMapPoint??run.Map.BossMapPoint).coord;
+
+    static void Postfix(EventModel __instance,ref bool __result)
+    {
+        if(__instance is not TheArchitect)return;
+        // Each mutable copy has an owner before its event RNG is seeded.
+        // The synchronizer queries the canonical model when processing votes.
+        var player=__instance.Owner ?? RunManager.Instance.EventSynchronizer?.Events.FirstOrDefault()?.Owner;
+        if(player?.RunState is RunState {Players.Count:>1} run && AtLastBoss(run) &&
+            (TeaRoute.Available(player) || run.Acts[^1] is TeaAct))
+            __result=true;
+    }
+}
+
+// The Architect normally selects character-specific lines using each peer's
+// local save. Those dialogues have different page counts. Open the shared
+// invitation directly so the same vote index means the same option for all.
+[HarmonyPatch(typeof(TheArchitect),"LoadDialogue")]
+internal static class ArchitectSharedPage
+{
+    static bool Prefix(TheArchitect __instance)=>!__instance.IsShared;
+}
+
 // The Architect can replace the buttons after each dialogue line. Add the
 // invitation only on the page with the native victory option.
 [HarmonyPatch(typeof(EventModel),"SetEventState")]
@@ -18,11 +49,9 @@ internal static class ArchitectInvitation
     static bool CanOffer(TheArchitect host)
     {
         var manager=RunManager.Instance;
-        return host.Owner is {} p && !host.IsFinished && manager.IsSingleplayerOrFakeMultiplayer &&
+        return host.Owner is {} p && !host.IsFinished &&
             !manager.IsCleaningUp && !manager.HasRunEnded && TeaRoute.Available(p) &&
-            p.RunState is RunState {CurrentActIndex:2, CurrentRoom:EventRoom { CanonicalEvent:TheArchitect }} run &&
-            manager.EventSynchronizer.Events.Contains(host) &&
-            run.CurrentMapCoord==(run.Map.SecondBossMapPoint??run.Map.BossMapPoint).coord;
+            ArchitectVote.AtLastBoss(p.RunState) && manager.EventSynchronizer.Events.Contains(host);
     }
 
     static void Prefix(EventModel __instance,ref IEnumerable<EventOption> __1)
@@ -44,11 +73,21 @@ internal static class ArchitectInvitation
 
     static Task Accept(TheArchitect host)
     {
+        // The shared vote executes once per party member on each machine.
+        // Only the local callback waits for the vote animation and transitions.
+        if(host!=RunManager.Instance.EventSynchronizer.GetLocalEvent())
+        {
+            Finish(host);
+            return Task.CompletedTask;
+        }
         // EventRoom.Exit awaits every pending option callback, including ours.
         // Finish this callback before requesting the room change.
         TaskHelper.RunSafely(EnterAfterChoice(host));
         return Task.CompletedTask;
     }
+
+    static void Finish(TheArchitect host) =>
+        AccessTools.PropertySetter(typeof(EventModel),nameof(EventModel.IsFinished)).Invoke(host,[true]);
 
     static async Task EnterAfterChoice(TheArchitect host)
     {
@@ -60,7 +99,7 @@ internal static class ArchitectInvitation
         TeaRoute.Join(host.Owner);
         // Mark the event finished without spawning a second proceed button.
         // EventRoom.Exit performs the regular cleanup.
-        AccessTools.PropertySetter(typeof(EventModel),nameof(EventModel.IsFinished)).Invoke(host,[true]);
+        Finish(host);
         manager.WinTime=0; // The third act's final boss stopped the run clock.
         await manager.EnterNextAct();
         // The next native checkpoint would be the first camp. Save the choice
@@ -79,7 +118,7 @@ internal static class ArchitectEnding
 {
     static void Prefix(TheArchitect __instance,ref AncientDialogue? ____dialogue)
     {
-        if(__instance.Owner?.Character is TeaHero)
+        if(__instance.Owner?.Character is TeaHero || __instance.IsShared)
             ____dialogue??=new AncientDialogue(""){EndAttackers=ArchitectAttackers.Architect};
     }
 }

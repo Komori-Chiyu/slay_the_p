@@ -19,7 +19,7 @@ internal static class ArchitectChecks
     {
         if(!ok)throw new Exception("architect: "+reason);
     }
-    static async Task Until(Func<bool> ready,string reason)
+    internal static async Task Until(Func<bool> ready,string reason)
     {
         for(int i=0;i<150 && !ready();i++)await Delay(.1);
         Check(ready(),reason);
@@ -27,7 +27,7 @@ internal static class ArchitectChecks
 
     // Force lethal only after the real encounter is live. The engine must
     // still record victory, mark the room complete and stop its own clock.
-    static async Task Defeat(Player p,MapPoint point)
+    internal static async Task Defeat(Player p,MapPoint point)
     {
         await RunManager.Instance.EnterMapCoord(point.coord);
         var room=(CombatRoom)p.RunState.CurrentRoom!;
@@ -40,7 +40,7 @@ internal static class ArchitectChecks
         await Delay(.8);
     }
 
-    static async Task<TheArchitect> Visit(RunState run,int expected)
+    internal static async Task<TheArchitect> Visit(RunState run,int expected)
     {
         await RunManager.Instance.EnterNextAct();
         Check(run.CurrentRoom is EventRoom {CanonicalEvent:TheArchitect},"wrong victory room");

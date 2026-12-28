@@ -1,4 +1,5 @@
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Saves.Runs;
 
 namespace Tea;
@@ -30,6 +31,23 @@ internal sealed partial class RinKit
         WineBonus = relic.WineBonus;
     }
     partial void SaveWineBonus(int amount) => ring?.RaiseCellar(amount);
+
+    // Withdrawing a conditional bonus isn't a new debuff. A negative
+    // PowerCmd.Apply would spend Artifact and permanently retain the bonus.
+    private async Task WithdrawWineStrength(int amount)
+    {
+        if (Me.IsDead || Me.CombatState == null) return;
+        if (Me.GetPower<StrengthPower>() is { } strength)
+        {
+            strength.SetAmount(strength.Amount - amount);
+            if (strength.ShouldRemoveDueToAmount()) await PowerCmd.Remove(strength);
+        }
+        else
+        {
+            // A prior enemy debuff may have cancelled all visible Strength.
+            ModelDb.Power<StrengthPower>().ToMutable().ApplyInternal(Me, -amount);
+        }
+    }
 }
 
 // Touch of Orobas obtains a new mutable relic. Carry the run counter across

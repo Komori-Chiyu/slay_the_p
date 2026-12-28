@@ -32,7 +32,7 @@ internal static class TeaCanvas
     internal static Texture2D Frame(int index,Texture2D fallback)
     {
         if(figures[index] is {} frame && GodotObject.IsInstanceValid(frame))return frame;
-        if(CardArt.Load("tea-finale") is not {} sheet || sheet.GetSize()!=new Vector2(1254,1254))return fallback;
+        if(CardArt.Load("tea-finale-crown") is not {} sheet || sheet.GetSize()!=new Vector2(1254,1254))return fallback;
         return figures[index]=new AtlasTexture {
             Atlas=sheet,Region=new Rect2(index%2*627,index/2*627,627,627),FilterClip=true
         };
@@ -107,11 +107,11 @@ public abstract class CanvasMonster : CustomMonsterModel, ILocalizationProvider
     protected Task Strike(int n,int times=1)=>DamageCmd.Attack(n).FromMonster(this).WithHitCount(times).WithNoAttackerAnim().WithHitFx("vfx/vfx_attack_slash").Execute(null);
 }
 
-public sealed class Sketch : CanvasMonster
+public sealed partial class Sketch : CanvasMonster
 {
     public override int MinInitialHp=>22;
     public override int MaxInitialHp=>22;
-    public override List<(string,string)> Localization=>[("name","未完成的画稿"),("moves.WAIT_MOVE.title","等待完稿")];
+    public override List<(string,string)> Localization=>[("name","未完成的画稿"),("family","全家福"),("moves.WAIT_MOVE.title","等待完稿")];
     public override async Task AfterAddedToRoom()
     {
         await PowerCmd.Apply<MinionPower>(new BlockingPlayerChoiceContext(),Creature,1,Creature,null);
@@ -124,13 +124,13 @@ public sealed class Sketch : CanvasMonster
     }
 }
 
-public sealed class Paryi : CanvasMonster
+public sealed partial class Paryi : CanvasMonster
 {
     public override int MinInitialHp=>700;
     public override int MaxInitialHp=>700;
     public override List<(string,string)> Localization=>[("name","帕里"),("solar","太阳神帕里"),("moves.LINE_MOVE.title","画线"),("moves.COLOR_MOVE.title","上色"),
         ("moves.REVISE_MOVE.title","改稿"),("moves.DRAFT_MOVE.title","起稿"),("moves.FINISH_MOVE.title","完稿")];
-    bool projection=true, solar, fewer, tax;
+    bool projection=true, solar;
     Sprite2D? badge;
     public override LocString Title => solar ? L10NMonsterLookup(Id.Entry+".solar") : base.Title;
     public override NCreatureVisuals CreateCustomVisuals()
@@ -141,28 +141,30 @@ public sealed class Paryi : CanvasMonster
     }
     internal string? WakeMove => solar ? "DRAFT_MOVE" : null;
     Creature? paper;
-    string Character=>CombatState.Players.FirstOrDefault()?.Character is TeaHero h?h.Info.Key:"";
+    TeaCounterBar? indicators;
+    void RefreshIndicators() => (indicators??=new TeaCounterBar()).Refresh(this);
     bool HasPaper=>paper is {IsAlive:true} && CombatState.Enemies.Contains(paper);
     internal void ShowCounters(TeaCounterBar bar)
     {
         if(projection)bar.Show<TeaProjection>(Creature);
         if(!solar)return;
         bar.Show<TeaSolar>(Creature);
-        if(!HasPaper)return;
-        var penalty=Character switch {
-            "Nano"=>"追加 4×2 伤害","Komori"=>"追加 6 伤害并获得 12 格挡","Rin"=>"回复 20 生命",
-            "Aine"=>"使下回合手牌两端费用 +1","Oto"=>"获得 24 格挡","Uru"=>"追加 3×3 伤害",
-            "Shiori"=>"使你下回合少抽 2 张",_=>"追加 6 伤害"
-        };
-        bar.Show<TeaDraft>(paper!,note:$"画稿仍在场时，帕里完稿将{penalty}。");
+        if(HasPaper && paper!.Monster is Sketch drawing)
+            bar.Show<TeaDraft>(paper,note:drawing.Consequences());
     }
 
+    public override Task AfterDeath(PlayerChoiceContext ctx,Creature victim,CardModel? source,bool prevented,float delay)
+    {
+        if(victim==Creature && Creature.IsDead) indicators?.Clear();
+        else if(victim==paper || victim.Player!=null) RefreshIndicators();
+        return Task.CompletedTask;
+    }
     public override decimal ModifyDamageCap(Creature? target,ValueProp props,Creature? dealer,CardModel? cardSource,CardPlay? play)
         =>projection && target==Creature && CombatState.CurrentSide==CombatSide.Player ? 0 : decimal.MaxValue;
     public override Task AfterModifyingDamageAmount(CardModel? source)
     {
         projection=false;
-        Hud.RefreshCounters();
+        RefreshIndicators();
         return Task.CompletedTask;
     }
     public override Task AfterSideTurnStart(CombatSide side,IReadOnlyList<Creature> participants,ICombatState state)
@@ -173,17 +175,8 @@ public sealed class Paryi : CanvasMonster
            NextMove.Id is not ("DRAFT_MOVE" or "FINISH_MOVE") &&
            MoveStateMachine?.States["DRAFT_MOVE"] is MoveState draw)
             SetMoveImmediate(draw,true);
+        if(side==CombatSide.Player) RefreshIndicators();
         return Task.CompletedTask;
-    }
-    public override decimal ModifyHandDraw(Player p,decimal n)=>fewer?Math.Max(0,n-2):n;
-    public override Task AfterPlayerTurnStart(PlayerChoiceContext context,Player p)
-    {
-        if(tax && p.PlayerCombatState?.Hand.Cards is {Count:>0} hand)
-        {
-            foreach(var c in new[]{hand[0],hand[^1]}.Distinct())
-                if(!c.EnergyCost.CostsX&&c.EnergyCost.GetResolved()>=0)c.EnergyCost.SetThisTurn(c.EnergyCost.GetResolved()+1);
-        }
-        fewer=tax=false;return Task.CompletedTask;
     }
     public override Task BeforeSideTurnStart(PlayerChoiceContext context,CombatSide side,IReadOnlyList<Creature> participants,ICombatState combat)
     {
@@ -208,6 +201,7 @@ public sealed class Paryi : CanvasMonster
     {
         if(HasPaper)await CreatureCmd.Escape(paper!);
         paper=null;
+        RefreshIndicators();
     }
     async Task Revise(IReadOnlyList<Creature> _)
     {
@@ -219,26 +213,15 @@ public sealed class Paryi : CanvasMonster
         await Strike(22);
         if(Creature.IsDead || !CombatState.PlayerCreatures.Any(p=>p.IsAlive))return;
         await ClearPaper();
-        paper=await CreatureCmd.Add(ModelDb.Monster<Sketch>().ToMutable(),CombatState);
+        paper=await Sketch.Draw(CombatState);
+        RefreshIndicators();
     }
     async Task Finish(IReadOnlyList<Creature> _)
     {
         await Strike(38);
         if(Creature.IsDead || !CombatState.PlayerCreatures.Any(p=>p.IsAlive))return;
-        if(HasPaper)
-        {
-            switch(Character)
-            {
-                case "Nano":await Strike(4,2);break;
-                case "Komori":await Strike(6);await CreatureCmd.GainBlock(Creature,12,ValueProp.Move,null);break;
-                case "Rin":await CreatureCmd.Heal(Creature,20);break;
-                case "Aine":tax=true;break;
-                case "Oto":await CreatureCmd.GainBlock(Creature,24,ValueProp.Move,null);break;
-                case "Uru":await Strike(3,3);break;
-                case "Shiori":fewer=true;break;
-                default:await Strike(6);break;
-            }
-        }
+        if(HasPaper && paper!.Monster is Sketch drawing)
+            await ResolveDrawing(drawing);
         await ClearPaper();
         if(Creature.IsAlive)await Strength(4);
     }

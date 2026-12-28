@@ -69,7 +69,7 @@ internal static class SelectionArt
         "Aine"=>"最左触发冷冻，最右触发炙热。\n同回合集齐两种词条制造温差，独张可双触发。",
         "Oto"=>"胜利收 6 金，每满 100 金多收 3 金。\n开战每 40 金亮一鳞，满六鳞戴上头套。",
         "Uru"=>"在头顶的宠物位编排五种 MKK。\n没有空位时，召唤会先激发队首。",
-        "Shiori"=>"每回合获得 6 层困意，最多 12 层。\n3 层可用枕头重击，9 层可让敌人入眠。",
+        "Shiori"=>"开战有 6 层困意，次回合起每回合加 2 层。\n3 层可用枕头重击，9 层可让敌人入眠。",
         _=>info.Description
     };
     static string Rules(string text)
